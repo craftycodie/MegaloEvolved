@@ -20,7 +20,7 @@
     "link:blf": "npm run build --prefix ../../../blf/blf-ts && npm link @blamnetwork/blf --workspace=@megacrow/ide"
   },
   "dependencies": {
-    "@blamnetwork/blf": "^1.2.0-alpha.5",
+    "@blamnetwork/blf": "^1.2.3",
     "@blamnetwork/datamine": "^1.1.1",
     "@megacrow/lsp": "*",
     "@megacrow/megalo": "*",

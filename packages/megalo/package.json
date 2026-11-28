@@ -39,7 +39,7 @@
     "vitest": "^3.2.6"
   },
   "dependencies": {
-    "@blamnetwork/blf": "^1.2.0-alpha.5",
+    "@blamnetwork/blf": "^1.2.3",
     "@blamnetwork/datamine": "^1.1.1",
     "monaco-editor": "^0.55.1",
     "rosetta": "^1.1.0"
