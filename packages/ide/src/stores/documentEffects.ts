@@ -1,3 +1,4 @@
+import { isTauriRuntime } from "../desktop/tauriRuntime";
 import { documentKindFor } from "../editor/documentKey";
 import { editorHost } from "../editor/editorHost";
 import { EMPTY_FILE_NAV } from "../editor/fileNavigation";
@@ -18,7 +19,31 @@ import {
   selectCanNavigateBack,
   selectCanNavigateForward,
 } from "./documentStore";
+import { installExternalFileChanges } from "./externalFileChanges";
 import { settingsStore } from "./settingsStore";
+
+/** Desktop only: reload open files edited outside the IDE. */
+function installDesktopExternalFileChanges(): () => void {
+  if (!isTauriRuntime()) {
+    return () => undefined;
+  }
+  return installExternalFileChanges({
+    host: editorHost,
+    readText: async (path) => {
+      const { createTauriFileProvider } = await import(
+        "../files/fileProvider/tauriFileProvider"
+      );
+      return createTauriFileProvider().readText(path);
+    },
+    watchFolder: async (folder, onChange) => {
+      const { watch } = await import("@tauri-apps/plugin-fs");
+      return watch(folder, (change) => onChange(change.paths), {
+        recursive: false,
+        delayMs: 200,
+      });
+    },
+  });
+}
 
 function recompileActive(): void {
   const active = documentStore.getState().active;
@@ -34,8 +59,9 @@ function recompileActive(): void {
 
 /**
  * Wire documents to the rest of the app: autosave and recompile on edits,
- * recompile when the LSP configuration changes, restore the last file when a
- * workspace becomes active, and open include / definition links. Call once
+ * recompile when the LSP configuration changes, reload open files edited
+ * outside the IDE (desktop), restore the last file when a workspace becomes
+ * active, and open include / definition links. Call once
  * at startup; returns a function that stops everything.
  */
 export function installDocumentEffects(): () => void {
@@ -57,6 +83,8 @@ export function installDocumentEffects(): () => void {
   );
 
   stops.push(subscribeLspConfigChanges(recompileActive));
+
+  stops.push(installDesktopExternalFileChanges());
 
   let restoredWorkspaceId: string | null = null;
   const onSettings = () => {

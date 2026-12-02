@@ -41,6 +41,19 @@ interface HostedDocument extends HostedDocumentInfo {
 /** Why a change listener runs: time to autosave, or time to recompile. */
 export type DocumentChangeReason = "save" | "compile";
 
+/**
+ * Result of offering a document the text its storage now holds:
+ * - `updated`: the model took the new text (as one undoable edit)
+ * - `unchanged`: the model already showed that text
+ * - `kept-unsaved`: the model has unsaved edits, which win
+ * - `missing`: no such document is open
+ */
+export type StoredTextResult =
+  | "updated"
+  | "unchanged"
+  | "kept-unsaved"
+  | "missing";
+
 type ChangeListener = (
   document: HostedDocumentInfo,
   text: string,
@@ -60,6 +73,7 @@ function languageFor(kind: DocumentKind): string {
 class EditorHost {
   private activeKey: string | null = null;
   private readonly changeListeners = new Set<ChangeListener>();
+  private readonly documentSetListeners = new Set<() => void>();
   private readonly documents = new Map<string, HostedDocument>();
   private editor: CodeEditor | null = null;
   private monaco: Monaco | null = null;
@@ -128,19 +142,7 @@ class EditorHost {
       if (existing.model.getLanguageId() !== languageFor(info.kind)) {
         monaco.editor.setModelLanguage(existing.model, languageFor(info.kind));
       }
-      // Unsaved edits win over what storage holds; otherwise take the
-      // stored text (the file may have changed outside the IDE).
-      const unsaved =
-        existing.saveTimer !== null ||
-        existing.model.getValue() !== existing.savedText;
-      if (!unsaved && existing.model.getValue() !== text) {
-        existing.model.pushEditOperations(
-          [],
-          [{ range: existing.model.getFullModelRange(), text }],
-          () => null
-        );
-        existing.savedText = text;
-      }
+      this.takeStoredText(existing, text);
       return;
     }
     const model = monaco.editor.createModel(
@@ -162,6 +164,34 @@ class EditorHost {
     if (info.kind === "megalo") {
       void lspSyncDocument(text, info.key);
     }
+    this.emitDocumentSet();
+  }
+
+  /**
+   * Bring an open document up to date with what its storage now holds (e.g.
+   * the file was edited outside the IDE). Unsaved edits win.
+   */
+  applyStoredText(key: string, text: string): StoredTextResult {
+    const document = this.documents.get(key);
+    return document ? this.takeStoredText(document, text) : "missing";
+  }
+
+  /** Every open document (shown or not). */
+  listDocuments(): HostedDocumentInfo[] {
+    return [...this.documents.values()].map((document) => ({
+      displayName: document.displayName,
+      key: document.key,
+      kind: document.kind,
+      path: document.path,
+    }));
+  }
+
+  /** Called whenever a document is opened, closed or renamed. */
+  subscribeDocumentSet(listener: () => void): () => void {
+    this.documentSetListeners.add(listener);
+    return () => {
+      this.documentSetListeners.delete(listener);
+    };
   }
 
   /** Show a document; optionally move the cursor to a position. */
@@ -226,6 +256,7 @@ class EditorHost {
       if (document) {
         document.displayName = next.displayName;
         document.path = next.path;
+        this.emitDocumentSet();
       }
       return;
     }
@@ -264,6 +295,7 @@ class EditorHost {
     document.model.dispose();
     this.documents.delete(key);
     void lspCloseDocument(key);
+    this.emitDocumentSet();
   }
 
   closeWhere(predicate: (document: HostedDocumentInfo) => boolean): void {
@@ -317,6 +349,37 @@ class EditorHost {
       document.compileTimer = null;
       this.emit(document, "compile");
     }, COMPILE_DEBOUNCE_MS);
+  }
+
+  /** Unsaved edits win over what storage holds; otherwise take `text`. */
+  private takeStoredText(
+    document: HostedDocument,
+    text: string
+  ): StoredTextResult {
+    const current = document.model.getValue();
+    // A pending autosave of text equal to `savedText` (e.g. the one this very
+    // method schedules) is not an unsaved edit.
+    if (current !== document.savedText) {
+      return current === text ? "unchanged" : "kept-unsaved";
+    }
+    if (current === text) {
+      return "unchanged";
+    }
+    // Mark saved first: the edit below schedules an autosave of this text,
+    // which then sees nothing new to write.
+    document.savedText = text;
+    document.model.pushEditOperations(
+      [],
+      [{ range: document.model.getFullModelRange(), text }],
+      () => null
+    );
+    return "updated";
+  }
+
+  private emitDocumentSet(): void {
+    for (const listener of this.documentSetListeners) {
+      listener();
+    }
   }
 
   private emit(document: HostedDocument, reason: DocumentChangeReason): void {
