@@ -25,6 +25,7 @@ import { applyDefaultLoadoutCameraTime } from "src/frontend/intermediate-represe
 import { applyMetadata } from "src/frontend/intermediate-representation/postprocessing/applyMetadata";
 import { applyVariableMetadata } from "src/frontend/intermediate-representation/postprocessing/applyVariableMetadata";
 import { assertMccTeamColorOverrides } from "src/frontend/intermediate-representation/postprocessing/assertMccTeamColorOverrides";
+import { assertDynamicStringTokens } from "src/frontend/intermediate-representation/preprocessing/assertDynamicStringTokens";
 import { buildVariableSlotMap } from "src/frontend/intermediate-representation/preprocessing/symbols";
 import type { ObjectLists } from "src/frontend/object-lists";
 
@@ -99,6 +100,8 @@ export class Lowerer {
       variableDeclarations: new Map(),
       inPregameTrigger: false,
     };
+
+    assertDynamicStringTokens(this.frontend, ast, diagnostics);
 
     // Base element always goes first.
     for (const element of ast.elements) {

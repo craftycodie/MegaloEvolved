@@ -71,6 +71,7 @@ export class VersionConfiguration107MCC extends VersionConfiguration {
       objectsUsed: 2048,
       triggers: 320,
       conditions: 512,
+      dynamicStringTokens: 2,
       actions: 1024,
       userDefinedOptions: 16,
       encodedSize: 0x5000,

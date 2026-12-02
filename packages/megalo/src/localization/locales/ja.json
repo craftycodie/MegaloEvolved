@@ -52,6 +52,7 @@
   "variable_shadowing_disabled": "既に {{kind}} '{{name}}' があります。MegaloEvolved は Megalo でシャドーイングが壊れているため、名前の再利用を禁止しています。",
   "legacy_hud_widget_text_keyword": "hud_widgets エントリの先頭にある古い 'text' 接頭辞は旧構文です。MegaloEdit ではコンパイルできません",
   "unsupported_dynamic_string_replacement": "'{{got}}' は dynamic-string の置換として無効です。プレースホルダに合う宣言済み参照を使ってください（%n 数値、%p プレイヤー、%t チーム、%o オブジェクト、%s タイマー）。",
+  "too_many_dynamic_string_tokens": "置換トークンが多すぎます: {{got}} 個指定されていますが、1つの文字列に使えるのは最大 {{max}} 個です",
   "string_literal_not_allowed_when_strict": "厳格コンパイラでは文字列リテラルは使えません。string table の識別子を使用してください",
   "could_not_resolve_include": "include \"{{path}}\" を解決できませんでした",
   "could_not_resolve_localized_include": "localized_include \"{{path}}\" を解決できませんでした",

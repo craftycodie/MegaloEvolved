@@ -13,6 +13,8 @@ export type VariableLimits = Record<
 export interface Limits {
   actions: number;
   conditions: number;
+
+  dynamicStringTokens: number;
   /** Encoded variant bitstream size (bytes). */
   encodedSize: number;
   gameStatistics: number;

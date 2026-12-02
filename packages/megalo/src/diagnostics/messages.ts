@@ -400,6 +400,14 @@ export const diagnosticMessages = {
     return translate("unsupported_dynamic_string_replacement", { got });
   },
 
+  tooManyDynamicStringTokens(max: number, got: number): string {
+    // MegaloEdit.exe: Too many replacement tokens!
+    return translate("too_many_dynamic_string_tokens", {
+      max: String(max),
+      got: String(got),
+    });
+  },
+
   objectSetScaleFloatNotSupported(versionLabel: string): string {
     return translate("object_set_scale_float_not_supported", { versionLabel });
   },

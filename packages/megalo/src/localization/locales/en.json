@@ -52,6 +52,7 @@
   "variable_shadowing_disabled": "You already have a {{kind}} called '{{name}}'. MegaloEvolved prevents reusing names because shadowing is broken in Megalo.",
   "legacy_hud_widget_text_keyword": "Legacy 'text' prefix on hud_widgets entries is old syntax and will not compile with MegaloEdit",
   "unsupported_dynamic_string_replacement": "'{{got}}' is not a valid dynamic-string replacement. Use a declared reference that matches the placeholder (%n number, %p player, %t team, %o object, %s timer).",
+  "too_many_dynamic_string_tokens": "Too many replacement tokens: {{got}} given, at most {{max}} allowed per string",
   "string_literal_not_allowed_when_strict": "String literals are not allowed when strict compiler is enabled; use a string table identifier",
   "could_not_resolve_include": "Could not resolve include \"{{path}}\"",
   "could_not_resolve_localized_include": "Could not resolve localized_include \"{{path}}\"",
