@@ -12,6 +12,33 @@ export class VersionConfiguration73 extends VersionConfiguration {
     ActionType.for_each,
   ];
 
+  // Unconfirmed: assumed the same as 107-mcc for the actions both have.
+  private static readonly LOCAL_TRIGGER_ACTIONS: readonly ActionType[] = [
+    ActionType.set,
+    ActionType.hud_post_message,
+    ActionType.print_variable,
+    ActionType.get_player_holding_object,
+    ActionType.for_each,
+    ActionType.random,
+    ActionType.object_get_orientation,
+    ActionType.object_get_velocity,
+    ActionType.player_get_place,
+    ActionType.team_get_place,
+    ActionType.player_get_vehicle,
+    ActionType.hud_widget_set_visibility,
+    ActionType.play_sound,
+    ActionType.object_get_shield,
+    ActionType.object_get_health,
+    ActionType.player_get_fireteam_index,
+    ActionType.object_get_distance,
+    ActionType.device_get_power,
+    ActionType.device_get_position,
+    ActionType.saved_film_insert_marker,
+    ActionType.player_get_equipment,
+    ActionType.debug_force_player_view_count,
+    ActionType.player_pick_up_weapon,
+  ];
+
   private static readonly OBJECT_LIST_NAMES: readonly string[] = [
     "objects.txt",
     "weapons.txt",
@@ -94,5 +121,9 @@ export class VersionConfiguration73 extends VersionConfiguration {
 
   public get pregameActions(): readonly ActionType[] {
     return VersionConfiguration73.PREGAME_ACTIONS;
+  }
+
+  public get localTriggerActions(): readonly ActionType[] {
+    return VersionConfiguration73.LOCAL_TRIGGER_ACTIONS;
   }
 }

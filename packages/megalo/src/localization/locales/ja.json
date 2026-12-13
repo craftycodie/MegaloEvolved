@@ -59,6 +59,7 @@
   "transient_variable_in_persistent_string": "永続文字列を読むときは一時変数を使えません",
   "element_not_allowed_in_base_derived": "base 派生スクリプトでは '{{element}}' は使用できません",
   "action_not_allowed_in_pregame": "このアクションは pregame トリガー内では使用できません",
+  "action_not_allowed_in_local_trigger": "このアクションは local トリガー内では使用できません",
   "object_reference_must_be_writable": "オブジェクト参照は書き込み可能である必要があります",
   "player_reference_must_be_writeable": "プレイヤー参照は書き込み可能である必要があります",
   "team_reference_must_be_writeable": "チーム参照は書き込み可能である必要があります",

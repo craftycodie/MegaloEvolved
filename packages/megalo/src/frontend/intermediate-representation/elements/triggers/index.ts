@@ -24,6 +24,8 @@ export const triggersLowerer: ElementLowerer<TriggerElementNode> = (
     }
 
     const inPregameTrigger = element.name.value.toLowerCase() === "pregame";
+    const inLocalTrigger = element.name.value.toLowerCase() === "local";
+
     const header = resolveTriggerHeader(
       element.name.value,
       element.name.location,
@@ -53,7 +55,9 @@ export const triggersLowerer: ElementLowerer<TriggerElementNode> = (
 
     const root = new GameEngineAppendTarget(engine);
     const previousInPregameTrigger = ctx.inPregameTrigger;
+    const previousInLocalTrigger = ctx.inLocalTrigger;
     ctx.inPregameTrigger = inPregameTrigger;
+    ctx.inLocalTrigger = inLocalTrigger;
     try {
       const window = lowerActionScope(element.statements, {
         ctx,
@@ -74,6 +78,7 @@ export const triggersLowerer: ElementLowerer<TriggerElementNode> = (
       );
     } finally {
       ctx.inPregameTrigger = previousInPregameTrigger;
+      ctx.inLocalTrigger = previousInLocalTrigger;
     }
   });
 };

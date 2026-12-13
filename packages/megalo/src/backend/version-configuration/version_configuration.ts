@@ -39,4 +39,5 @@ export abstract class VersionConfiguration {
   public abstract get limits(): Limits;
   public abstract get objectListNames(): readonly string[];
   public abstract get pregameActions(): readonly ActionType[];
+  public abstract get localTriggerActions(): readonly ActionType[];
 }

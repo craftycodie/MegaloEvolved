@@ -1,6 +1,7 @@
 import type { Diagnostics } from "src/diagnostics";
 import { LowerError } from "src/frontend/intermediate-representation/error";
 
+export { assertLocalTriggerActions } from "src/frontend/intermediate-representation/diagnostics/assertLocalTriggerActions";
 export { assertPreGameActions } from "src/frontend/intermediate-representation/diagnostics/assertPreGameActions";
 export {
   assertWritableNumeric,

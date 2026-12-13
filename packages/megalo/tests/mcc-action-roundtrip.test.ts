@@ -22,7 +22,7 @@ end
 variables player
 \tlocal number hold 0
 end
-trigger local
+trigger general
 \taction for_each player
 \taction hs_function_call second_function
 \taction get_button_time current_player jump current_player.hold

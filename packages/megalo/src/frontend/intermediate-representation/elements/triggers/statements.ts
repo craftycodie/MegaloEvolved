@@ -9,6 +9,7 @@ import type {
 import type { ActionStatementNode } from "src/frontend/abstract-syntax-tree/elements/trigger/action";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
 import {
+  assertLocalTriggerActions,
   assertPreGameActions,
   dxAssertionScope,
 } from "src/frontend/intermediate-representation/diagnostics";
@@ -170,6 +171,11 @@ const lowerPlainAction = (
   }
 
   assertPreGameActions(
+    statement.name.value,
+    statement.name.location,
+    scopeCtx.ctx
+  );
+  assertLocalTriggerActions(
     statement.name.value,
     statement.name.location,
     scopeCtx.ctx

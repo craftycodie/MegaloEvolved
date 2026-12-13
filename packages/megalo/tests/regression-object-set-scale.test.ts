@@ -16,7 +16,7 @@ ${body}
 describe("object_set_scale float vs variable", () => {
   it("Alpha encodes float scale and rejects number variables", async () => {
     const floatOk = await compileSource(
-      wrap(`trigger local
+      wrap(`trigger general
 \taction object_set_scale current_object 1.5
 end
 `),
@@ -27,7 +27,7 @@ end
     ).toEqual([]);
 
     const integerOk = await compileSource(
-      wrap(`trigger local
+      wrap(`trigger general
 \taction object_set_scale current_object 2
 end
 `),
@@ -43,7 +43,7 @@ end
       wrap(`variables global
 \tlocal number scale_value 1
 end
-trigger local
+trigger general
 \taction object_set_scale current_object scale_value
 end
 `),
@@ -62,7 +62,7 @@ end
       wrap(`variables global
 \tlocal number scale_value 100
 end
-trigger local
+trigger general
 \taction object_set_scale current_object scale_value
 end
 `),
@@ -75,7 +75,7 @@ end
     ).toEqual([]);
 
     const floatDx = await compileSource(
-      wrap(`trigger local
+      wrap(`trigger general
 \taction object_set_scale current_object 1.5
 end
 `),

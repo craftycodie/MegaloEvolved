@@ -59,6 +59,7 @@
   "transient_variable_in_persistent_string": "Can't use transient variables when reading a persistent string",
   "element_not_allowed_in_base_derived": "'{{element}}' is not allowed in a base-derived script",
   "action_not_allowed_in_pregame": "This action can't be used inside a pregame trigger",
+  "action_not_allowed_in_local_trigger": "This action can't be used inside a local trigger",
   "object_reference_must_be_writable": "Object reference must be writable",
   "player_reference_must_be_writeable": "player reference must be writeable",
   "team_reference_must_be_writeable": "Team reference must be writeable",

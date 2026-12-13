@@ -198,6 +198,13 @@ const usesMccTemporaryPools = computed(() => versionKey.value === "mcc");
           <td>19,456 bytes</td>
         </tr>
         <tr>
+          <td>
+            <a :href="withBase('/language/enums/dynamic-strings')">Dynamic string</a>
+            <code>%</code> replacements per string
+          </td>
+          <td>2</td>
+        </tr>
+        <tr>
           <td><a :href="withBase('/language/elements/hud-widgets')">HUD widgets</a></td>
           <td>4</td>
         </tr>

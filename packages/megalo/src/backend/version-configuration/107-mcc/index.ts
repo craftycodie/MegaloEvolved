@@ -13,6 +13,49 @@ export class VersionConfiguration107MCC extends VersionConfiguration {
     ActionType.begin,
   ];
 
+  /**
+   * MegaloEdit (HREK bin/ManagedMegalo.dll) only accepts these in local
+   * triggers: c_action::read_from rejects any action for which
+   * c_action::executable_on_client returns false.
+   */
+  private static readonly LOCAL_TRIGGER_ACTIONS: readonly ActionType[] = [
+    ActionType.set,
+    ActionType.hud_post_message,
+    ActionType.print_variable,
+    ActionType.get_player_holding_object,
+    ActionType.for_each,
+    ActionType.random,
+    ActionType.object_get_orientation,
+    ActionType.object_get_velocity,
+    ActionType.player_get_place,
+    ActionType.team_get_place,
+    ActionType.player_get_vehicle,
+    ActionType.hud_widget_set_visibility,
+    ActionType.play_sound,
+    ActionType.object_get_shield,
+    ActionType.object_get_health,
+    ActionType.player_get_fireteam_index,
+    ActionType.object_get_distance,
+    ActionType.device_get_power,
+    ActionType.device_get_position,
+    ActionType.saved_film_insert_marker,
+    ActionType.player_get_equipment,
+    ActionType.debug_force_player_view_count,
+    ActionType.player_pick_up_weapon,
+    ActionType.object_set_orientation,
+    ActionType.object_face_object,
+    ActionType.biped_give_weapon,
+    ActionType.biped_drop_weapon,
+    ActionType.set_scenario_interpolator_state,
+    ActionType.game_grief_record_custom_penalty,
+    ActionType.begin,
+    ActionType.hs_function_call,
+    ActionType.get_button_time,
+    ActionType.set_player_respawn_vehicle,
+    ActionType.set_team_respawn_vehicle,
+    ActionType.hide_object,
+  ];
+
   /** Reach MCC object list tables under `object_lists/`. */
   private static readonly OBJECT_LIST_NAMES: readonly string[] = [
     "objects.txt",
@@ -96,5 +139,9 @@ export class VersionConfiguration107MCC extends VersionConfiguration {
 
   public get pregameActions(): readonly ActionType[] {
     return VersionConfiguration107MCC.PREGAME_ACTIONS;
+  }
+
+  public get localTriggerActions(): readonly ActionType[] {
+    return VersionConfiguration107MCC.LOCAL_TRIGGER_ACTIONS;
   }
 }

@@ -175,6 +175,10 @@ export const diagnosticMessages = {
     return translate("action_not_allowed_in_pregame");
   },
 
+  actionNotAllowedInLocalTrigger(): string {
+    return translate("action_not_allowed_in_local_trigger");
+  },
+
   objectReferenceMustBeWritable(): string {
     return translate("object_reference_must_be_writable");
   },

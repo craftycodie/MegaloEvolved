@@ -20,6 +20,8 @@ export interface VariableDeclarationInfo {
 export interface ElementLowerContext {
   readonly diagnostics: Diagnostics;
   readonly frontend: MegaloCompilerContext;
+  // True while lowering a local trigger or a trigger nested within a local trigger.
+  inLocalTrigger: boolean;
   // True while lowering a pregame trigger or a trigger nested within a pregame trigger.
   inPregameTrigger: boolean;
   readonly ir: IR;

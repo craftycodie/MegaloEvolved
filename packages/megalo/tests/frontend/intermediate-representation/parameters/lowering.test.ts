@@ -179,6 +179,7 @@ const setup = (
       variableDeclarations: new Map(),
       frontend,
       inPregameTrigger: false,
+      inLocalTrigger: false,
     },
   };
 };
@@ -362,6 +363,7 @@ describe("buildParameterLowerer", () => {
       variableDeclarations: new Map(),
       frontend,
       inPregameTrigger: false,
+      inLocalTrigger: false,
     });
     expect(Number(result.byName("type")?.value)).toBe(0);
   });

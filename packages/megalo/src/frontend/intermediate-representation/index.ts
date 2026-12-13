@@ -99,6 +99,7 @@ export class Lowerer {
       loadoutPalettesByName: new Map(),
       variableDeclarations: new Map(),
       inPregameTrigger: false,
+      inLocalTrigger: false,
     };
 
     assertDynamicStringTokens(this.frontend, ast, diagnostics);
