@@ -22,7 +22,7 @@ export const lowerTimerReset = (
     parameters[0]!,
     asParameterLoweringContext(ctx)
   );
-  assertWritableTimer(timer, parameters[0]!.location);
+  assertWritableTimer(timer, parameters[0]!.location, ctx);
   return {
     type: ActionType.timer_reset,
     parameters: {

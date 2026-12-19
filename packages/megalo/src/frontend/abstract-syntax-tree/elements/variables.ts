@@ -16,6 +16,7 @@ import {
   parseIntegerInitialValue,
 } from "src/frontend/abstract-syntax-tree/elements/constants";
 import { locationSpan } from "src/frontend/abstract-syntax-tree/elements/game_options/shared";
+import { megaloVariableNetworkState } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_variable_metadata";
 import {
   isNumericVariableType,
   isVariableScopeName,
@@ -28,6 +29,8 @@ import {
 import { type Token, TokenKind } from "src/frontend/tokens";
 
 interface VariableEntryNodeNetwork {
+  // True when the network keyword was left out (defaults to local).
+  implicit?: boolean;
   location: SourceCodeLocation;
   value: string;
 }
@@ -218,6 +221,7 @@ const parseVariableEntry = (
   let network: VariableEntryNode["network"];
   if (networkOmitted) {
     network = {
+      implicit: true,
       value: "local",
       location: first.location,
     };
@@ -303,6 +307,9 @@ const parseVariableEntry = (
           name: nameToken.value,
           type: variableTypeFromName(type.value),
           declaration: nameToken.location,
+          networkState: isAstErrorNode(network)
+            ? undefined
+            : megaloVariableNetworkState.parse(network.value),
           scope: variableScope,
         });
       }

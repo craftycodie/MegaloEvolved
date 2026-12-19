@@ -20,7 +20,7 @@ export const lowerRandom = (
   requireParamCount(parameters, 2, location);
   const paramCtx = asParameterLoweringContext(ctx);
   const valueOut = resolveCustomVariableReference(parameters[1]!, paramCtx);
-  assertWritableNumeric(valueOut, parameters[1]!.location);
+  assertWritableNumeric(valueOut, parameters[1]!.location, ctx);
   return {
     type: ActionType.random,
     parameters: {

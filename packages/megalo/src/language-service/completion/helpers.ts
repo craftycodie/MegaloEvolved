@@ -1,4 +1,6 @@
 import { OPEN_ENDED_POSITION } from "src/diagnostics";
+import { ElementKind } from "src/frontend/abstract-syntax-tree/elements";
+import type { TriggerElementNode } from "src/frontend/abstract-syntax-tree/elements/trigger";
 import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
 import {
   matchesParameterType,
@@ -15,6 +17,7 @@ import {
   teamOrPlayerTarget,
 } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_actions";
 import type { CustomVariableReference } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_references";
+import { MegaloVariableNetworkState } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_variable_metadata";
 import type { MegaloEnumDef } from "src/frontend/intermediate-representation/megaloEnum";
 import {
   tryParseExplicitObject,
@@ -378,6 +381,43 @@ const isWritableBuiltInNumberName = (name: string): boolean => {
   } as CustomVariableReference);
 };
 
+/** True when `offset` is inside a `trigger local` (including nested begin / for_each). */
+const isInsideLocalTrigger = (ctx: SuggestCtx): boolean => {
+  for (const element of ctx.snapshot.ast.elements) {
+    if (element.elementKind !== ElementKind.TRIGGER) {
+      continue;
+    }
+    const trigger = element as TriggerElementNode;
+    const { start, end } = trigger.location;
+    if (ctx.offset < start.localOffset || ctx.offset > end.localOffset) {
+      continue;
+    }
+    return trigger.name.value.toLowerCase() === "local";
+  }
+  return false;
+};
+
+/**
+ * Local triggers can only write `local` variables and temporaries (see
+ * assertLocalTriggerWrite). Team variables are always networked (Megalo
+ * Headache #4).
+ */
+const isWritableInLocalTrigger = (entry: SymbolTableVariableEntry): boolean => {
+  if (entry.type === VariableType.Timer) {
+    return false;
+  }
+  if (isBuiltInVariable(entry) || entry.scope === VariableScope.Temporary) {
+    return true;
+  }
+  if (entry.type === VariableType.Team) {
+    return false;
+  }
+  return (
+    entry.networkState !== MegaloVariableNetworkState.networked &&
+    entry.networkState !== MegaloVariableNetworkState.networked_high
+  );
+};
+
 const isWritableVariableForType = (
   entry: SymbolTableVariableEntry,
   type: ParameterType
@@ -644,9 +684,14 @@ const suggestMembers = (
   const items: CompletionItem[] = [];
   const seen = new Set<string>();
   const requireWritable = options?.writable === true;
+  const localWritable = requireWritable && isInsideLocalTrigger(ctx);
 
   for (const name of builtinMembersFor(rootType, type)) {
     if (requireWritable && NON_WRITABLE_BUILTIN_MEMBERS.has(name)) {
+      continue;
+    }
+    // Built-in members (score, money, stats, team) are networked.
+    if (localWritable) {
       continue;
     }
     pushUnique(items, seen, name, "property", {
@@ -662,6 +707,9 @@ const suggestMembers = (
       continue;
     }
     if (!matchesParameterType(entry, type)) {
+      continue;
+    }
+    if (localWritable && !isWritableInLocalTrigger(entry)) {
       continue;
     }
     // Scoped members are always writable at the custom-variable type layer
@@ -681,6 +729,7 @@ export const suggestTyped = (
 ): CompletionItem[] => {
   const types: readonly ParameterType[] = Array.isArray(type) ? type : [type];
   const requireWritable = options?.writable === true;
+  const localWritable = requireWritable && isInsideLocalTrigger(ctx);
 
   if (ctx.prefix.memberOf !== undefined) {
     const items: CompletionItem[] = [];
@@ -718,6 +767,13 @@ export const suggestTyped = (
     }
     if (requireWritable) {
       if (!matchesWritableParameterType(entry, types)) {
+        continue;
+      }
+      if (
+        localWritable &&
+        entry.kind === SymbolKind.Variable &&
+        !isWritableInLocalTrigger(entry)
+      ) {
         continue;
       }
     } else if (

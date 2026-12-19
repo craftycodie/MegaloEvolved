@@ -36,7 +36,7 @@ export const lowerPlayerGetWeapon = (
   }
   const paramCtx = asParameterLoweringContext(ctx);
   const __writableOut = resolveObjectReference(parameters[2]!, paramCtx);
-  assertWritableObject(__writableOut, parameters[2]!.location);
+  assertWritableObject(__writableOut, parameters[2]!.location, ctx);
   return {
     type: ActionType.player_get_weapon,
     parameters: {

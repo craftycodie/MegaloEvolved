@@ -40,7 +40,7 @@ export const lowerGetButtonTime = (
     parameters[2]!,
     paramCtx
   );
-  assertWritableNumeric(__writableOut, parameters[2]!.location);
+  assertWritableNumeric(__writableOut, parameters[2]!.location, ctx);
   return {
     type: ActionType.get_button_time,
     parameters: {

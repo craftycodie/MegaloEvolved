@@ -90,3 +90,26 @@ MegaloEdit resolves icon names with `read_enumerated_string`, which consumes **o
 ```megalo
 action navpoint_set_icon marker coop spawning   ; never matches
 ```
+
+## 4. `local` has no effect on team variables
+
+Variables are declared `local`, `networked` or `networked_high`, but team variables ignore it: the game always networks them, at normal priority. A team variable declared `local` is still sent to every machine, and one declared `networked_high` is not sent at high priority.
+
+This is a bug, not a design choice. The engine stores the network state you declare, but `s_variable_metadata::get_variable_network_state` reads it for team variables and then falls through to the timer case, which always returns networked (most likely a missing `break`). The code that sends variable values has the same logic built in. MegaloEdit shares the bug.
+
+The most visible effect is in local triggers. Only `local` variables and temporaries can be written there, and since every team variable counts as networked, only temporary team variables can be written:
+
+```megalo
+variables global
+	networked team t none
+	local team lt none        ; local has no effect
+end
+
+trigger local
+	temporary team tt none
+	action set tt = t         ; fine
+	action set lt = t         ; error: team variables are always networked
+end
+```
+
+MegaCrow reports `local` and `networked_high` on a team variable as a warning on the MegaloEdit profile (MegaloEdit accepts them) and as an error on the MegaloEvolved profile. Declare team variables `networked`.

@@ -27,7 +27,7 @@ export const lowerTimerSetRate = (
     location
   );
   const timer = resolveCustomTimerReference(parameters[0]!, paramCtx);
-  assertWritableTimer(timer, parameters[0]!.location);
+  assertWritableTimer(timer, parameters[0]!.location, ctx);
   const action: Action = {
     type: ActionType.timer_set_rate,
     parameters: {

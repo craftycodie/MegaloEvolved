@@ -145,6 +145,22 @@ export const variablesLowerer = (
       }
 
       const variableType = variableTypeFromName(type.value);
+      // Megalo Headache #4: the engine always networks team variables, so
+      // `local` and `networked_high` do nothing. MegaloEdit accepts them.
+      if (
+        variableType === VariableType.Team &&
+        networkState !== megaloVariableNetworkState.enum.networked &&
+        entry.network.implicit !== true
+      ) {
+        const message = diagnosticMessages.teamVariableNetworkStateHasNoEffect(
+          entry.network.value
+        );
+        if (ctx.frontend.megacrowExtensions.strictTeamVariableNetworking) {
+          ctx.diagnostics.addError(message, entry.network.location);
+        } else {
+          ctx.diagnostics.addWarning(message, entry.network.location);
+        }
+      }
       const candidates = ctx.symbolTable.variablesOf(
         variableScope,
         variableType

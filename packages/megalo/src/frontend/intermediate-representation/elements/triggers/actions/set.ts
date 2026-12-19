@@ -38,7 +38,7 @@ export const lowerSet = (
     rightWasNone,
     leftWasNone
   );
-  assertWritableVariant(left, leftNode.location);
+  assertWritableVariant(left, leftNode.location, ctx);
 
   return {
     type: ActionType.set,

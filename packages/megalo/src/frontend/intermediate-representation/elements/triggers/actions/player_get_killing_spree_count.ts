@@ -29,7 +29,7 @@ export const lowerPlayerGetKillingSpreeCount = (
     parameters[1]!,
     paramCtx
   );
-  assertWritableNumeric(__writableOut, parameters[1]!.location);
+  assertWritableNumeric(__writableOut, parameters[1]!.location, ctx);
 
   return {
     type: ActionType.player_get_killing_spree_count,

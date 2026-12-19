@@ -49,6 +49,7 @@ const ALL_MEGACROW_EXTENSIONS = {
   megacrowVersionString: true,
   preventShadowing: false,
   reservedKeywords: true,
+  strictTeamVariableNetworking: true,
   supportLegacySyntax: true,
 } as const;
 
@@ -61,6 +62,7 @@ const DEFAULT_MEGACROW_EXTENSIONS = {
   megacrowVersionString: false,
   preventShadowing: false,
   reservedKeywords: false,
+  strictTeamVariableNetworking: false,
   supportLegacySyntax: false,
 } as const;
 

@@ -76,6 +76,8 @@ Megalo は型安全です。変数の宣言型は引数として使われると�
 
 タイマーは常にネットワーク同期です — `local timer` の宣言はコンパイル時エラーです。
 
+チーム変数も、エンジンのバグにより宣言にかかわらず常にネットワーク同期されます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。`networked` で宣言してください。
+
 ### スコープ
 
 各スコープは、その種類のインスタンスごとに変数のコピーを持ちます。

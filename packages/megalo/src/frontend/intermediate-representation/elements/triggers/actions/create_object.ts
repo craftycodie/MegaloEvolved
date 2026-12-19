@@ -185,7 +185,7 @@ export const lowerCreateObject = (
     const outNode = parameters[1]!;
     const placeAtNode = parameters[2]!;
     const objectOut = resolveObjectReference(outNode, paramCtx);
-    assertWritableObject(objectOut, outNode.location);
+    assertWritableObject(objectOut, outNode.location, ctx);
     const placeAtObject = resolveObjectReference(placeAtNode, paramCtx);
     const result: Action & { type: typeof ActionType.create_object } = {
       type: ActionType.create_object,
@@ -288,7 +288,7 @@ export const lowerCreateObject = (
       case "set": {
         const outNode = parameters[++i]!;
         const objectOut = resolveObjectReference(outNode, paramCtx);
-        assertWritableObject(objectOut, outNode.location);
+        assertWritableObject(objectOut, outNode.location, ctx);
         result.parameters.object_reference_out = objectOut;
         break;
       }

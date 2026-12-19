@@ -28,6 +28,12 @@ export interface MegacrowExtensions {
    */
   reservedKeywords: boolean;
   /**
+   * Megalo Headache #4: the engine always networks team variables, so `local`
+   * and `networked_high` have no effect on them. On: declaring one is an
+   * error. Off: a warning (MegaloEdit accepts it).
+   */
+  strictTeamVariableNetworking: boolean;
+  /**
    * Accept legacy syntax MegaloEdit rejects (e.g. `text` prefix on hud_widgets)
    * as a warning instead of an error on version 106+.
    */
@@ -45,6 +51,7 @@ export const DEFAULT_MEGACROW_EXTENSIONS: MegacrowExtensions = {
   megacrowVersionString: false,
   preventShadowing: false,
   reservedKeywords: false,
+  strictTeamVariableNetworking: false,
   supportLegacySyntax: false,
 };
 
@@ -58,6 +65,7 @@ export const ALL_MEGACROW_EXTENSIONS: MegacrowExtensions = {
   megacrowVersionString: true,
   preventShadowing: false,
   reservedKeywords: true,
+  strictTeamVariableNetworking: true,
   supportLegacySyntax: true,
 };
 

@@ -37,10 +37,8 @@ const lowerScript = (
   return { ir, diagnostics };
 };
 
-const TARGET_TEAM_SCRIPT = `variables global
-	local team g_team none
-end
-trigger local
+const TARGET_TEAM_SCRIPT = `trigger local
+	temporary team g_team none
 	action set g_team set_to target_team
 end
 `;
@@ -70,10 +68,8 @@ describe("megacrowExtensions.targetTeam", () => {
   });
 
   it("allows local_team without the extension", () => {
-    const source = `variables global
-	local team g_team none
-end
-trigger local
+    const source = `trigger local
+	temporary team g_team none
 	action set g_team set_to local_team
 end
 `;

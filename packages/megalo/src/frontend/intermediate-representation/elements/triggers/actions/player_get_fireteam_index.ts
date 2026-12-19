@@ -26,7 +26,7 @@ export const lowerPlayerGetFireteamIndex = (
     parameters[1]!,
     paramCtx
   );
-  assertWritableNumeric(fireteamIndexOut, parameters[1]!.location);
+  assertWritableNumeric(fireteamIndexOut, parameters[1]!.location, ctx);
   return {
     type: ActionType.player_get_fireteam_index,
     parameters: {

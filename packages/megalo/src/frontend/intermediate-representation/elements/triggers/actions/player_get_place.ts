@@ -29,7 +29,7 @@ export const lowerPlayerGetPlace = (
     parameters[1]!,
     paramCtx
   );
-  assertWritableNumeric(__writableOut, parameters[1]!.location);
+  assertWritableNumeric(__writableOut, parameters[1]!.location, ctx);
 
   return {
     type: ActionType.player_get_place,

@@ -9,6 +9,7 @@ import {
   type SourcePosition,
 } from "src/diagnostics";
 import { diagnosticMessages } from "src/diagnostics/messages";
+import type { MegaloVariableNetworkState } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_variable_metadata";
 import {
   type StringTableEntry,
   stringTableEntry,
@@ -98,6 +99,8 @@ export type SymbolTableVariableEntry = SymbolTableEntryBase & {
   kind: SymbolKind.Variable;
   type: VariableType;
   declaration: SourceLocation;
+  // Declared network state. Undefined for temporaries and built-ins.
+  networkState?: MegaloVariableNetworkState;
   scope: VariableScope;
 };
 
@@ -412,7 +415,7 @@ export class SymbolBinder {
   public addVariable(
     entry: Pick<
       SymbolTableVariableEntry,
-      "name" | "type" | "declaration" | "scope"
+      "name" | "type" | "declaration" | "scope" | "networkState"
     >
   ): SymbolId {
     const id = this.table.length;
@@ -424,6 +427,7 @@ export class SymbolBinder {
       kind: SymbolKind.Variable,
       type: entry.type,
       declaration: entry.declaration,
+      networkState: entry.networkState,
       scope: entry.scope,
     });
   }

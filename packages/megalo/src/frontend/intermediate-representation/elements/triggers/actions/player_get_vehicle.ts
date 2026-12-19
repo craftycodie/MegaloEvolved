@@ -26,7 +26,7 @@ export const lowerPlayerGetVehicle = (
 
   const paramCtx = asParameterLoweringContext(ctx);
   const __writableOut = resolveObjectReference(parameters[1]!, paramCtx);
-  assertWritableObject(__writableOut, parameters[1]!.location);
+  assertWritableObject(__writableOut, parameters[1]!.location, ctx);
 
   return {
     type: ActionType.player_get_vehicle,

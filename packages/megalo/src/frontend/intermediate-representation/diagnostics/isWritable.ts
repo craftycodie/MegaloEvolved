@@ -32,12 +32,13 @@ export const isWritableExplicitPlayer = (player: ExplicitPlayer): boolean =>
   (player >= ExplicitPlayer.Temporary0 && player <= ExplicitPlayer.Temporary2);
 
 /**
- * Matches `c_explicit_team::is_writeable`: neutral + globals 0–6, or
- * target_team + temporaries 0–4. (Global7 / current / local / temp5 are not.)
+ * Matches `c_explicit_team::is_writeable`: globals 0–7 or temporaries 0–5.
+ * MegaloEdit checks 9–16 and 20–25, but its enum starts at none = -1, so
+ * those are one lower than the ExplicitTeam values.
  */
 export const isWritableExplicitTeam = (team: ExplicitTeam): boolean =>
-  (team >= ExplicitTeam.neutral && team <= ExplicitTeam.Global6) ||
-  (team >= ExplicitTeam.TargetTeam && team <= ExplicitTeam.Temporary4);
+  (team >= ExplicitTeam.Global0 && team <= ExplicitTeam.Global7) ||
+  (team >= ExplicitTeam.Temporary0 && team <= ExplicitTeam.Temporary5);
 
 /** Player biped object-ref kinds cannot be written (MegaloEdit `is_player_reference`). */
 const isPlayerObjectReference = (ref: ObjectReference): boolean =>

@@ -179,6 +179,23 @@ export const diagnosticMessages = {
     return translate("action_not_allowed_in_local_trigger");
   },
 
+  // MegaloEdit.exe: networked variable can't be written to in local trigger
+  networkedVariableWrittenInLocalTrigger(): string {
+    return translate("networked_variable_written_in_local_trigger");
+  },
+
+  // Megalo Headache #4: a missing break in get_variable_network_state makes
+  // the engine (and MegaloEdit) network every team variable. MegaloEdit itself
+  // only reports a generic "Expected a writeable variable reference" error.
+  teamVariableWrittenInLocalTrigger(): string {
+    return translate("team_variable_written_in_local_trigger");
+  },
+
+  // Megalo Headache #4: `local` / `networked_high` on a team variable.
+  teamVariableNetworkStateHasNoEffect(state: string): string {
+    return translate("team_variable_network_state_has_no_effect", { state });
+  },
+
   objectReferenceMustBeWritable(): string {
     return translate("object_reference_must_be_writable");
   },

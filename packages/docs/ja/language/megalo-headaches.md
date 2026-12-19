@@ -90,3 +90,26 @@ MegaloEdit はアイコン名を `read_enumerated_string` で解決し、これ�
 ```megalo
 action navpoint_set_icon marker coop spawning   ; never matches
 ```
+
+## 4. チーム変数では `local` に効果がない
+
+変数は `local`、`networked`、`networked_high` のいずれかで宣言しますが、チーム変数はこれを無視します。ゲームはチーム変数を常に通常優先度でネットワーク同期します。`local` と宣言したチーム変数もすべてのマシンに送信され、`networked_high` と宣言しても高優先度にはなりません。
+
+これは設計ではなくバグです。エンジンは宣言されたネットワーク状態を保存しますが、`s_variable_metadata::get_variable_network_state` はチーム変数の状態を読み取った後、常にネットワークを返すタイマーのケースへフォールスルーします（おそらく `break` の書き忘れ）。変数の値を送信するコードにも同じロジックが組み込まれています。MegaloEdit にも同じバグがあります。
+
+最も目に見える影響は local トリガーです。local トリガー内では `local` 変数と temporary にしか書き込めず、チーム変数はすべてネットワーク変数として扱われるため、書き込めるのは temporary のチーム変数だけです。
+
+```megalo
+variables global
+	networked team t none
+	local team lt none        ; local は効果なし
+end
+
+trigger local
+	temporary team tt none
+	action set tt = t         ; OK
+	action set lt = t         ; エラー: チーム変数は常にネットワーク同期される
+end
+```
+
+MegaCrow はチーム変数の `local` と `networked_high` を、MegaloEdit プロファイルでは警告（MegaloEdit は受け付けるため）、MegaloEvolved プロファイルではエラーとして報告します。チーム変数は `networked` で宣言してください。

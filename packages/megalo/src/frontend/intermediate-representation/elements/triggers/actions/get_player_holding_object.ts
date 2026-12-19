@@ -23,7 +23,7 @@ export const lowerGetPlayerHoldingObject = (
   requireParamCount(parameters, 2, location);
   const paramCtx = asParameterLoweringContext(ctx);
   const playerOut = resolvePlayerReference(parameters[1]!, paramCtx);
-  assertWritablePlayer(playerOut, parameters[1]!.location);
+  assertWritablePlayer(playerOut, parameters[1]!.location, ctx);
   return {
     type: ActionType.get_player_holding_object,
     parameters: {

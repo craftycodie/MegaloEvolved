@@ -109,4 +109,50 @@ end
       )
     ).toBe(true);
   });
+
+  describe("explicit teams", () => {
+    const teamGlobals = `variables global
+${Array.from({ length: 8 }, (_, i) => `\tnetworked team g${i} none`).join("\n")}
+end
+`;
+    const teamTemporaries = Array.from(
+      { length: 6 },
+      (_, i) => `\ttemporary team tt${i} none`
+    ).join("\n");
+
+    const teamWriteErrors = async (body: string) => {
+      const result = await compileSource(
+        `${teamGlobals}trigger general\n${body}\nend\n`,
+        { version }
+      );
+      return result.diagnostics.filter(
+        (d) =>
+          d.severity === DiagnosticSeverity.Error &&
+          d.message.includes("Team reference must be writeable")
+      );
+    };
+
+    it("allows writing the last global team", async () => {
+      expect(await teamWriteErrors("\taction set g7 = g0")).toHaveLength(0);
+    });
+
+    it("allows writing the last temporary team", async () => {
+      // Read every temporary so none is dropped as unused.
+      const reads = Array.from(
+        { length: 5 },
+        (_, i) => `\taction set g1 = tt${i}`
+      ).join("\n");
+      expect(
+        await teamWriteErrors(
+          `${teamTemporaries}\n\taction set tt5 = g0\n${reads}`
+        )
+      ).toHaveLength(0);
+    });
+
+    it("rejects writing neutral", async () => {
+      expect(await teamWriteErrors("\taction set neutral = g0")).toHaveLength(
+        1
+      );
+    });
+  });
 });

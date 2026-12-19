@@ -76,6 +76,8 @@ Megalo is type-safe: a variable's declared type is checked when it is used as an
 
 Timers are always networked — declaring a `local timer` is a compile-time error.
 
+Team variables are always networked as well, whatever they are declared as, because of an engine bug ([Megalo Headache #4](/language/megalo-headaches#4-local-has-no-effect-on-team-variables)). Declare them `networked`.
+
 ### Scopes
 
 Each scope gives every instance of that kind its own copy of the variables:

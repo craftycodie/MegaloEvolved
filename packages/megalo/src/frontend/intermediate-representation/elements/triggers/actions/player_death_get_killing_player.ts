@@ -23,7 +23,7 @@ export const lowerPlayerDeathGetKillingPlayer = (
 
   const paramCtx = asParameterLoweringContext(ctx);
   const __writableOut = resolvePlayerReference(parameters[1]!, paramCtx);
-  assertWritablePlayer(__writableOut, parameters[1]!.location);
+  assertWritablePlayer(__writableOut, parameters[1]!.location, ctx);
 
   return {
     type: ActionType.player_death_get_killing_player,
