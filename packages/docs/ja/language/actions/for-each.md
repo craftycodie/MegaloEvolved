@@ -23,6 +23,10 @@ end
 HREK の `oddball.txt` より。
 
 
+## 注意
+
+- [`pregame`](/ja/language/elements/trigger#trigger-kinds) トリガー内では `for_each general` しか使えません。プレイヤー、チーム、オブジェクト、オブジェクトフィルターの反復はエラーです。
+
 ## 対応バージョン
 
 <ActionSupportedVersions />

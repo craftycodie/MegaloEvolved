@@ -23,6 +23,10 @@ end
 Example from HREK `oddball.txt`.
 
 
+## Notes
+
+- Inside a [`pregame`](/language/elements/trigger#trigger-kinds) trigger, only `for_each general` is allowed. Iterating players, teams, objects or an object filter is an error.
+
 ## Supported Versions
 
 <ActionSupportedVersions />

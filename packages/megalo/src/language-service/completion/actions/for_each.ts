@@ -4,7 +4,11 @@ import {
   suggestSymbolKind,
   withBlockEndSnippet,
 } from "src/language-service/completion/helpers";
-import { suggestableTriggerExecutionKinds } from "src/language-service/completion/suggest/trigger-kinds";
+import { isInsidePregameTrigger } from "src/language-service/completion/suggest/action-names";
+import {
+  isForEachKindAllowedInPregame,
+  suggestableTriggerExecutionKinds,
+} from "src/language-service/completion/suggest/trigger-kinds";
 import type {
   ActionCompletionContext,
   CompletionItem,
@@ -17,12 +21,13 @@ export const completeForEach = (
   if (ctx.slotIndex !== 0) {
     return [];
   }
+  const inPregame = isInsidePregameTrigger(ctx.snapshot, ctx.offset);
+  const kinds = suggestableTriggerExecutionKinds(ctx.snapshot.version).filter(
+    (kind) => !inPregame || isForEachKindAllowedInPregame(kind)
+  );
   return [
-    ...suggestKeywords(
-      ctx,
-      suggestableTriggerExecutionKinds(ctx.snapshot.version),
-      "enumMember"
-    ),
-    ...suggestSymbolKind(ctx, SymbolKind.ObjectFilter),
+    ...suggestKeywords(ctx, kinds, "enumMember"),
+    // Object filters can't be iterated in pregame either.
+    ...(inPregame ? [] : suggestSymbolKind(ctx, SymbolKind.ObjectFilter)),
   ].map((entry) => withBlockEndSnippet(entry));
 };

@@ -7,7 +7,11 @@ import {
   withBlockEndSnippet,
   withEnterBlockBody,
 } from "src/language-service/completion/helpers";
-import { suggestableTriggerExecutionKinds } from "src/language-service/completion/suggest/trigger-kinds";
+import { isInsidePregameTrigger } from "src/language-service/completion/suggest/action-names";
+import {
+  isForEachKindAllowedInPregame,
+  suggestableTriggerExecutionKinds,
+} from "src/language-service/completion/suggest/trigger-kinds";
 import type {
   CompletionItem,
   TriggerNameCompletionContext,
@@ -24,14 +28,20 @@ export const suggestTriggerName = (
   const wrapEnd = !followingLineClosesBlock(ctx.snapshot.source, ctx.offset);
   const maybeWrap = (entry: CompletionItem): CompletionItem =>
     wrapEnd ? withBlockEndSnippet(entry) : withEnterBlockBody(entry);
+  const pregameLoop =
+    ctx.forEachTarget === true &&
+    isInsidePregameTrigger(ctx.snapshot, ctx.offset);
   const kinds = suggestKeywords(
     ctx,
-    suggestableTriggerExecutionKinds(ctx.snapshot.version),
+    suggestableTriggerExecutionKinds(ctx.snapshot.version).filter(
+      (kind) => !pregameLoop || isForEachKindAllowedInPregame(kind)
+    ),
     "enumMember"
   ).map(maybeWrap);
-  const filters = suggestSymbolKind(ctx, SymbolKind.ObjectFilter).map(
-    maybeWrap
-  );
+  // Object filters can't be iterated in pregame either.
+  const filters = pregameLoop
+    ? []
+    : suggestSymbolKind(ctx, SymbolKind.ObjectFilter).map(maybeWrap);
   const seen = new Set(kinds.map((entry) => entry.label));
   const merged = [...kinds];
   for (const entry of filters) {

@@ -602,7 +602,13 @@ export const resolveCompletionContext = (
   if (best?.kind === "for_each") {
     const statement = best.node as ForEachStatementNode;
     if (isCompletingForEachTarget(snapshot, offset, statement)) {
-      return { kind: "trigger-name", offset, prefix, snapshot };
+      return {
+        kind: "trigger-name",
+        forEachTarget: true,
+        offset,
+        prefix,
+        snapshot,
+      };
     }
     const body = resolveTriggerBodyKeywords(
       snapshot,

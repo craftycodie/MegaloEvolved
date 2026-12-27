@@ -15,3 +15,8 @@ export const suggestableTriggerExecutionKinds = (
   }
   return kinds;
 };
+
+/** Pregame triggers can only iterate `general` (see assertPregameForEach). */
+export const isForEachKindAllowedInPregame = (
+  kind: TriggerExecutionKind
+): boolean => kind === "general";

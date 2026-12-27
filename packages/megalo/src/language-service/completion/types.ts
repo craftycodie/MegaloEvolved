@@ -95,6 +95,8 @@ export interface TopLevelCompletionContext extends CompletionContextBase {
 }
 
 export interface TriggerNameCompletionContext extends CompletionContextBase {
+  /** Completing a `for_each` target rather than a top-level trigger name. */
+  forEachTarget?: boolean;
   kind: "trigger-name";
 }
 

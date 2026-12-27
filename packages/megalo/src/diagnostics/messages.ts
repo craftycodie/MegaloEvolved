@@ -184,6 +184,16 @@ export const diagnosticMessages = {
     return translate("variable_not_allowed_in_pregame");
   },
 
+  // MegaloEdit.exe: Cannot iterate over {0}s inside a pre-game trigger
+  cannotIterateInPregame(kind: string): string {
+    return translate("cannot_iterate_in_pregame", { kind });
+  },
+
+  // MegaloEdit pluralises the filter name ("flts"), so this one is reworded.
+  cannotIterateObjectFilterInPregame(filter: string): string {
+    return translate("cannot_iterate_object_filter_in_pregame", { filter });
+  },
+
   // MegaloEdit.exe: networked variable can't be written to in local trigger
   // (MegaloEdit treats pregame triggers as local too).
   networkedVariableWrittenInLocalTrigger(): string {

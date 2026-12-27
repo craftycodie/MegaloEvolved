@@ -60,6 +60,8 @@
   "element_not_allowed_in_base_derived": "base 派生スクリプトでは '{{element}}' は使用できません",
   "action_not_allowed_in_pregame": "このアクションは pregame トリガー内では使用できません",
   "variable_not_allowed_in_pregame": "この変数は pregame トリガー内では使用できません",
+  "cannot_iterate_in_pregame": "pregame トリガー内では {{kind}} を反復できません",
+  "cannot_iterate_object_filter_in_pregame": "pregame トリガー内では '{{filter}}' に一致するオブジェクトを反復できません",
   "action_not_allowed_in_local_trigger": "このアクションは local トリガー内では使用できません",
   "networked_variable_written_in_local_trigger": "local / pregame トリガー内ではネットワーク変数に書き込めません",
   "team_variable_written_in_local_trigger": "チーム変数は常にネットワーク同期されます（エンジンはチーム変数の 'local' を無視します。Megalo Headache #4）。local / pregame トリガー内では書き込めません。local トリガー内では temporary のチーム変数を使ってください。",
