@@ -200,9 +200,9 @@ describe("team variable network state (Megalo Headache #4)", () => {
     ).toEqual([DiagnosticSeverity.Error]);
   });
 
-  it("does not flag networked or omitted network state", async () => {
+  it("does not flag networked team variables", async () => {
     const result = await compileSource(
-      "variables global\n\tnetworked team a none\n\tteam b none\nend\n",
+      "variables global\n\tnetworked team a none\nend\n",
       {
         version: MEGALO_VERSIONS["107-mcc"],
         megacrowExtensions: { strictTeamVariableNetworking: true },

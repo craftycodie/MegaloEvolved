@@ -136,6 +136,13 @@ export const variablesLowerer = (
       assertNotErrorNode(name);
       assertNotErrorNode(type);
       assertNotErrorNode(entry.network);
+      // MegaloEdit requires the network keyword on every declaration.
+      if (entry.network.implicit === true) {
+        throw new LowerError(
+          diagnosticMessages.expectedVariableNetworkOrEnd(type.value),
+          entry.network.location
+        );
+      }
       const networkState = parseNetworkState(entry.network.value);
       if (networkState === undefined) {
         throw new LowerError(
@@ -145,12 +152,22 @@ export const variablesLowerer = (
       }
 
       const variableType = variableTypeFromName(type.value);
+      // Timers have no network state in the gametype: the engine always
+      // networks them, and MegaloEdit only accepts `networked`.
+      if (
+        variableType === VariableType.Timer &&
+        networkState !== megaloVariableNetworkState.enum.networked
+      ) {
+        ctx.diagnostics.addError(
+          diagnosticMessages.timerVariablesMustBeNetworked(),
+          entry.network.location
+        );
+      }
       // Megalo Headache #4: the engine always networks team variables, so
       // `local` and `networked_high` do nothing. MegaloEdit accepts them.
       if (
         variableType === VariableType.Team &&
-        networkState !== megaloVariableNetworkState.enum.networked &&
-        entry.network.implicit !== true
+        networkState !== megaloVariableNetworkState.enum.networked
       ) {
         const message = diagnosticMessages.teamVariableNetworkStateHasNoEffect(
           entry.network.value

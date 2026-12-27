@@ -218,6 +218,11 @@ export const diagnosticMessages = {
     return translate("team_variable_written_in_local_trigger");
   },
 
+  // MegaloEdit.exe: Timer variables must be networked
+  timerVariablesMustBeNetworked(): string {
+    return translate("timer_variables_must_be_networked");
+  },
+
   // Megalo Headache #4: `local` / `networked_high` on a team variable.
   teamVariableNetworkStateHasNoEffect(state: string): string {
     return translate("team_variable_network_state_has_no_effect", { state });

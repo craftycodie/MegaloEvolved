@@ -74,7 +74,9 @@ Megalo は型安全です。変数の宣言型は引数として使われると�
 | `networked` | 全マシン間で同期される。帯域コストがある。 |
 | `networked_high` | より高い優先度で同期される。 |
 
-タイマーは常にネットワーク同期です — `local timer` の宣言はコンパイル時エラーです。
+すべての宣言にこのいずれかのキーワードが必要です。省略するとコンパイル時エラーになります。
+
+タイマーは常にネットワーク同期です — `local` または `networked_high` のタイマーの宣言はコンパイル時エラーです。
 
 チーム変数も、エンジンのバグにより宣言にかかわらず常にネットワーク同期されます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。`networked` で宣言してください。
 

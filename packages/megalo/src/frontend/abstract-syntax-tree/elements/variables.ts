@@ -213,7 +213,8 @@ const parseVariableEntry = (
     };
   }
 
-  // `object foo none` — network omitted; default to local (MegaloEdit requires it).
+  // `object foo none` — network omitted. Parsed as local so the symbol still
+  // exists for the editor; lowering reports it, since MegaloEdit requires it.
   const networkOmitted =
     first.kind === TokenKind.Identifier && isVariableTypeName(first.value);
 
