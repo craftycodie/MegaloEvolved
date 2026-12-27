@@ -98,7 +98,9 @@ end
 
 **`pregame` 内の `temporary`** — `pregame` トリガー内では `temporary` 宣言は許可されません。
 
-**`local` 内での書き込み** — `local` トリガー内（ネストした `begin` / `for_each` を含む）では、`local` と宣言された変数と temporary にしか書き込めません。ネットワーク変数、`score` などの組み込み変数、タイマーは読み取りのみです。チーム変数は `temporary` でない限りネットワーク変数として扱われます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。
+**`pregame` 内の数値** — `pregame` トリガーで数値として使えるのは、リテラル、`constants`、スクリプトのオプション、組み込みのゲームオプション（`teams_enabled` や `score_to_win_round` など）、`symmetric_gametype` だけです。数値変数（`local` も含む）、`score` などのメンバー数値、`round_index` は使えません。
+
+**`local` / `pregame` 内での書き込み** — `local` または `pregame` トリガー内（ネストした `begin` / `for_each` を含む）では、`local` と宣言された変数と temporary にしか書き込めません。ネットワーク変数、`score` などの組み込み変数、タイマーは読み取りのみです。チーム変数は `temporary` でない限りネットワーク変数として扱われます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。
 
 **`begin` / `end`** — 明示的なサブブロックは if/elseif 風の分岐を実装します。[begin](/ja/language/elements/begin) を参照。
 

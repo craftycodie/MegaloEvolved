@@ -7,7 +7,8 @@ import {
   type SupportedMegaloVersion,
 } from "../src";
 
-const NETWORKED = "networked variable can't be written to in local trigger";
+const NETWORKED =
+  "networked variable can't be written to in local or pregame trigger";
 const TEAM = "Team variables are always networked";
 const NO_EFFECT = "has no effect on team variables";
 

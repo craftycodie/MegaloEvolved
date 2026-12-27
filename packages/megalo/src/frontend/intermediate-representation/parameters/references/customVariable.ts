@@ -1,6 +1,7 @@
 import { diagnosticMessages } from "src/diagnostics/messages";
 import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
+import { assertPregameCustomVariable } from "src/frontend/intermediate-representation/diagnostics/assertPregameCustomVariable";
 import { LowerError } from "src/frontend/intermediate-representation/error";
 import { ExplicitObject } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_object";
 import { ExplicitPlayer } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_player";
@@ -162,6 +163,7 @@ export const resolveCustomVariableReference = (
   acceptedKinds?: readonly CustomVariableKind[]
 ): CustomVariableReference => {
   const ref = resolveCustomVariableReferenceUnchecked(node, ctx);
+  assertPregameCustomVariable(ref, node.location, ctx);
   if (acceptedKinds !== undefined && acceptedKinds.length > 0) {
     const kind = classifyCustomVariable(ref);
     if (!acceptedKinds.includes(kind)) {

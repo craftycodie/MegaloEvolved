@@ -98,7 +98,9 @@ end
 
 **`temporary` in pregame** — `temporary` declarations are not allowed inside `pregame` triggers.
 
-**Writes in `local`** — inside a `local` trigger (including nested `begin` / `for_each`), only variables declared `local` and temporaries can be written. Networked variables, built-ins such as `score`, and timers can only be read. Team variables count as networked unless declared `temporary` ([Megalo Headache #4](/language/megalo-headaches#4-local-has-no-effect-on-team-variables)).
+**Numbers in pregame** — a `pregame` trigger can only use literals, `constants`, script options, built-in game options (such as `teams_enabled` or `score_to_win_round`) and `symmetric_gametype` as numbers. Number variables (even `local` ones), member numbers such as `score`, and `round_index` are not allowed.
+
+**Writes in `local` and `pregame`** — inside a `local` or `pregame` trigger (including nested `begin` / `for_each`), only variables declared `local` and temporaries can be written. Networked variables, built-ins such as `score`, and timers can only be read. Team variables count as networked unless declared `temporary` ([Megalo Headache #4](/language/megalo-headaches#4-local-has-no-effect-on-team-variables)).
 
 **`begin` / `end`** — Explicit sub-blocks implement if/elseif-style branching. See [begin](/language/elements/begin).
 

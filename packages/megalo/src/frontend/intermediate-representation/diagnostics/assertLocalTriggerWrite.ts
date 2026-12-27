@@ -216,13 +216,14 @@ const writeNetworking = (
 /**
  * MegaloEdit rejects writes to networked variables inside a local trigger
  * (and triggers nested in one): `local` and temporary variables only.
+ * MegaloEdit treats pregame triggers as local too.
  */
 export const assertLocalTriggerWrite = (
   target: LocalTriggerWriteTarget,
   location: SourceCodeLocation,
   ctx: ElementLowerContext
 ): void => {
-  if (!ctx.inLocalTrigger) {
+  if (!(ctx.inLocalTrigger || ctx.inPregameTrigger)) {
     return;
   }
   switch (writeNetworking(ctx, target)) {

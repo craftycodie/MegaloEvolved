@@ -179,7 +179,13 @@ export const diagnosticMessages = {
     return translate("action_not_allowed_in_local_trigger");
   },
 
+  // MegaloEdit.exe: Cannot use this variable in a pre-game trigger
+  variableNotAllowedInPregame(): string {
+    return translate("variable_not_allowed_in_pregame");
+  },
+
   // MegaloEdit.exe: networked variable can't be written to in local trigger
+  // (MegaloEdit treats pregame triggers as local too).
   networkedVariableWrittenInLocalTrigger(): string {
     return translate("networked_variable_written_in_local_trigger");
   },

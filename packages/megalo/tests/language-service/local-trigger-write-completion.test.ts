@@ -7,9 +7,14 @@ import { MEGALO_VERSIONS } from "../../src/version";
 
 const version = MEGALO_VERSIONS["107-mcc"];
 
-const PRELUDE = `variables global
+const PRELUDE = `constants
+\tnumber k_one 1
+end
+variables global
 \tnetworked number n 0
 \tlocal number ln 0
+\tnetworked player p none
+\tlocal player lp none
 \tnetworked team t none
 \tlocal team lt none
 end
@@ -68,5 +73,34 @@ describe("writable completions in local triggers", () => {
     const labels = await labelsAtEndOfLine("general", "action set ");
     expect(labels).toContain("n");
     expect(labels).toContain("t");
+  });
+});
+
+describe("completions in pregame triggers", () => {
+  it("offers only pregame numbers as operands", async () => {
+    const labels = await labelsAtEndOfLine("pregame", "condition if ");
+    expect(labels).toContain("k_one");
+    expect(labels).toContain("teams_enabled");
+    expect(labels).toContain("symmetric_gametype");
+    expect(labels).not.toContain("n");
+    expect(labels).not.toContain("ln");
+    expect(labels).not.toContain("round_index");
+  });
+
+  it("offers symmetric_gametype and local variables as set targets", async () => {
+    const labels = await labelsAtEndOfLine("pregame", "action set ");
+    expect(labels).toContain("symmetric_gametype");
+    expect(labels).toContain("lp");
+    expect(labels).not.toContain("p");
+    expect(labels).not.toContain("ln");
+  });
+
+  it("offers no member numbers", async () => {
+    const labels = await labelsAtEndOfLine("pregame", "condition if p.pl");
+    expect(labels).not.toContain("pl");
+    expect(labels).not.toContain("score");
+    expect(await labelsAtEndOfLine("general", "condition if p.pl")).toContain(
+      "pl"
+    );
   });
 });

@@ -381,8 +381,8 @@ const isWritableBuiltInNumberName = (name: string): boolean => {
   } as CustomVariableReference);
 };
 
-/** True when `offset` is inside a `trigger local` (including nested begin / for_each). */
-const isInsideLocalTrigger = (ctx: SuggestCtx): boolean => {
+/** Kind of the trigger containing `offset` (including nested begin / for_each). */
+const enclosingTriggerKind = (ctx: SuggestCtx): string | undefined => {
   for (const element of ctx.snapshot.ast.elements) {
     if (element.elementKind !== ElementKind.TRIGGER) {
       continue;
@@ -392,10 +392,30 @@ const isInsideLocalTrigger = (ctx: SuggestCtx): boolean => {
     if (ctx.offset < start.localOffset || ctx.offset > end.localOffset) {
       continue;
     }
-    return trigger.name.value.toLowerCase() === "local";
+    return trigger.name.value.toLowerCase();
   }
-  return false;
+  return;
 };
+
+/** MegaloEdit treats pregame triggers as local too. */
+const isInsideLocalOrPregameTrigger = (ctx: SuggestCtx): boolean => {
+  const kind = enclosingTriggerKind(ctx);
+  return kind === "local" || kind === "pregame";
+};
+
+const isPregameSymmetricGametype = (entry: SymbolTableEntry): boolean =>
+  entry.kind === SymbolKind.Variable &&
+  isBuiltInVariable(entry) &&
+  entry.name === "symmetric_gametype";
+
+/**
+ * Pregame triggers can only use constants, options, built-in game options and
+ * `symmetric_gametype` as numbers (see assertPregameCustomVariable).
+ */
+const isNumberUsableInPregame = (entry: SymbolTableEntry): boolean =>
+  entry.kind !== SymbolKind.Variable ||
+  entry.type !== VariableType.Number ||
+  isPregameSymmetricGametype(entry);
 
 /**
  * Local triggers can only write `local` variables and temporaries (see
@@ -683,8 +703,15 @@ const suggestMembers = (
 
   const items: CompletionItem[] = [];
   const seen = new Set<string>();
+  // Pregame triggers can't use member numbers.
+  if (
+    enclosingTriggerKind(ctx) === "pregame" &&
+    (type === ParameterType.Integer || type === ParameterType.Float)
+  ) {
+    return [];
+  }
   const requireWritable = options?.writable === true;
-  const localWritable = requireWritable && isInsideLocalTrigger(ctx);
+  const localWritable = requireWritable && isInsideLocalOrPregameTrigger(ctx);
 
   for (const name of builtinMembersFor(rootType, type)) {
     if (requireWritable && NON_WRITABLE_BUILTIN_MEMBERS.has(name)) {
@@ -729,7 +756,8 @@ export const suggestTyped = (
 ): CompletionItem[] => {
   const types: readonly ParameterType[] = Array.isArray(type) ? type : [type];
   const requireWritable = options?.writable === true;
-  const localWritable = requireWritable && isInsideLocalTrigger(ctx);
+  const inPregame = enclosingTriggerKind(ctx) === "pregame";
+  const localWritable = requireWritable && isInsideLocalOrPregameTrigger(ctx);
 
   if (ctx.prefix.memberOf !== undefined) {
     const items: CompletionItem[] = [];
@@ -765,8 +793,18 @@ export const suggestTyped = (
     ) {
       continue;
     }
+    if (inPregame && !isNumberUsableInPregame(entry)) {
+      continue;
+    }
     if (requireWritable) {
-      if (!matchesWritableParameterType(entry, types)) {
+      // The pregame form of symmetric_gametype is writable.
+      const pregameSymmetric =
+        inPregame &&
+        isPregameSymmetricGametype(entry) &&
+        types.some((parameterType) =>
+          matchesParameterType(entry, parameterType)
+        );
+      if (!(pregameSymmetric || matchesWritableParameterType(entry, types))) {
         continue;
       }
       if (
