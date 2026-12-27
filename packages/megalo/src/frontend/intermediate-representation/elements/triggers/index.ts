@@ -62,7 +62,6 @@ export const triggersLowerer: ElementLowerer<TriggerElementNode> = (
       const window = lowerActionScope(element.statements, {
         ctx,
         appendTarget: root,
-        insidePregameTrigger: inPregameTrigger,
       });
 
       engine.triggers[triggerIndex] = makeTrigger(header, {

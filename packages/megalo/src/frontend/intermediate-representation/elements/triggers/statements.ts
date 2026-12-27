@@ -13,6 +13,7 @@ import {
   assertPreGameActions,
   dxAssertionScope,
 } from "src/frontend/intermediate-representation/diagnostics";
+import { assertPregameForEach } from "src/frontend/intermediate-representation/diagnostics/assertPregameForEach";
 import { lowerActionStatement } from "src/frontend/intermediate-representation/elements/triggers/action_registry";
 import { lowerConditionStatement } from "src/frontend/intermediate-representation/elements/triggers/conditions";
 import {
@@ -71,7 +72,6 @@ import { getLabel } from "src/version";
 export interface ActionScopeContext {
   appendTarget: AppendTarget;
   ctx: ElementLowerContext;
-  insidePregameTrigger: boolean;
 }
 
 /**
@@ -261,6 +261,12 @@ const lowerForEach = (
     true,
     scopeCtx.ctx.frontend.megaloVersion
   );
+  assertPregameForEach(
+    header,
+    statement.target.value,
+    statement.target.location,
+    scopeCtx.ctx
+  );
 
   // Reserve nested trigger index before lowering its body.
   const triggerIndex = engine.triggers.length;
@@ -284,7 +290,6 @@ const lowerForEach = (
   const window = lowerActionScope(statement.statements, {
     ctx: scopeCtx.ctx,
     appendTarget: nestedRoot,
-    insidePregameTrigger: scopeCtx.insidePregameTrigger,
   });
 
   engine.triggers[triggerIndex] = makeTrigger(header, {
@@ -376,7 +381,7 @@ const lowerTemporary = (
   statement: TemporaryStatementNode,
   scopeCtx: ActionScopeContext
 ): void => {
-  if (scopeCtx.insidePregameTrigger) {
+  if (scopeCtx.ctx.inPregameTrigger) {
     throw new LowerError(
       "Temporary variables are not allowed in a pregame trigger.",
       statement.location
