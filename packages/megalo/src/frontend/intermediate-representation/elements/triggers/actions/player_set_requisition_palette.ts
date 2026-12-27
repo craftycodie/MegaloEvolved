@@ -16,7 +16,6 @@ import {
   asParameterLoweringContext,
   type ElementLowerContext,
 } from "src/frontend/intermediate-representation/parameters/context";
-import { parseIndexSuffix } from "src/frontend/intermediate-representation/parameters/explicit";
 import { SymbolKind } from "src/frontend/symbol-table";
 
 const resolveRequisitionPaletteIndex = (
@@ -47,10 +46,6 @@ const resolveRequisitionPaletteIndex = (
     return node.value;
   }
   const name = requireKeyword(node, location);
-  const indexed = parseIndexSuffix(name, "requisition_palette");
-  if (indexed !== undefined) {
-    return indexed;
-  }
   const numeric = Number(name);
   if (!Number.isNaN(numeric)) {
     return numeric;

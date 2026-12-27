@@ -7,7 +7,6 @@ import {
   parseExplicitObject,
   parseExplicitPlayer,
   parseExplicitTeam,
-  parseQualifiedTemporaryName,
   TEAM_DESIGNATOR_INDICES,
   tryParseExplicitObject,
   tryParseExplicitPlayer,
@@ -24,9 +23,9 @@ describe("explicit name parsers", () => {
     );
     expect(tryParseExplicitPlayer("killer")).toBeUndefined();
     expect(tryParseExplicitPlayer("hud_player")).toBeUndefined();
-    expect(parseExplicitPlayer("temporary_player_1")).toBe(
-      ExplicitPlayer.Temporary1
-    );
+    // Generated slot names are not accepted.
+    expect(tryParseExplicitPlayer("temporary_player_1")).toBeUndefined();
+    expect(tryParseExplicitPlayer("temporary_1")).toBeUndefined();
   });
 
   it("parses explicit objects", () => {
@@ -41,9 +40,7 @@ describe("explicit name parsers", () => {
     );
     expect(tryParseExplicitObject("killed_object")).toBeUndefined();
     expect(tryParseExplicitObject("killer_object")).toBeUndefined();
-    expect(parseExplicitObject("temporary_object_2")).toBe(
-      ExplicitObject.Temporary2
-    );
+    expect(tryParseExplicitObject("temporary_object_2")).toBeUndefined();
   });
 
   it("parses explicit teams and designators", () => {
@@ -57,13 +54,5 @@ describe("explicit name parsers", () => {
     expect(TEAM_DESIGNATOR_INDICES.third_party).toBe(
       MultiplayerTeamDesignator.third_party
     );
-  });
-
-  it("parses qualified temporary compiled names", () => {
-    expect(parseQualifiedTemporaryName("temporary_object_3")).toEqual({
-      storage: "object",
-      index: 3,
-    });
-    expect(parseQualifiedTemporaryName("temporary_0")).toBeUndefined();
   });
 });

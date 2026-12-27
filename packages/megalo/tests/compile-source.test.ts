@@ -83,10 +83,11 @@ end
     ]);
 
     const result = await compileSource(
-      `include "extra.txt"
-variables global
+      // The include uses n, so it must come after the declaration.
+      `variables global
 \tlocal number n 0
 end
+include "extra.txt"
 trigger general
 \taction set n set_to 2
 end
@@ -552,7 +553,7 @@ end
 engine_data
 \tname name
 end
-trigger initialization
+trigger player
 \taction set current_player.score = 1
 `;
 

@@ -11,12 +11,9 @@ export type {
 } from "src/frontend/intermediate-representation/parameters/context";
 export { asParameterLoweringContext } from "src/frontend/intermediate-representation/parameters/context";
 export {
-  isTemporaryCompiledName,
   parseExplicitObject,
   parseExplicitPlayer,
   parseExplicitTeam,
-  parseIndexSuffix,
-  parseQualifiedTemporaryName,
   TEAM_DESIGNATOR_INDICES,
   tryParseExplicitObject,
   tryParseExplicitPlayer,

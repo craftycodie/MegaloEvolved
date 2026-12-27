@@ -11,28 +11,14 @@ import {
   parseExplicitObject,
   parseExplicitPlayer,
   parseExplicitTeam,
-  parseIndexSuffix,
-  parseQualifiedTemporaryName,
 } from "src/frontend/intermediate-representation/parameters/explicit";
-import {
-  findVariableBySlot,
-  requireResolvedVariableSlot,
-  requireVariableSlot,
-} from "src/frontend/intermediate-representation/preprocessing/symbols";
+import { requireResolvedVariableSlot } from "src/frontend/intermediate-representation/preprocessing/symbols";
 import {
   isBuiltInVariable,
   type SymbolTableVariableEntry,
   VariableScope,
   VariableType,
 } from "src/frontend/symbol-table";
-
-const normalizeExplicitTemporaryBase = (base: string): string => {
-  const qualified = parseQualifiedTemporaryName(base);
-  if (!qualified) {
-    return base;
-  }
-  return `temporary_${qualified.index}`;
-};
 
 const assertMegacrowTeamExtensions = (
   team: ExplicitTeam,
@@ -56,12 +42,11 @@ export const resolveExplicitPlayerForBase = (
   base: string,
   resolvedBaseVariable?: SymbolTableVariableEntry
 ): ExplicitPlayer => {
-  const engineBase = normalizeExplicitTemporaryBase(base);
   const slot =
     resolvedBaseVariable?.type === VariableType.Player &&
     !isBuiltInVariable(resolvedBaseVariable)
       ? resolvedBaseVariable
-      : ctx.symbolTable.findVariableByName(engineBase);
+      : undefined;
   if (slot?.type === VariableType.Player && !isBuiltInVariable(slot)) {
     const resolved = requireResolvedVariableSlot(ctx.variableSlots, slot.id);
     if (resolved.scope === VariableScope.Global) {
@@ -73,12 +58,7 @@ export const resolveExplicitPlayerForBase = (
     return enumSlotValue(ExplicitPlayer, "Temporary", resolved.index);
   }
 
-  const globalPlayerIndex = parseIndexSuffix(engineBase, "global_player");
-  if (globalPlayerIndex !== undefined) {
-    return enumSlotValue(ExplicitPlayer, "Global", globalPlayerIndex);
-  }
-
-  return parseExplicitPlayer(engineBase);
+  return parseExplicitPlayer(base);
 };
 
 export const resolveExplicitTeamForBase = (
@@ -87,12 +67,11 @@ export const resolveExplicitTeamForBase = (
   resolvedBaseVariable?: SymbolTableVariableEntry,
   location: SourceLocation = BUILT_IN_LOCATION
 ): ExplicitTeam => {
-  const engineBase = normalizeExplicitTemporaryBase(base);
   const slot =
     resolvedBaseVariable?.type === VariableType.Team &&
     !isBuiltInVariable(resolvedBaseVariable)
       ? resolvedBaseVariable
-      : ctx.symbolTable.findVariableByName(engineBase);
+      : undefined;
   if (slot?.type === VariableType.Team && !isBuiltInVariable(slot)) {
     const resolved = requireResolvedVariableSlot(ctx.variableSlots, slot.id);
     if (resolved.scope === VariableScope.Global) {
@@ -103,7 +82,7 @@ export const resolveExplicitTeamForBase = (
     }
     return ExplicitTeam.CurrentTeam;
   }
-  const team = parseExplicitTeam(engineBase);
+  const team = parseExplicitTeam(base);
   assertMegacrowTeamExtensions(team, ctx, location);
   return team;
 };
@@ -113,38 +92,11 @@ export const resolveExplicitObjectForBase = (
   base: string,
   resolvedBaseVariable?: SymbolTableVariableEntry
 ): ExplicitObject => {
-  const qualified = parseQualifiedTemporaryName(base);
-  if (qualified?.storage === "object") {
-    return parseExplicitObject(`temporary_${qualified.index}`);
-  }
-
-  const objectSlot = /^object_(\d+)$/.exec(base);
-  if (objectSlot) {
-    const slotIndex = Number(objectSlot[1]) - 1;
-    if (slotIndex >= 0) {
-      const byIndex = findVariableBySlot(
-        ctx.symbolTable,
-        ctx.variableSlots,
-        VariableScope.Global,
-        VariableType.Object,
-        slotIndex
-      );
-      if (byIndex) {
-        return enumSlotValue(
-          ExplicitObject,
-          "Global",
-          requireVariableSlot(ctx.variableSlots, byIndex.id)
-        );
-      }
-      return enumSlotValue(ExplicitObject, "Global", slotIndex);
-    }
-  }
-
   const slot =
     resolvedBaseVariable?.type === VariableType.Object &&
     !isBuiltInVariable(resolvedBaseVariable)
       ? resolvedBaseVariable
-      : ctx.symbolTable.findVariableByName(base);
+      : undefined;
   if (slot?.type === VariableType.Object && !isBuiltInVariable(slot)) {
     const resolved = requireResolvedVariableSlot(ctx.variableSlots, slot.id);
     if (resolved.scope === VariableScope.Global) {
@@ -154,11 +106,6 @@ export const resolveExplicitObjectForBase = (
       return enumSlotValue(ExplicitObject, "Temporary", resolved.index);
     }
     return ExplicitObject.Current;
-  }
-
-  const globalObjectIndex = parseIndexSuffix(base, "global_object");
-  if (globalObjectIndex !== undefined) {
-    return enumSlotValue(ExplicitObject, "Global", globalObjectIndex);
   }
 
   return parseExplicitObject(base);

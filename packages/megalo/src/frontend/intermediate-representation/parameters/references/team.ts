@@ -1,15 +1,14 @@
+import type { SourceLocation } from "src/diagnostics";
+import { diagnosticMessages } from "src/diagnostics/messages";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
+import { LowerError } from "src/frontend/intermediate-representation/error";
 import { ExplicitTeam } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_team";
 import {
   type TeamReference,
   TeamReferenceType,
 } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_references";
 import type { ParameterLoweringContext } from "src/frontend/intermediate-representation/parameters/context";
-import {
-  enumSlotValue,
-  parseIndexSuffix,
-  parseQualifiedTemporaryName,
-} from "src/frontend/intermediate-representation/parameters/explicit";
+import { enumSlotValue } from "src/frontend/intermediate-representation/parameters/explicit";
 import {
   resolveExplicitObjectForBase,
   resolveExplicitPlayerForBase,
@@ -25,141 +24,133 @@ import {
 import { requireResolvedVariableSlot } from "src/frontend/intermediate-representation/preprocessing/symbols";
 import {
   isBuiltInVariable,
+  type SymbolTableVariableEntry,
   VariableScope,
   VariableType,
 } from "src/frontend/symbol-table";
 
-const encodeGlobalTeamReference = (index: number): TeamReference => ({
-  type: TeamReferenceType.GlobalTeam,
-  team: enumSlotValue(ExplicitTeam, "Global", index),
-});
+/** A team variable or built-in team name (`t`, `neutral`, `current_team`). */
+const encodeTeamBase = (
+  ctx: ParameterLoweringContext,
+  base: string,
+  baseSymbol: SymbolTableVariableEntry | undefined,
+  location: SourceLocation
+): TeamReference => {
+  if (
+    baseSymbol?.type === VariableType.Team &&
+    !isBuiltInVariable(baseSymbol)
+  ) {
+    const resolved = requireResolvedVariableSlot(
+      ctx.variableSlots,
+      baseSymbol.id
+    );
+    switch (resolved.scope) {
+      case VariableScope.Global:
+        return {
+          type: TeamReferenceType.GlobalTeam,
+          team: enumSlotValue(ExplicitTeam, "Global", resolved.index),
+        };
+      case VariableScope.Temporary:
+        return {
+          type: TeamReferenceType.GlobalTeam,
+          team: enumSlotValue(ExplicitTeam, "Temporary", resolved.index),
+        };
+      default:
+        return {
+          type: TeamReferenceType.TeamTeam,
+          team: ExplicitTeam.CurrentTeam,
+          variableIndex: resolved.index,
+        };
+    }
+  }
+  return {
+    type: TeamReferenceType.GlobalTeam,
+    team: resolveExplicitTeamForBase(ctx, base, baseSymbol, location),
+  };
+};
 
 export const resolveTeamReference = (
   node: ASTParameterNode,
   ctx: ParameterLoweringContext
 ): TeamReference => {
-  const { base, member, baseSymbol, location } = splitParameterMember(
-    node,
-    ctx.symbolTable
-  );
+  const { base, member, baseSymbol, location, memberLocation } =
+    splitParameterMember(node, ctx.symbolTable);
 
-  if (member === "team" && isPlayerReferenceBase(ctx, base)) {
-    return {
-      type: TeamReferenceType.PlayerOwnerTeam,
-      player: resolveExplicitPlayerForBase(ctx, base, baseSymbol),
-      variableIndex: 0,
-    };
+  if (member === undefined) {
+    if (base === "none") {
+      return { type: TeamReferenceType.GlobalTeam, team: ExplicitTeam.None };
+    }
+    return encodeTeamBase(ctx, base, baseSymbol, location);
   }
-  if (member === "team" && isObjectReferenceBase(ctx, base, member)) {
-    return {
-      type: TeamReferenceType.ObjectOwnerTeam,
-      object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
-      variableIndex: 0,
-    };
-  }
-  if (member === "team" && isTeamReferenceBase(ctx, base)) {
-    const teamSlot =
-      baseSymbol?.type === VariableType.Team
-        ? baseSymbol
-        : ctx.symbolTable.findVariableByName(base);
-    if (teamSlot?.type === VariableType.Team && !isBuiltInVariable(teamSlot)) {
-      const resolved = requireResolvedVariableSlot(
-        ctx.variableSlots,
-        teamSlot.id
-      );
-      if (resolved.scope === VariableScope.Global) {
-        return encodeGlobalTeamReference(resolved.index);
-      }
-      if (resolved.scope === VariableScope.Temporary) {
-        return {
-          type: TeamReferenceType.GlobalTeam,
-          team: enumSlotValue(ExplicitTeam, "Temporary", resolved.index),
-        };
-      }
+
+  const isPlayer = isPlayerReferenceBase(base, baseSymbol);
+  const isObject =
+    !isPlayer && isObjectReferenceBase(ctx, base, member, baseSymbol);
+
+  // `.team` is the owner team of a player or object.
+  if (member === "team") {
+    if (isPlayer) {
       return {
-        type: TeamReferenceType.TeamTeam,
-        team: ExplicitTeam.CurrentTeam,
-        variableIndex: resolved.index,
+        type: TeamReferenceType.PlayerOwnerTeam,
+        player: resolveExplicitPlayerForBase(ctx, base, baseSymbol),
+        variableIndex: 0,
       };
     }
-    return {
-      type: TeamReferenceType.GlobalTeam,
-      team: resolveExplicitTeamForBase(ctx, base, baseSymbol, location),
-    };
-  }
-
-  if (member && member !== "team" && isObjectReferenceBase(ctx, base, member)) {
-    const objectTeamIndex = resolveScopedVariableMemberIndex(
-      ctx.symbolTable,
-      ctx.variableSlots,
-      VariableScope.Object,
-      VariableType.Team,
-      member
-    );
-    if (objectTeamIndex !== undefined) {
+    if (isObject) {
       return {
-        type: TeamReferenceType.ObjectTeam,
+        type: TeamReferenceType.ObjectOwnerTeam,
         object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
-        variableIndex: objectTeamIndex,
+        variableIndex: 0,
       };
+    }
+    if (isTeamReferenceBase(ctx, base, undefined, baseSymbol)) {
+      return encodeTeamBase(ctx, base, baseSymbol, location);
     }
   }
 
-  if (!member && base === "none") {
-    return {
-      type: TeamReferenceType.GlobalTeam,
-      team: ExplicitTeam.None,
-    };
-  }
-
-  const qualifiedTeam = parseQualifiedTemporaryName(base);
-  if (qualifiedTeam?.storage === "team" && !member) {
-    return {
-      type: TeamReferenceType.GlobalTeam,
-      team: resolveExplicitTeamForBase(
-        ctx,
-        `temporary_${qualifiedTeam.index}`,
-        undefined,
-        location
-      ),
-    };
-  }
-
-  const slot =
-    baseSymbol?.type === VariableType.Team
-      ? baseSymbol
-      : ctx.symbolTable.findVariableByName(base);
-  if (slot?.type === VariableType.Team) {
-    if (!isBuiltInVariable(slot)) {
-      const resolved = requireResolvedVariableSlot(ctx.variableSlots, slot.id);
-      if (resolved.scope === VariableScope.Global) {
-        return encodeGlobalTeamReference(resolved.index);
-      }
-      if (resolved.scope === VariableScope.Temporary) {
+  // A team variable declared in player, team or object scope.
+  const scope = isPlayer
+    ? VariableScope.Player
+    : isTeamReferenceBase(ctx, base, member, baseSymbol)
+      ? VariableScope.Team
+      : isObject
+        ? VariableScope.Object
+        : undefined;
+  const index =
+    scope === undefined
+      ? undefined
+      : resolveScopedVariableMemberIndex(
+          ctx.symbolTable,
+          ctx.variableSlots,
+          scope,
+          VariableType.Team,
+          member
+        );
+  if (index !== undefined) {
+    switch (scope) {
+      case VariableScope.Player:
         return {
-          type: TeamReferenceType.GlobalTeam,
-          team: enumSlotValue(ExplicitTeam, "Temporary", resolved.index),
+          type: TeamReferenceType.PlayerTeam,
+          player: resolveExplicitPlayerForBase(ctx, base, baseSymbol),
+          variableIndex: index,
         };
-      }
-      return {
-        type: TeamReferenceType.TeamTeam,
-        team: ExplicitTeam.CurrentTeam,
-        variableIndex: resolved.index,
-      };
+      case VariableScope.Team:
+        return {
+          type: TeamReferenceType.TeamTeam,
+          team: resolveExplicitTeamForBase(ctx, base, baseSymbol, location),
+          variableIndex: index,
+        };
+      case VariableScope.Object:
+        return {
+          type: TeamReferenceType.ObjectTeam,
+          object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
+          variableIndex: index,
+        };
     }
-    return {
-      type: TeamReferenceType.GlobalTeam,
-      team: resolveExplicitTeamForBase(ctx, base, baseSymbol, location),
-    };
   }
 
-  const globalTeamIndex = parseIndexSuffix(base, "global_team");
-  if (globalTeamIndex !== undefined) {
-    return encodeGlobalTeamReference(globalTeamIndex);
-  }
-
-  return {
-    type: TeamReferenceType.GlobalTeam,
-    team: resolveExplicitTeamForBase(ctx, base, undefined, location),
-  };
+  throw new LowerError(
+    diagnosticMessages.unresolvedScopedIdentifier(base, member),
+    memberLocation ?? location
+  );
 };

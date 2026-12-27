@@ -59,6 +59,7 @@
   "transient_variable_in_persistent_string": "永続文字列を読むときは一時変数を使えません",
   "element_not_allowed_in_base_derived": "base 派生スクリプトでは '{{element}}' は使用できません",
   "action_not_allowed_in_pregame": "このアクションは pregame トリガー内では使用できません",
+  "context_variable_outside_trigger": "'{{name}}' は {{trigger}} トリガーの外では使用できません",
   "variable_not_allowed_in_pregame": "この変数は pregame トリガー内では使用できません",
   "cannot_iterate_in_pregame": "pregame トリガー内では {{kind}} を反復できません",
   "cannot_iterate_object_filter_in_pregame": "pregame トリガー内では '{{filter}}' に一致するオブジェクトを反復できません",

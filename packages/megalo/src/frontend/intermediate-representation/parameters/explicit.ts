@@ -1,7 +1,3 @@
-import {
-  isTemporaryStorageName,
-  type TemporaryStorageName,
-} from "src/frontend/abstract-syntax-tree/elements/trigger/temporary";
 import { MultiplayerTeamDesignator } from "src/frontend/intermediate-representation/game/game_engine_default";
 import { ExplicitObject } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_object";
 import { ExplicitPlayer } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_player";
@@ -63,47 +59,12 @@ const DESIGNATOR_TO_EXPLICIT_TEAM: Record<TeamDesignator, ExplicitTeam> = {
   eighth_party: ExplicitTeam.Team7,
 };
 
-export type TemporaryStorage = Exclude<TemporaryStorageName, "number">;
-
-export const parseQualifiedTemporaryName = (
-  name: string
-): { storage: TemporaryStorage; index: number } | undefined => {
-  const match = /^temporary_(object|player|team)_(\d+)$/.exec(name);
-  if (!match) {
-    return;
-  }
-  const storage = match[1];
-  if (!isTemporaryStorageName(storage) || storage === "number") {
-    return;
-  }
-  return {
-    storage,
-    index: Number(match[2]),
-  };
-};
-
-export const isTemporaryCompiledName = (name: string): boolean =>
-  /^temporary_(object|player|team)_\d+$/.test(name) ||
-  /^temporary_\d+$/.test(name);
-
 const findEnumByName = <T extends number>(
   names: Partial<Record<T, string>>,
   name: string
 ): T | undefined => {
   const entry = Object.entries(names).find(([, value]) => value === name);
   return entry === undefined ? undefined : (Number(entry[0]) as T);
-};
-
-/** Matches a bare temporary slot reference (`temporary_0`, `temporary_1`, …). */
-const parseTemporaryIndex = (name: string): number | undefined => {
-  const match = /^temporary_(\d+)$/.exec(name);
-  return match ? Number(match[1]) : undefined;
-};
-
-/** Matches a numbered team slot reference (`team_0`, `team_1`, …). */
-const parseTeamSlotIndex = (name: string): number | undefined => {
-  const match = /^team_(\d+)$/.exec(name);
-  return match ? Number(match[1]) : undefined;
 };
 
 export const enumSlotValue = <T extends number>(
@@ -119,17 +80,6 @@ export const enumSlotValue = <T extends number>(
 };
 
 export const parseExplicitPlayer = (name: string): ExplicitPlayer => {
-  if (name === "none") {
-    return ExplicitPlayer.None;
-  }
-  const qualified = parseQualifiedTemporaryName(name);
-  if (qualified?.storage === "player") {
-    return enumSlotValue(ExplicitPlayer, "Temporary", qualified.index);
-  }
-  const temporaryIndex = parseTemporaryIndex(name);
-  if (temporaryIndex !== undefined) {
-    return enumSlotValue(ExplicitPlayer, "Temporary", temporaryIndex);
-  }
   const found = findEnumByName(PLAYER_EXPLICIT_NAMES, name);
   if (found !== undefined) {
     return found;
@@ -148,20 +98,9 @@ export const tryParseExplicitPlayer = (
 };
 
 export const parseExplicitObject = (name: string): ExplicitObject => {
-  const qualified = parseQualifiedTemporaryName(name);
-  if (qualified?.storage === "object") {
-    return enumSlotValue(ExplicitObject, "Temporary", qualified.index);
-  }
-  const temporaryIndex = parseTemporaryIndex(name);
-  if (temporaryIndex !== undefined) {
-    return enumSlotValue(ExplicitObject, "Temporary", temporaryIndex);
-  }
   const found = findEnumByName(OBJECT_EXPLICIT_NAMES, name);
   if (found !== undefined) {
     return found;
-  }
-  if (name === "none") {
-    return ExplicitObject.None;
   }
   throw new Error(`Unknown explicit object '${name}'`);
 };
@@ -177,18 +116,6 @@ export const tryParseExplicitObject = (
 };
 
 export const parseExplicitTeam = (name: string): ExplicitTeam => {
-  const qualified = parseQualifiedTemporaryName(name);
-  if (qualified?.storage === "team") {
-    return enumSlotValue(ExplicitTeam, "Temporary", qualified.index);
-  }
-  const temporaryIndex = parseTemporaryIndex(name);
-  if (temporaryIndex !== undefined) {
-    return enumSlotValue(ExplicitTeam, "Temporary", temporaryIndex);
-  }
-  const teamSlotIndex = parseTeamSlotIndex(name);
-  if (teamSlotIndex !== undefined) {
-    return enumSlotValue(ExplicitTeam, "Team", teamSlotIndex);
-  }
   const found = findEnumByName(TEAM_EXPLICIT_NAMES, name);
   if (found !== undefined) {
     return found;
@@ -207,17 +134,4 @@ export const tryParseExplicitTeam = (
   } catch {
     return;
   }
-};
-
-export const parseIndexSuffix = (
-  name: string,
-  prefix: string
-): number | undefined => {
-  if (name === prefix) {
-    return 0;
-  }
-  if (name.startsWith(`${prefix}_`)) {
-    return Number(name.slice(prefix.length + 1));
-  }
-  return;
 };

@@ -466,7 +466,7 @@ describe("player_set_objective_allegiance_icon", () => {
     const { ir, diagnostics } = lowerScript(`constants
 	number k_engine_icon_elite 7
 end
-trigger general
+trigger player
 	action player_set_objective_allegiance_icon current_player k_engine_icon_elite
 end
 `);
@@ -478,7 +478,7 @@ end
   });
 
   it("rejects icon indexes outside 0..127 (except -1)", () => {
-    const { diagnostics } = lowerScript(`trigger general
+    const { diagnostics } = lowerScript(`trigger player
 	action player_set_objective_allegiance_icon current_player 128
 end
 `);

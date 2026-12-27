@@ -123,7 +123,7 @@ end
     ).toEqual([]);
   });
 
-  it("uses variables declared after the trigger", async () => {
+  it("rejects variables declared after the trigger", async () => {
     expect(
       await errors(`trigger local
 \taction set late = 1
@@ -132,7 +132,7 @@ variables global
 \tnetworked number late 0
 end
 `)
-    ).toEqual([NETWORKED]);
+    ).toEqual(["Unresolved identifier 'late'."]);
   });
 
   it("applies to other builds", async () => {

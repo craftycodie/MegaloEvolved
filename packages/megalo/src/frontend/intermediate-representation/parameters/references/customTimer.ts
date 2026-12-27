@@ -1,4 +1,6 @@
+import { diagnosticMessages } from "src/diagnostics/messages";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
+import { LowerError } from "src/frontend/intermediate-representation/error";
 import { ExplicitObject } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_object";
 import { ExplicitPlayer } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_player";
 import { ExplicitTeam } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_team";
@@ -7,7 +9,6 @@ import {
   CustomTimerType,
 } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_references";
 import type { ParameterLoweringContext } from "src/frontend/intermediate-representation/parameters/context";
-import { parseIndexSuffix } from "src/frontend/intermediate-representation/parameters/explicit";
 import {
   resolveExplicitObjectForBase,
   resolveExplicitPlayerForBase,
@@ -21,7 +22,6 @@ import {
   splitParameterMember,
 } from "src/frontend/intermediate-representation/parameters/references/helpers";
 import {
-  findVariableBySlot,
   requireResolvedVariableSlot,
   type VariableSlotMap,
 } from "src/frontend/intermediate-representation/preprocessing/symbols";
@@ -70,48 +70,14 @@ const resolveScopedTimerMemberIndex = (
   ctx: ParameterLoweringContext,
   scope: VariableScope,
   member: string
-): number | undefined => {
-  const named = resolveScopedVariableMemberIndex(
+): number | undefined =>
+  resolveScopedVariableMemberIndex(
     ctx.symbolTable,
     ctx.variableSlots,
     scope,
     VariableType.Timer,
-    member,
-    "timer"
+    member
   );
-  if (named !== undefined) {
-    return named;
-  }
-  const indexMatch = /^timer_(\d+)$/.exec(member);
-  if (!indexMatch) {
-    return;
-  }
-  const compiledNum = Number(indexMatch[1]);
-  const storageIndex = compiledNum > 0 ? compiledNum - 1 : compiledNum;
-  if (
-    findVariableBySlot(
-      ctx.symbolTable,
-      ctx.variableSlots,
-      scope,
-      VariableType.Timer,
-      storageIndex
-    )
-  ) {
-    return storageIndex;
-  }
-  if (
-    findVariableBySlot(
-      ctx.symbolTable,
-      ctx.variableSlots,
-      scope,
-      VariableType.Timer,
-      compiledNum
-    )
-  ) {
-    return compiledNum;
-  }
-  return;
-};
 
 const encodeScopedTimerReference = (
   ctx: ParameterLoweringContext,
@@ -152,15 +118,10 @@ export const resolveCustomTimerReference = (
   node: ASTParameterNode,
   ctx: ParameterLoweringContext
 ): CustomTimerReference => {
-  const { base, member, baseSymbol } = splitParameterMember(
-    node,
-    ctx.symbolTable
-  );
+  const { base, member, baseSymbol, location, memberLocation } =
+    splitParameterMember(node, ctx.symbolTable);
   const name = member ? `${base}.${member}` : base;
-  const slot =
-    !member && baseSymbol?.type === VariableType.Timer
-      ? baseSymbol
-      : ctx.symbolTable.findVariableByName(name);
+  const slot = member ? undefined : baseSymbol;
 
   if (slot?.type === VariableType.Timer && !member) {
     if (isBuiltInVariable(slot)) {
@@ -187,16 +148,8 @@ export const resolveCustomTimerReference = (
     return { type: CustomTimerType.GracePeriod, variableIndex: 0 };
   }
 
-  const globalIndex = parseIndexSuffix(name, "global_timer");
-  if (globalIndex !== undefined) {
-    return {
-      type: CustomTimerType.Global,
-      variableIndex: globalIndex,
-    };
-  }
-
   if (member) {
-    if (isTeamReferenceBase(ctx, base, member)) {
+    if (isTeamReferenceBase(ctx, base, member, baseSymbol)) {
       const scoped = encodeScopedTimerReference(
         ctx,
         base,
@@ -208,7 +161,7 @@ export const resolveCustomTimerReference = (
         return scoped;
       }
     }
-    if (isPlayerReferenceBase(ctx, base)) {
+    if (isPlayerReferenceBase(base, baseSymbol)) {
       const scoped = encodeScopedTimerReference(
         ctx,
         base,
@@ -220,7 +173,7 @@ export const resolveCustomTimerReference = (
         return scoped;
       }
     }
-    if (isObjectReferenceBase(ctx, base, member)) {
+    if (isObjectReferenceBase(ctx, base, member, baseSymbol)) {
       const scoped = encodeScopedTimerReference(
         ctx,
         base,
@@ -234,8 +187,10 @@ export const resolveCustomTimerReference = (
     }
   }
 
-  return {
-    type: CustomTimerType.Global,
-    variableIndex: 0,
-  };
+  throw new LowerError(
+    member === undefined
+      ? diagnosticMessages.unresolvedIdentifier(name)
+      : diagnosticMessages.unresolvedScopedIdentifier(base, member),
+    memberLocation ?? location
+  );
 };

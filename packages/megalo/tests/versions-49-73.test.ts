@@ -15,8 +15,11 @@ engine_data
 end
 `;
 
-const scriptWith = (body: string) => `${minimalScript}
-trigger initialization
+const scriptWith = (
+  body: string,
+  trigger = "initialization"
+) => `${minimalScript}
+trigger ${trigger}
 ${body}
 end
 `;
@@ -158,9 +161,12 @@ end
   });
 
   it("checks writability on positional create_object out, not place_at", async () => {
-    const placeAtCurrent = scriptWith(`\ttemporary object respawner none
+    const placeAtCurrent = scriptWith(
+      `\ttemporary object respawner none
 \taction create_object "monitor" respawner current_object
-`);
+`,
+      "object"
+    );
     const placeAtOk = await compileSource(placeAtCurrent, { version: v49 });
     expect(
       placeAtOk.diagnostics.filter(
@@ -169,7 +175,8 @@ end
     ).toEqual([]);
 
     const outCurrent = scriptWith(
-      `\taction create_object "monitor" current_object none\n`
+      `\taction create_object "monitor" current_object none\n`,
+      "object"
     );
     const outBad = await compileSource(outCurrent, { version: v49 });
     expect(
@@ -262,7 +269,8 @@ end
 describe("pre-release loadout palette object lists", () => {
   it("resolves set_loadout_palette from loadout_palettes.txt on 49/73", async () => {
     const source = scriptWith(
-      "\taction set_loadout_palette player current_player slayer_loadouts\n"
+      "\taction set_loadout_palette player current_player slayer_loadouts\n",
+      "player"
     );
     for (const version of [v49, v73]) {
       const result = await compileSource(source, { version });
@@ -277,7 +285,8 @@ describe("pre-release loadout palette object lists", () => {
 
   it("still requires a declared palette / tier on 106+", async () => {
     const source = scriptWith(
-      "\taction set_loadout_palette player current_player slayer_loadouts\n"
+      "\taction set_loadout_palette player current_player slayer_loadouts\n",
+      "player"
     );
     const result = await compileSource(source, { version: v106 });
     expect(
@@ -351,7 +360,7 @@ requisition_palette covy_palette_gold
 \titem "needler" 100
 \titem "ghost" enabled
 end
-trigger initialization
+trigger player
 \taction player_set_requisition_palette current_player covy_palette_gold
 end
 `;

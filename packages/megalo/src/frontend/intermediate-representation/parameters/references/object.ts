@@ -1,3 +1,4 @@
+import type { SourceLocation } from "src/diagnostics";
 import { diagnosticMessages } from "src/diagnostics/messages";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
 import { LowerError } from "src/frontend/intermediate-representation/error";
@@ -11,9 +12,6 @@ import {
 import type { ParameterLoweringContext } from "src/frontend/intermediate-representation/parameters/context";
 import {
   enumSlotValue,
-  parseExplicitObject,
-  parseIndexSuffix,
-  parseQualifiedTemporaryName,
   tryParseExplicitObject,
 } from "src/frontend/intermediate-representation/parameters/explicit";
 import {
@@ -29,13 +27,11 @@ import {
   splitParameterMember,
 } from "src/frontend/intermediate-representation/parameters/references/helpers";
 import {
-  findVariableBySlot,
   requireResolvedVariableSlot,
   type VariableSlotMap,
 } from "src/frontend/intermediate-representation/preprocessing/symbols";
 import {
   isBuiltInVariable,
-  SymbolKind,
   type SymbolTableVariableEntry,
   VariableScope,
   VariableType,
@@ -88,49 +84,15 @@ const encodeObjectVariableReference = (
   }
 };
 
-const encodeNamedGlobalObjectReference = (
-  ctx: ParameterLoweringContext,
-  base: string
-): ObjectReference | undefined => {
-  const objectSlot = /^object_(\d+)$/.exec(base);
-  if (objectSlot) {
-    const slotIndex = Number(objectSlot[1]) - 1;
-    if (slotIndex >= 0) {
-      const byIndex = findVariableBySlot(
-        ctx.symbolTable,
-        ctx.variableSlots,
-        VariableScope.Global,
-        VariableType.Object,
-        slotIndex
-      );
-      if (byIndex) {
-        return encodeObjectVariableReference(byIndex, ctx.variableSlots);
-      }
-      return encodeGlobalObjectReference(slotIndex);
-    }
-  }
-
-  const slot = ctx.symbolTable.findVariableByName(base);
-  if (slot?.type === VariableType.Object && !isBuiltInVariable(slot)) {
-    return encodeObjectVariableReference(slot, ctx.variableSlots);
-  }
-
-  const globalObjectIndex = parseIndexSuffix(base, "global_object");
-  if (globalObjectIndex !== undefined) {
-    const byIndex = findVariableBySlot(
-      ctx.symbolTable,
-      ctx.variableSlots,
-      VariableScope.Global,
-      VariableType.Object,
-      globalObjectIndex
-    );
-    if (byIndex) {
-      return encodeObjectVariableReference(byIndex, ctx.variableSlots);
-    }
-    return encodeGlobalObjectReference(globalObjectIndex);
-  }
-
-  return;
+const unresolvedMember = (
+  base: string,
+  member: string,
+  location: SourceLocation
+): never => {
+  throw new LowerError(
+    diagnosticMessages.unresolvedScopedIdentifier(base, member),
+    location
+  );
 };
 
 export type ObjectReferenceSubtype = ObjectReferenceType;
@@ -163,25 +125,6 @@ const resolveObjectReferenceUnchecked = (
     ctx.symbolTable
   );
 
-  const qualifiedPlayer = parseQualifiedTemporaryName(base);
-  if (qualifiedPlayer?.storage === "player" && !member) {
-    return {
-      type: ObjectReferenceType.PlayerBiped,
-      player: resolveExplicitPlayerForBase(
-        ctx,
-        `temporary_${qualifiedPlayer.index}`
-      ),
-    };
-  }
-
-  const qualified = parseQualifiedTemporaryName(base);
-  if (qualified?.storage === "object" && !member) {
-    return {
-      type: ObjectReferenceType.GlobalObject,
-      object: parseExplicitObject(`temporary_${qualified.index}`),
-    };
-  }
-
   if (
     baseSymbol?.type === VariableType.Object &&
     !member &&
@@ -190,37 +133,18 @@ const resolveObjectReferenceUnchecked = (
     return encodeObjectVariableReference(baseSymbol, ctx.variableSlots);
   }
 
-  if (!member) {
-    if (base === "none") {
-      return encodeNoObjectReference();
-    }
-    const named = encodeNamedGlobalObjectReference(ctx, base);
-    if (named) {
-      return named;
-    }
+  if (!member && base === "none") {
+    return encodeNoObjectReference();
   }
 
-  const slot =
-    baseSymbol?.type === VariableType.Object
-      ? baseSymbol
-      : ctx.symbolTable.findVariableByName(base);
-  if (
-    slot?.type === VariableType.Object &&
-    !member &&
-    !isBuiltInVariable(slot)
-  ) {
-    return encodeObjectVariableReference(slot, ctx.variableSlots);
-  }
-
-  if (isPlayerReferenceBase(ctx, base)) {
+  if (isPlayerReferenceBase(base, baseSymbol)) {
     if (member) {
       const playerMemberIndex = resolveScopedVariableMemberIndex(
         ctx.symbolTable,
         ctx.variableSlots,
         VariableScope.Player,
         VariableType.Player,
-        member,
-        "number"
+        member
       );
       if (playerMemberIndex !== undefined) {
         return {
@@ -238,8 +162,7 @@ const resolveObjectReferenceUnchecked = (
             ctx.variableSlots,
             VariableScope.Player,
             member
-          ) ??
-          (Number(member.replace("number_", "")) || 0),
+          ) ?? unresolvedMember(base, member, location),
       };
     }
     return {
@@ -248,15 +171,14 @@ const resolveObjectReferenceUnchecked = (
     };
   }
 
-  if (isTeamReferenceBase(ctx, base, member)) {
+  if (isTeamReferenceBase(ctx, base, member, baseSymbol)) {
     const teamPlayerIndex = member
       ? resolveScopedVariableMemberIndex(
           ctx.symbolTable,
           ctx.variableSlots,
           VariableScope.Team,
           VariableType.Player,
-          member,
-          "number"
+          member
         )
       : undefined;
     if (teamPlayerIndex !== undefined) {
@@ -287,8 +209,7 @@ const resolveObjectReferenceUnchecked = (
       ctx.variableSlots,
       VariableScope.Object,
       VariableType.Player,
-      member,
-      "number"
+      member
     );
     if (objectPlayerIndex !== undefined) {
       return {
@@ -302,8 +223,7 @@ const resolveObjectReferenceUnchecked = (
       ctx.variableSlots,
       VariableScope.Object,
       VariableType.Number,
-      member,
-      "number"
+      member
     );
     if (objectNumberIndex !== undefined) {
       return {
@@ -328,15 +248,15 @@ const resolveObjectReferenceUnchecked = (
   }
 
   if (member) {
-    return {
-      type: ObjectReferenceType.ObjectObject,
-      object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
-      variableIndex: Number(member.replace("number_", "")) || 0,
-    };
+    unresolvedMember(base, member, location);
   }
 
   // Built-in object names (current_object, none, etc.)
-  if (slot && isBuiltInVariable(slot) && slot.type === VariableType.Object) {
+  if (
+    baseSymbol &&
+    isBuiltInVariable(baseSymbol) &&
+    baseSymbol.type === VariableType.Object
+  ) {
     return {
       type: ObjectReferenceType.GlobalObject,
       object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
@@ -348,20 +268,6 @@ const resolveObjectReferenceUnchecked = (
       type: ObjectReferenceType.GlobalObject,
       object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
     };
-  }
-
-  if (
-    ctx.symbolTable
-      .toArray()
-      .some(
-        (entry) =>
-          entry.kind === SymbolKind.ObjectListItem && entry.name === base
-      )
-  ) {
-    throw new LowerError(
-      diagnosticMessages.objectTypeUsedAsObjectReference(base),
-      location
-    );
   }
 
   throw new LowerError(diagnosticMessages.unresolvedIdentifier(base), location);

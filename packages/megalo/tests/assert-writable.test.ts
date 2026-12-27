@@ -14,7 +14,7 @@ ${body}
 describe("assertWritable", () => {
   it("rejects set LHS to current_player", async () => {
     const result = await compileSource(
-      withGlobals(`trigger general
+      withGlobals(`trigger player
 \taction set current_player set_to none
 end
 `),
@@ -78,7 +78,7 @@ end
 
   it("rejects create_object set out to current_object", async () => {
     const result = await compileSource(
-      withGlobals(`trigger general
+      withGlobals(`trigger object
 \taction create_object "warthog" at none set current_object
 end
 `),
@@ -95,7 +95,7 @@ end
 
   it("rejects get_player_holding_object out to current_player", async () => {
     const result = await compileSource(
-      withGlobals(`trigger general
+      withGlobals(`trigger player
 \taction get_player_holding_object o current_player
 end
 `),

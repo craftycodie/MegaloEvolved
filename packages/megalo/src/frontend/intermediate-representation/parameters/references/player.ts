@@ -1,15 +1,13 @@
+import { diagnosticMessages } from "src/diagnostics/messages";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
+import { LowerError } from "src/frontend/intermediate-representation/error";
 import { ExplicitPlayer } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_explicit_player";
 import {
   type PlayerReference,
   PlayerReferenceType,
 } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_references";
 import type { ParameterLoweringContext } from "src/frontend/intermediate-representation/parameters/context";
-import {
-  enumSlotValue,
-  parseIndexSuffix,
-  parseQualifiedTemporaryName,
-} from "src/frontend/intermediate-representation/parameters/explicit";
+import { enumSlotValue } from "src/frontend/intermediate-representation/parameters/explicit";
 import {
   resolveExplicitObjectForBase,
   resolveExplicitPlayerForBase,
@@ -18,10 +16,10 @@ import {
 import {
   isExplicitPlayerName,
   isObjectReferenceBase,
+  isPlayerReferenceBase,
   isTeamReferenceBase,
   resolveScopedVariableMemberIndex,
   splitParameterMember,
-  temporaryReferenceKind,
 } from "src/frontend/intermediate-representation/parameters/references/helpers";
 import { requireResolvedVariableSlot } from "src/frontend/intermediate-representation/preprocessing/symbols";
 import {
@@ -39,14 +37,10 @@ export const resolvePlayerReference = (
   node: ASTParameterNode,
   ctx: ParameterLoweringContext
 ): PlayerReference => {
-  const { base, member, baseSymbol, location } = splitParameterMember(
-    node,
-    ctx.symbolTable
-  );
+  const { base, member, baseSymbol, location, memberLocation } =
+    splitParameterMember(node, ctx.symbolTable);
   const slot =
-    baseSymbol?.type === VariableType.Player
-      ? baseSymbol
-      : ctx.symbolTable.findVariableByName(base);
+    baseSymbol?.type === VariableType.Player ? baseSymbol : undefined;
 
   if (
     slot?.type === VariableType.Player &&
@@ -70,135 +64,63 @@ export const resolvePlayerReference = (
     };
   }
 
-  const globalPlayerIndex = parseIndexSuffix(base, "global_player");
-  if (globalPlayerIndex !== undefined && !member) {
-    return encodeGlobalPlayerReference(globalPlayerIndex);
-  }
-
-  const qualifiedPlayer = parseQualifiedTemporaryName(base);
-  if (qualifiedPlayer?.storage === "player" && !member) {
+  if (isExplicitPlayerName(base) && !member) {
     return {
       type: PlayerReferenceType.GlobalPlayer,
-      player: resolveExplicitPlayerForBase(
-        ctx,
-        `temporary_${qualifiedPlayer.index}`
-      ),
-    };
-  }
-
-  if (isExplicitPlayerName(base) && !member) {
-    const tempKind = temporaryReferenceKind(ctx, base);
-    if (tempKind !== "object" && tempKind !== "team") {
-      return {
-        type: PlayerReferenceType.GlobalPlayer,
-        player: resolveExplicitPlayerForBase(ctx, base),
-      };
-    }
-  }
-
-  if (isTeamReferenceBase(ctx, base, member)) {
-    const teamPlayerIndex = member
-      ? resolveScopedVariableMemberIndex(
-          ctx.symbolTable,
-          ctx.variableSlots,
-          VariableScope.Team,
-          VariableType.Player,
-          member,
-          "number"
-        )
-      : undefined;
-    return {
-      type: PlayerReferenceType.TeamPlayer,
-      team: resolveExplicitTeamForBase(ctx, base, baseSymbol, location),
-      variableIndex: teamPlayerIndex ?? 0,
-    };
-  }
-
-  if (
-    base !== "none" &&
-    (base === "current_object" ||
-      baseSymbol?.type === VariableType.Object ||
-      ctx.symbolTable.findVariableByName(base)?.type === VariableType.Object ||
-      isObjectReferenceBase(ctx, base, member))
-  ) {
-    const objectPlayerIndex = member
-      ? resolveScopedVariableMemberIndex(
-          ctx.symbolTable,
-          ctx.variableSlots,
-          VariableScope.Object,
-          VariableType.Player,
-          member,
-          "number"
-        )
-      : undefined;
-    if (
-      (!member ||
-        objectPlayerIndex !== undefined ||
-        isObjectReferenceBase(ctx, base, member)) &&
-      (member === undefined ||
-        objectPlayerIndex !== undefined ||
-        baseSymbol?.type === VariableType.Object ||
-        ctx.symbolTable.findVariableByName(base)?.type ===
-          VariableType.Object ||
-        base === "current_object") &&
-      (member === undefined ||
-        objectPlayerIndex !== undefined ||
-        baseSymbol?.type === VariableType.Object ||
-        ctx.symbolTable.findVariableByName(base)?.type ===
-          VariableType.Object ||
-        base === "current_object") &&
-      (base === "current_object" ||
-        baseSymbol?.type === VariableType.Object ||
-        ctx.symbolTable.findVariableByName(base)?.type === VariableType.Object)
-    ) {
-      return {
-        type: PlayerReferenceType.ObjectPlayer,
-        object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
-        variableIndex: objectPlayerIndex ?? 0,
-      };
-    }
-  }
-
-  if (member) {
-    const objectPlayerIndex = resolveScopedVariableMemberIndex(
-      ctx.symbolTable,
-      ctx.variableSlots,
-      VariableScope.Object,
-      VariableType.Player,
-      member,
-      "number"
-    );
-    if (
-      objectPlayerIndex !== undefined &&
-      isObjectReferenceBase(ctx, base, member)
-    ) {
-      return {
-        type: PlayerReferenceType.ObjectPlayer,
-        object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
-        variableIndex: objectPlayerIndex,
-      };
-    }
-  }
-
-  if (member) {
-    return {
-      type: PlayerReferenceType.PlayerPlayer,
       player: resolveExplicitPlayerForBase(ctx, base, baseSymbol),
-      variableIndex:
-        resolveScopedVariableMemberIndex(
-          ctx.symbolTable,
-          ctx.variableSlots,
-          VariableScope.Player,
-          VariableType.Player,
-          member,
-          "number"
-        ) ??
-        (Number(member.replace("number_", "")) || 0),
     };
   }
 
-  return {
-    type: PlayerReferenceType.GlobalPlayer,
-    player: resolveExplicitPlayerForBase(ctx, base, baseSymbol),
-  };
+  if (member === undefined) {
+    return {
+      type: PlayerReferenceType.GlobalPlayer,
+      player: resolveExplicitPlayerForBase(ctx, base, baseSymbol),
+    };
+  }
+
+  // A player variable declared in player, team or object scope.
+  const scope = isPlayerReferenceBase(base, baseSymbol)
+    ? VariableScope.Player
+    : isTeamReferenceBase(ctx, base, member, baseSymbol)
+      ? VariableScope.Team
+      : isObjectReferenceBase(ctx, base, member, baseSymbol)
+        ? VariableScope.Object
+        : undefined;
+  const index =
+    scope === undefined
+      ? undefined
+      : resolveScopedVariableMemberIndex(
+          ctx.symbolTable,
+          ctx.variableSlots,
+          scope,
+          VariableType.Player,
+          member
+        );
+  if (index !== undefined) {
+    switch (scope) {
+      case VariableScope.Player:
+        return {
+          type: PlayerReferenceType.PlayerPlayer,
+          player: resolveExplicitPlayerForBase(ctx, base, baseSymbol),
+          variableIndex: index,
+        };
+      case VariableScope.Team:
+        return {
+          type: PlayerReferenceType.TeamPlayer,
+          team: resolveExplicitTeamForBase(ctx, base, baseSymbol, location),
+          variableIndex: index,
+        };
+      case VariableScope.Object:
+        return {
+          type: PlayerReferenceType.ObjectPlayer,
+          object: resolveExplicitObjectForBase(ctx, base, baseSymbol),
+          variableIndex: index,
+        };
+    }
+  }
+
+  throw new LowerError(
+    diagnosticMessages.unresolvedScopedIdentifier(base, member),
+    memberLocation ?? location
+  );
 };

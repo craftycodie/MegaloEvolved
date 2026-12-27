@@ -179,6 +179,12 @@ export const diagnosticMessages = {
     return translate("action_not_allowed_in_local_trigger");
   },
 
+  // MegaloEdit.exe has several wordings ("Can't use 'current_player' outside
+  // of a player trigger", "... outside of the object_death event", ...).
+  contextVariableOutsideTrigger(name: string, trigger: string): string {
+    return translate("context_variable_outside_trigger", { name, trigger });
+  },
+
   // MegaloEdit.exe: Cannot use this variable in a pre-game trigger
   variableNotAllowedInPregame(): string {
     return translate("variable_not_allowed_in_pregame");

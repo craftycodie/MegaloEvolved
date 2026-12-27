@@ -11,7 +11,6 @@ import {
   CustomVariableType,
 } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_references";
 import type { ParameterLoweringContext } from "src/frontend/intermediate-representation/parameters/context";
-import { parseIndexSuffix } from "src/frontend/intermediate-representation/parameters/explicit";
 import { resolveGameOptionCustomVariableType } from "src/frontend/intermediate-representation/parameters/gameOptionTypes";
 import {
   resolveExplicitObjectForBase,
@@ -19,7 +18,6 @@ import {
   resolveExplicitTeamForBase,
 } from "src/frontend/intermediate-representation/parameters/references/explicitResolve";
 import {
-  isExplicitPlayerName,
   isObjectReferenceBase,
   isPlayerReferenceBase,
   isTeamReferenceBase,
@@ -96,8 +94,7 @@ const encodeScopedNumber = (
     ctx.variableSlots,
     scope,
     VariableType.Number,
-    member,
-    "number"
+    member
   );
   if (index === undefined) {
     return;
@@ -189,20 +186,6 @@ const tryImmediateConstant = (
   return;
 };
 
-/** Compiled name `global_number_N`. */
-const tryCompiledGlobalNumber = (
-  name: string
-): CustomVariableReference | undefined => {
-  const globalIndex = parseIndexSuffix(name, "global_number");
-  if (globalIndex === undefined) {
-    return;
-  }
-  return {
-    type: CustomVariableType.GlobalNumber,
-    variableIndex: globalIndex,
-  };
-};
-
 /** Bare option / game-option / constant / number-variable name (no member). */
 const tryBareName = (
   node: ASTParameterNode,
@@ -265,98 +248,30 @@ const tryBareName = (
   return;
 };
 
-/** `player.stat` / `team.stat` via declared stat name or `stat_N`. */
+/** `player.stat` / `team.stat` via a declared game_stats name. */
 const tryStatMember = (
   ctx: ParameterLoweringContext,
   base: string,
   member: string,
   resolvedBaseVariable?: SymbolTableVariableEntry
 ): CustomVariableReference | undefined => {
-  const fromMap = ctx.symbolTable.lookupGameStatIndex(member);
-  const fromPrefix = member.startsWith("stat_")
-    ? (fromMap ?? Number(member.replace(/^stat_/, "")) ?? 0)
-    : fromMap;
-  if (fromPrefix === undefined) {
+  const statIndex = ctx.symbolTable.lookupGameStatIndex(member);
+  if (statIndex === undefined) {
     return;
   }
 
-  if (isPlayerReferenceBase(ctx, base)) {
+  if (isPlayerReferenceBase(base, resolvedBaseVariable)) {
     return {
       type: CustomVariableType.PlayerStat,
       player: resolveExplicitPlayerForBase(ctx, base, resolvedBaseVariable),
-      statisticIndex: fromPrefix,
+      statisticIndex: statIndex,
     };
   }
-  if (isTeamReferenceBase(ctx, base)) {
+  if (isTeamReferenceBase(ctx, base, undefined, resolvedBaseVariable)) {
     return {
       type: CustomVariableType.TeamStat,
       team: resolveExplicitTeamForBase(ctx, base, resolvedBaseVariable),
-      statisticIndex: fromPrefix,
-    };
-  }
-  return;
-};
-
-/** Compiled member `number_N` on player/team/object bases. */
-const tryCompiledNumberMember = (
-  ctx: ParameterLoweringContext,
-  base: string,
-  member: string,
-  resolvedBaseVariable?: SymbolTableVariableEntry
-): CustomVariableReference | undefined => {
-  if (!member.startsWith("number_")) {
-    return;
-  }
-  const rawIndex = Number(member.replace(/^number_/, ""));
-  const globalObjectSlot = /^object_\d+$/.test(base);
-
-  if (base.startsWith("player_") || base === "current_player") {
-    const index =
-      resolveScopedVariableMemberIndex(
-        ctx.symbolTable,
-        ctx.variableSlots,
-        VariableScope.Player,
-        VariableType.Number,
-        member,
-        "number"
-      ) ?? rawIndex;
-    return {
-      type: CustomVariableType.PlayerNumber,
-      player: resolveExplicitPlayerForBase(ctx, base, resolvedBaseVariable),
-      variableIndex: index,
-    };
-  }
-  if (isTeamReferenceBase(ctx, base, member)) {
-    const index =
-      resolveScopedVariableMemberIndex(
-        ctx.symbolTable,
-        ctx.variableSlots,
-        VariableScope.Team,
-        VariableType.Number,
-        member,
-        "number"
-      ) ?? rawIndex;
-    return {
-      type: CustomVariableType.TeamNumber,
-      team: resolveExplicitTeamForBase(ctx, base, resolvedBaseVariable),
-      variableIndex: index,
-    };
-  }
-  if (isObjectReferenceBase(ctx, base, member)) {
-    const index = globalObjectSlot
-      ? rawIndex
-      : (resolveScopedVariableMemberIndex(
-          ctx.symbolTable,
-          ctx.variableSlots,
-          VariableScope.Object,
-          VariableType.Number,
-          member,
-          "number"
-        ) ?? rawIndex);
-    return {
-      type: CustomVariableType.ObjectNumber,
-      object: resolveExplicitObjectForBase(ctx, base, resolvedBaseVariable),
-      variableIndex: index,
+      statisticIndex: statIndex,
     };
   }
   return;
@@ -369,7 +284,7 @@ const tryNamedScopedNumber = (
   member: string,
   resolvedBaseVariable?: SymbolTableVariableEntry
 ): CustomVariableReference | undefined => {
-  if (isTeamReferenceBase(ctx, base, member)) {
+  if (isTeamReferenceBase(ctx, base, member, resolvedBaseVariable)) {
     const scoped = encodeScopedNumber(
       ctx,
       base,
@@ -381,11 +296,7 @@ const tryNamedScopedNumber = (
       return scoped;
     }
   }
-  if (
-    isExplicitPlayerName(base) ||
-    resolvedBaseVariable?.type === VariableType.Player ||
-    ctx.symbolTable.findVariableByName(base)?.type === VariableType.Player
-  ) {
+  if (isPlayerReferenceBase(base, resolvedBaseVariable)) {
     const scoped = encodeScopedNumber(
       ctx,
       base,
@@ -397,7 +308,7 @@ const tryNamedScopedNumber = (
       return scoped;
     }
   }
-  if (isObjectReferenceBase(ctx, base, member)) {
+  if (isObjectReferenceBase(ctx, base, member, resolvedBaseVariable)) {
     const scoped = encodeScopedNumber(
       ctx,
       base,
@@ -420,7 +331,7 @@ const tryBuiltinMember = (
   resolvedBaseVariable?: SymbolTableVariableEntry
 ): CustomVariableReference | undefined => {
   if (member === "score") {
-    if (isPlayerReferenceBase(ctx, base)) {
+    if (isPlayerReferenceBase(base, resolvedBaseVariable)) {
       return {
         type: CustomVariableType.PlayerScore,
         player: resolveExplicitPlayerForBase(ctx, base, resolvedBaseVariable),
@@ -432,7 +343,10 @@ const tryBuiltinMember = (
     };
   }
 
-  if (member === "user_data" && isObjectReferenceBase(ctx, base, member)) {
+  if (
+    member === "user_data" &&
+    isObjectReferenceBase(ctx, base, member, resolvedBaseVariable)
+  ) {
     return {
       type: CustomVariableType.SpawnObject,
       object: resolveExplicitObjectForBase(ctx, base, resolvedBaseVariable),
@@ -441,7 +355,7 @@ const tryBuiltinMember = (
 
   if (
     (member === "money" || member === "rating") &&
-    isPlayerReferenceBase(ctx, base)
+    isPlayerReferenceBase(base, resolvedBaseVariable)
   ) {
     const player = resolveExplicitPlayerForBase(
       ctx,
@@ -454,22 +368,6 @@ const tryBuiltinMember = (
     return { type: CustomVariableType.PlayerRating, player };
   }
 
-  return;
-};
-
-/** `option` / `option_N` name forms. */
-const tryOptionName = (
-  ctx: ParameterLoweringContext,
-  name: string
-): CustomVariableReference | undefined => {
-  const optionByName = ctx.symbolTable.lookupUserDefinedOptionIndex(name);
-  if (optionByName !== undefined) {
-    return { type: CustomVariableType.Option, optionIndex: optionByName };
-  }
-  const optionIndex = parseIndexSuffix(name, "option");
-  if (optionIndex !== undefined) {
-    return { type: CustomVariableType.Option, optionIndex };
-  }
   return;
 };
 
@@ -486,11 +384,6 @@ const resolveCustomVariableReferenceUnchecked = (
   const { base, member, baseSymbol, memberLocation } = split;
   const name = member ? `${base}.${member}` : base;
 
-  const compiledGlobal = tryCompiledGlobalNumber(name);
-  if (compiledGlobal) {
-    return compiledGlobal;
-  }
-
   if (!member) {
     const bare = tryBareName(node, ctx, name, baseSymbol);
     if (bare) {
@@ -504,16 +397,6 @@ const resolveCustomVariableReferenceUnchecked = (
       return stat;
     }
 
-    const compiledNumber = tryCompiledNumberMember(
-      ctx,
-      base,
-      member,
-      baseSymbol
-    );
-    if (compiledNumber) {
-      return compiledNumber;
-    }
-
     const namedScoped = tryNamedScopedNumber(ctx, base, member, baseSymbol);
     if (namedScoped) {
       return namedScoped;
@@ -523,20 +406,6 @@ const resolveCustomVariableReferenceUnchecked = (
     if (builtin) {
       return builtin;
     }
-  }
-
-  const option = tryOptionName(ctx, name);
-  if (option) {
-    return option;
-  }
-
-  // Numeric identifier tokens (rare) → constant. Non-numeric unknowns must error —
-  // previously these silently became Constant 0 (`banshe` → 0).
-  if (/^-?\d+$/.test(name)) {
-    return {
-      type: CustomVariableType.Constant,
-      immediateValue: Number(name),
-    };
   }
 
   throw new LowerError(

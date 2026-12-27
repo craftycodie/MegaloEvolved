@@ -4,18 +4,15 @@ import {
   VariableType as VariantVariableType,
 } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_variant_variable";
 import type { ParameterLoweringContext } from "src/frontend/intermediate-representation/parameters/context";
-import { resolveGameOptionCustomVariableType } from "src/frontend/intermediate-representation/parameters/gameOptionTypes";
 import { resolveCustomTimerReference } from "src/frontend/intermediate-representation/parameters/references/customTimer";
 import { resolveCustomVariableReference } from "src/frontend/intermediate-representation/parameters/references/customVariable";
 import {
   isObjectReferenceBase,
   isPlayerReferenceBase,
   isTeamReferenceBase,
-  isTemporaryCompiledNameExport as isTemporaryCompiledName,
   resolveScopedObjectMemberIndex,
   resolveScopedVariableMemberIndex,
   splitParameterMember,
-  temporaryReferenceKind,
 } from "src/frontend/intermediate-representation/parameters/references/helpers";
 import {
   encodeNoObjectReference,
@@ -23,24 +20,29 @@ import {
 } from "src/frontend/intermediate-representation/parameters/references/object";
 import { resolvePlayerReference } from "src/frontend/intermediate-representation/parameters/references/player";
 import { resolveTeamReference } from "src/frontend/intermediate-representation/parameters/references/team";
-import { VariableScope, VariableType } from "src/frontend/symbol-table";
+import {
+  type SymbolTableVariableEntry,
+  VariableScope,
+  VariableType,
+} from "src/frontend/symbol-table";
 
 const memberSubjectScope = (
   ctx: ParameterLoweringContext,
   base: string,
-  member: string
+  member: string,
+  baseSymbol?: SymbolTableVariableEntry
 ):
   | VariableScope.Player
   | VariableScope.Team
   | VariableScope.Object
   | undefined => {
-  if (isPlayerReferenceBase(ctx, base)) {
+  if (isPlayerReferenceBase(base, baseSymbol)) {
     return VariableScope.Player;
   }
-  if (isTeamReferenceBase(ctx, base, member)) {
+  if (isTeamReferenceBase(ctx, base, member, baseSymbol)) {
     return VariableScope.Team;
   }
-  if (isObjectReferenceBase(ctx, base, member)) {
+  if (isObjectReferenceBase(ctx, base, member, baseSymbol)) {
     return VariableScope.Object;
   }
   return;
@@ -50,9 +52,10 @@ const tryScopedNonNumberMember = (
   node: ASTParameterNode,
   ctx: ParameterLoweringContext,
   base: string,
-  member: string
+  member: string,
+  baseSymbol?: SymbolTableVariableEntry
 ): VariantVariable | undefined => {
-  const scope = memberSubjectScope(ctx, base, member);
+  const scope = memberSubjectScope(ctx, base, member, baseSymbol);
   if (scope === undefined) {
     return;
   }
@@ -90,8 +93,7 @@ const tryScopedNonNumberMember = (
       ctx.variableSlots,
       scope,
       VariableType.Player,
-      member,
-      "number"
+      member
     ) !== undefined
   ) {
     return {
@@ -105,8 +107,7 @@ const tryScopedNonNumberMember = (
       ctx.variableSlots,
       scope,
       VariableType.Team,
-      member,
-      "number"
+      member
     ) !== undefined
   ) {
     return {
@@ -121,82 +122,43 @@ export const resolveVariantVariable = (
   node: ASTParameterNode,
   ctx: ParameterLoweringContext
 ): VariantVariable => {
-  const { base, member } = splitParameterMember(node, ctx.symbolTable);
-  const name = member ? `${base}.${member}` : base;
+  const { base, member, baseSymbol } = splitParameterMember(
+    node,
+    ctx.symbolTable
+  );
 
   if (!member) {
-    if (ctx.symbolTable.lookupUserDefinedOptionIndex(name) !== undefined) {
-      return {
-        type: VariantVariableType.CustomVariable,
-        customVariable: resolveCustomVariableReference(node, ctx),
-      };
-    }
-
-    if (
-      name.includes("timer") &&
-      resolveGameOptionCustomVariableType(name, ctx.inPregameTrigger) ===
-        undefined
-    ) {
-      return {
-        type: VariantVariableType.CustomTimer,
-        customTimer: resolveCustomTimerReference(node, ctx),
-      };
-    }
-
-    if (isTemporaryCompiledName(name)) {
-      const tempKind = temporaryReferenceKind(ctx, name);
-      if (tempKind === "object") {
-        return {
-          type: VariantVariableType.Object,
-          object: resolveObjectReference(node, ctx),
-        };
-      }
-      if (tempKind === "player") {
-        return {
-          type: VariantVariableType.Player,
-          player: resolvePlayerReference(node, ctx),
-        };
-      }
-      if (tempKind === "team") {
-        return {
-          type: VariantVariableType.Team,
-          team: resolveTeamReference(node, ctx),
-        };
-      }
-    }
-
-    if (name === "none") {
+    // `none` is declared as an object, player and team; `set` treats it as an object.
+    if (base === "none") {
       return {
         type: VariantVariableType.Object,
         object: encodeNoObjectReference(),
       };
     }
-
-    if (isPlayerReferenceBase(ctx, name)) {
-      return {
-        type: VariantVariableType.Player,
-        player: resolvePlayerReference(node, ctx),
-      };
-    }
-    if (isTeamReferenceBase(ctx, name)) {
-      return {
-        type: VariantVariableType.Team,
-        team: resolveTeamReference(node, ctx),
-      };
-    }
-    if (isObjectReferenceBase(ctx, name)) {
-      return {
-        type: VariantVariableType.Object,
-        object: resolveObjectReference(node, ctx),
-      };
-    }
-
-    const slot = ctx.symbolTable.findVariableByName(name);
-    if (slot?.type === VariableType.Timer) {
-      return {
-        type: VariantVariableType.CustomTimer,
-        customTimer: resolveCustomTimerReference(node, ctx),
-      };
+    // Constants, options and game options are not variables: they are numbers.
+    switch (baseSymbol?.type) {
+      case VariableType.Timer:
+        return {
+          type: VariantVariableType.CustomTimer,
+          customTimer: resolveCustomTimerReference(node, ctx),
+        };
+      case VariableType.Player:
+        return {
+          type: VariantVariableType.Player,
+          player: resolvePlayerReference(node, ctx),
+        };
+      case VariableType.Team:
+        return {
+          type: VariantVariableType.Team,
+          team: resolveTeamReference(node, ctx),
+        };
+      case VariableType.Object:
+        return {
+          type: VariantVariableType.Object,
+          object: resolveObjectReference(node, ctx),
+        };
+      default:
+        break;
     }
   }
 
@@ -208,7 +170,13 @@ export const resolveVariantVariable = (
   }
 
   if (member) {
-    const scoped = tryScopedNonNumberMember(node, ctx, base, member);
+    const scoped = tryScopedNonNumberMember(
+      node,
+      ctx,
+      base,
+      member,
+      baseSymbol
+    );
     if (scoped) {
       return scoped;
     }
