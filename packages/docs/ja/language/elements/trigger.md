@@ -201,6 +201,8 @@ end
 - **`host_migration`** — 試合中にホストが変わった後に実行。移行で失われた状態の復元に使う。
 - **`pregame`** — ロビーフェーズ中に実行。許可リストに載った条件とアクションの部分集合だけが有効。`temporary` は不可。
 
+`local`、`pregame`、`initialization`、`local_initialization`、`host_migration`、`double_migration`、`object_death` はそれぞれスクリプトに 1 つまでです。エンジンは種類ごとに 1 つのインデックスしか保持しないため、2 つ目は実行されません。
+
 ```megalo
 trigger initialization
 	action play_sound team defenders bone_cv_ph1_intro

@@ -3,6 +3,7 @@ import { dxAssertionScope } from "src/frontend/intermediate-representation/diagn
 import type { ElementLowerer } from "src/frontend/intermediate-representation/elements";
 import {
   applySpecialTriggerIndex,
+  assertSingleSpecialTrigger,
   makeTrigger,
   recordTriggerExecutionModeLocation,
   resolveTriggerHeader,
@@ -34,6 +35,7 @@ export const triggersLowerer: ElementLowerer<TriggerElementNode> = (
       false,
       ctx.frontend.megaloVersion
     );
+    assertSingleSpecialTrigger(engine, header, element.name.location);
 
     // Pre-order: reserve this trigger's slot before lowering nested for_each children.
     const triggerIndex = engine.triggers.length;

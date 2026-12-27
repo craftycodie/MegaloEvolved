@@ -157,6 +157,38 @@ export const resolveTriggerHeader = (
   );
 };
 
+const SPECIAL_TRIGGER_LABELS: Record<
+  NonNullable<TriggerHeaderInfo["specialIndexKey"]>,
+  string
+> = {
+  initializationTriggerIndex: "initialization",
+  localInitializationTriggerIndex: "local initialization",
+  hostMigrationTriggerIndex: "host migration",
+  doubleMigrationTriggerIndex: "double migration",
+  objectDeathEventTriggerIndex: "object death",
+  localTriggerIndex: "local",
+  pregameTriggerIndex: "pregame",
+};
+
+/**
+ * The engine keeps one index per special trigger kind, so a second one would
+ * never run. MegaloEdit rejects these too, except pregame: its pregame check
+ * reads the local trigger index by mistake.
+ */
+export const assertSingleSpecialTrigger = (
+  engine: CustomGameEngineDefinition,
+  header: TriggerHeaderInfo,
+  location: SourceCodeLocation
+): void => {
+  const key = header.specialIndexKey;
+  if (key !== undefined && engine[key] !== -1) {
+    throw new LowerError(
+      diagnosticMessages.limitOfOneTrigger(SPECIAL_TRIGGER_LABELS[key]),
+      location
+    );
+  }
+};
+
 export const applySpecialTriggerIndex = (
   engine: CustomGameEngineDefinition,
   header: TriggerHeaderInfo,

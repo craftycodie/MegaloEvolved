@@ -61,6 +61,7 @@
   "action_not_allowed_in_pregame": "このアクションは pregame トリガー内では使用できません",
   "context_variable_outside_trigger": "'{{name}}' は {{trigger}} トリガーの外では使用できません",
   "variable_not_allowed_in_pregame": "この変数は pregame トリガー内では使用できません",
+  "limit_of_one_trigger": "{{kind}} トリガーはゲームエンジンごとに 1 つまでです",
   "cannot_iterate_in_pregame": "pregame トリガー内では {{kind}} を反復できません",
   "cannot_iterate_object_filter_in_pregame": "pregame トリガー内では '{{filter}}' に一致するオブジェクトを反復できません",
   "action_not_allowed_in_local_trigger": "このアクションは local トリガー内では使用できません",

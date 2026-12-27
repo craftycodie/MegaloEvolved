@@ -190,6 +190,11 @@ export const diagnosticMessages = {
     return translate("variable_not_allowed_in_pregame");
   },
 
+  // MegaloEdit.exe: Limit of 1 local trigger per game engine
+  limitOfOneTrigger(kind: string): string {
+    return translate("limit_of_one_trigger", { kind });
+  },
+
   // MegaloEdit.exe: Cannot iterate over {0}s inside a pre-game trigger
   cannotIterateInPregame(kind: string): string {
     return translate("cannot_iterate_in_pregame", { kind });

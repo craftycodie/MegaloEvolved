@@ -61,6 +61,7 @@
   "action_not_allowed_in_pregame": "This action can't be used inside a pregame trigger",
   "context_variable_outside_trigger": "Can't use '{{name}}' outside {{trigger}} triggers",
   "variable_not_allowed_in_pregame": "Cannot use this variable in a pre-game trigger",
+  "limit_of_one_trigger": "Limit of 1 {{kind}} trigger per game engine",
   "cannot_iterate_in_pregame": "Cannot iterate over {{kind}}s inside a pre-game trigger",
   "cannot_iterate_object_filter_in_pregame": "Cannot iterate over objects matching '{{filter}}' inside a pre-game trigger",
   "action_not_allowed_in_local_trigger": "This action can't be used inside a local trigger",

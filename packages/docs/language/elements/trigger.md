@@ -201,6 +201,8 @@ See [Variable model — Temporary variables](/language/variable-model#temporary-
 - **`host_migration`** — runs after the host changes mid-game. Used to restore state lost during migration.
 - **`pregame`** — runs during the lobby phase. Only a whitelisted subset of conditions and actions is valid; `temporary` is not allowed.
 
+A script can have at most one each of `local`, `pregame`, `initialization`, `local_initialization`, `host_migration`, `double_migration` and `object_death`. The engine stores a single index per kind, so a second one would never run.
+
 ```megalo
 trigger initialization
 	action play_sound team defenders bone_cv_ph1_intro
