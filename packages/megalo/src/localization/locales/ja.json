@@ -67,6 +67,7 @@
   "action_not_allowed_in_local_trigger": "このアクションは local トリガー内では使用できません",
   "networked_variable_written_in_local_trigger": "local / pregame トリガー内ではネットワーク変数に書き込めません",
   "team_variable_written_in_local_trigger": "チーム変数は常にネットワーク同期されます（エンジンはチーム変数の 'local' を無視します。Megalo Headache #4）。local / pregame トリガー内では書き込めません。local トリガー内では temporary のチーム変数を使ってください。",
+  "duplicate_temporary_variable": "このスコープには同じ名前と型の temporary 変数が既にあります: {{name}}。",
   "timer_variables_must_be_networked": "タイマー変数は networked で宣言する必要があります",
   "team_variable_network_state_has_no_effect": "'{{state}}' はチーム変数には効果がありません。エンジンはチーム変数を常にネットワーク同期します（Megalo Headache #4）。'networked' と宣言してください。",
   "object_reference_must_be_writable": "オブジェクト参照は書き込み可能である必要があります",

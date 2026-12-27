@@ -67,6 +67,7 @@
   "action_not_allowed_in_local_trigger": "This action can't be used inside a local trigger",
   "networked_variable_written_in_local_trigger": "networked variable can't be written to in local or pregame trigger",
   "team_variable_written_in_local_trigger": "Team variables are always networked (the engine ignores 'local' on team variables, Megalo Headache #4), so they can't be written to in local or pregame trigger. Use a temporary team variable in a local trigger.",
+  "duplicate_temporary_variable": "There is already a temporary variable with this name and type in this scope: {{name}}.",
   "timer_variables_must_be_networked": "Timer variables must be networked",
   "team_variable_network_state_has_no_effect": "'{{state}}' has no effect on team variables: the engine always networks them (Megalo Headache #4). Declare it 'networked'.",
   "object_reference_must_be_writable": "Object reference must be writable",

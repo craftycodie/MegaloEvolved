@@ -218,6 +218,11 @@ export const diagnosticMessages = {
     return translate("team_variable_written_in_local_trigger");
   },
 
+  // MegaloEdit.exe: There is already a temporary variable with this name and type in this scope: {0}.
+  duplicateTemporaryVariable(name: string): string {
+    return translate("duplicate_temporary_variable", { name });
+  },
+
   // MegaloEdit.exe: Timer variables must be networked
   timerVariablesMustBeNetworked(): string {
     return translate("timer_variables_must_be_networked");

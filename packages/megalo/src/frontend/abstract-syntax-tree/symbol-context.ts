@@ -181,6 +181,16 @@ export class ParserSymbolContext {
           ),
           entry.declaration
         );
+      } else if (
+        // MegaloEdit: a temporary can't reuse the name and type of one in scope.
+        // With preventShadowing on, the error above already covers it.
+        entry.scope === VariableScope.Temporary &&
+        this.findVisibleTemporary(entry.name, entry.type) !== undefined
+      ) {
+        this.diagnostics.addError(
+          diagnosticMessages.duplicateTemporaryVariable(entry.name),
+          entry.declaration
+        );
       }
     }
     // MegaloEdit Headache #1: FindIndex (first wins) for global timers and all
@@ -534,6 +544,30 @@ export class ParserSymbolContext {
       }
     }
 
+    return;
+  }
+
+  /**
+   * A temporary with this name and type in the current or an enclosing scope.
+   * Checks every symbol, since a scope's name map keeps only the last one.
+   */
+  public findVisibleTemporary(
+    name: string,
+    type: VariableType
+  ): SymbolId | undefined {
+    for (const ids of this.scopeSymbolIds) {
+      for (const id of ids) {
+        const symbol = this.symbolBinder.getSymbolEntry(id);
+        if (
+          symbol?.kind === SymbolKind.Variable &&
+          symbol.scope === VariableScope.Temporary &&
+          symbol.name === name &&
+          symbol.type === type
+        ) {
+          return id;
+        }
+      }
+    }
     return;
   }
 
