@@ -2,7 +2,7 @@
 
 MegaloEvolved は、Halo: Reach の Megalo スクリプト向けデスクトップエディタです。これらのページでは、IDE 本体 — ワークスペース、エクスポート形式、設定 — を扱います。
 
-サイトのその他のページでは、[Megalo 言語](/ja/language/) と [`@blamnetwork/megalo`](/ja/guide/quick-start) ライブラリを説明しています。
+サイトのその他のページでは、[Megalo 言語](/ja/language/) を説明しています。
 
 ## トピック
 

@@ -69,8 +69,6 @@ MCC Reach では、各 [アクションスコープ](/ja/language/elements/trigg
 
 *ManagedMegalo.dll: `MegaloCompiler` 上の `TemporaryVariablesCanOverflowIntoUnusedGlobalVariables`。*
 
-[Megalo バージョン](/ja/guide/megalo-versions)（MCC と TU1）も参照。
-
 ## まとめ
 
 | 設定 | 寛容（MegaloEdit） | 厳格 | 言語機能 |
@@ -88,4 +86,3 @@ MCC Reach では、各 [アクションスコープ](/ja/language/elements/trigg
 - [構文 — Includes](/ja/language/syntax#includes)
 - [trigger — アクションスコープ](/ja/language/elements/trigger#action-scope)
 - [変数モデル — 一時変数](/ja/language/variable-model#temporary-variables)
-- [Megalo バージョン](/ja/guide/megalo-versions) — MCC と Xbox 360 TU1

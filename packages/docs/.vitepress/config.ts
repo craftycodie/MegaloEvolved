@@ -65,7 +65,6 @@ const ui = {
     sidebar: {
       introduction: "Introduction",
       whatIsMegalo: "What is megalo?",
-      installQuickStart: "Install & quick start",
       megacrow: "MegaloEvolved",
       overview: "Overview",
       workspaces: "Workspaces",
@@ -84,16 +83,8 @@ const ui = {
       objectLists: "Object lists",
       compilerSettings: "Compiler settings",
       versions: "Megalo Versions",
-      usage: "Usage",
-      parsing: "Parsing source",
-      compiling: "Compiling",
-      decompiling: "Decompiling",
-      gametypes: "Gametypes & BLF",
-      megaloVersions: "Megalo versions",
       contributing: "Contributing",
       development: "Development",
-      reference: "Reference",
-      changelog: "Changelog",
       mathOperations: "Math operations",
       teamOrPlayerTarget: "Team or player target",
       dynamicStrings: "Dynamic strings",
@@ -119,7 +110,6 @@ const ui = {
     sidebar: {
       introduction: "はじめに",
       whatIsMegalo: "megalo とは？",
-      installQuickStart: "インストールとクイックスタート",
       megacrow: "MegaloEvolved",
       overview: "概要",
       workspaces: "ワークスペース",
@@ -138,16 +128,8 @@ const ui = {
       objectLists: "オブジェクトリスト",
       compilerSettings: "コンパイラ設定",
       versions: "バージョン",
-      usage: "使い方",
-      parsing: "ソースのパース",
-      compiling: "コンパイル",
-      decompiling: "デコンパイル",
-      gametypes: "ゲームタイプと BLF",
-      megaloVersions: "Megalo バージョン",
       contributing: "コントリビュート",
       development: "開発",
-      reference: "リファレンス",
-      changelog: "変更履歴",
       mathOperations: "数学演算",
       teamOrPlayerTarget: "チームまたはプレイヤー対象",
       dynamicStrings: "動的文字列",
@@ -488,10 +470,6 @@ function buildSidebar(
       text: t.introduction,
       items: [
         { text: t.whatIsMegalo, link: withLocalePrefix(prefix, "/") },
-        {
-          text: t.installQuickStart,
-          link: withLocalePrefix(prefix, "/guide/quick-start"),
-        },
       ],
     },
     {
@@ -518,43 +496,12 @@ function buildSidebar(
       items: supportedVersionsSidebar(prefix, t),
     },
     {
-      text: t.usage,
-      items: [
-        {
-          text: t.parsing,
-          link: withLocalePrefix(prefix, "/guide/parsing"),
-        },
-        {
-          text: t.compiling,
-          link: withLocalePrefix(prefix, "/guide/compiling"),
-        },
-        {
-          text: t.decompiling,
-          link: withLocalePrefix(prefix, "/guide/decompiling"),
-        },
-        {
-          text: t.gametypes,
-          link: withLocalePrefix(prefix, "/guide/gametypes"),
-        },
-        {
-          text: t.megaloVersions,
-          link: withLocalePrefix(prefix, "/guide/megalo-versions"),
-        },
-      ],
-    },
-    {
       text: t.contributing,
       items: [
         {
           text: t.development,
           link: withLocalePrefix(prefix, "/guide/development"),
         },
-      ],
-    },
-    {
-      text: t.reference,
-      items: [
-        { text: t.changelog, link: withLocalePrefix(prefix, "/changelog") },
       ],
     },
   ];

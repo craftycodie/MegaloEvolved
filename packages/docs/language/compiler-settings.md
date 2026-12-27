@@ -69,8 +69,6 @@ This affects how much logic you can pack into a single scope — not syntax, but
 
 *ManagedMegalo.dll: `TemporaryVariablesCanOverflowIntoUnusedGlobalVariables` on `MegaloCompiler`.*
 
-See also [Megalo versions](/guide/megalo-versions) (MCC vs TU1).
-
 ## Summary
 
 | Setting | Lenient (MegaloEdit) | Strict | Language feature |
@@ -88,4 +86,3 @@ See also [Megalo versions](/guide/megalo-versions) (MCC vs TU1).
 - [Syntax — Includes](/language/syntax#includes)
 - [trigger — Action scope](/language/elements/trigger#action-scope)
 - [Variable model — Temporary variables](/language/variable-model#temporary-variables)
-- [Megalo versions](/guide/megalo-versions) — MCC vs Xbox 360 TU1

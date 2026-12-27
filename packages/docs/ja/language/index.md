@@ -69,9 +69,6 @@ end
 9. [オブジェクトリスト](/ja/language/object-lists) — 記号名のエンジン照合テーブル
 10. [コンパイラ設定](/ja/language/compiler-settings) — コンパイル時の厳格さと一時変数オーバーフロー
 
-TypeScript ライブラリの使い方は [利用ガイド](/ja/guide/quick-start) を参照。
-
 ## 関連項目
 
 - [Megalo バージョンとアクション表](/ja/versions/)
-- [Megalo バージョン (MCC と TU1)](/ja/guide/megalo-versions)

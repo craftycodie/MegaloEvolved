@@ -69,9 +69,6 @@ Work through these pages in order, or jump to a topic:
 9. [Object lists](/language/object-lists) — engine lookup tables for symbolic names
 10. [Compiler settings](/language/compiler-settings) — compile-time strictness and temporary overflow
 
-For using the TypeScript library, see the [usage guide](/guide/quick-start).
-
 ## See also
 
 - [Megalo Versions & action tables](/versions/)
-- [Megalo versions (MCC vs TU1)](/guide/megalo-versions)

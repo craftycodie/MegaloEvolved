@@ -2,7 +2,7 @@
 
 MegaloEvolved is the desktop editor for Halo: Reach Megalo scripts. These pages cover the IDE itself — workspaces, export formats, and settings.
 
-The rest of this site documents the [Megalo language](/language/) and the [`@blamnetwork/megalo`](/guide/quick-start) library.
+The rest of this site documents the [Megalo language](/language/).
 
 ## Topics
 
