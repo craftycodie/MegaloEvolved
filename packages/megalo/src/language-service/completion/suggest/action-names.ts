@@ -14,15 +14,16 @@ import type {
 } from "src/language-service/completion/types";
 import { hoverDocumentationForId } from "src/language-service/hover";
 import type { AnalysisSnapshot } from "src/language-service/snapshot";
+import { MEGALO_VERSIONS } from "src/version";
 
 /** Actions with no operands — do not append a trailing space. */
 const ACTIONS_WITHOUT_OPERANDS = new Set(["end_round", "break_into_debugger"]);
 
-/** True when `offset` is inside a `trigger pregame` (including nested begin / for_each). */
-export const isInsidePregameTrigger = (
+/** Kind of the trigger containing `offset` (including nested begin / for_each). */
+const enclosingTriggerKind = (
   snapshot: AnalysisSnapshot,
   offset: number
-): boolean => {
+): string | undefined => {
   for (const element of snapshot.ast.elements) {
     if (element.elementKind !== ElementKind.TRIGGER) {
       continue;
@@ -32,10 +33,16 @@ export const isInsidePregameTrigger = (
     if (offset < start.localOffset || offset > end.localOffset) {
       continue;
     }
-    return trigger.name.value.toLowerCase() === "pregame";
+    return trigger.name.value.toLowerCase();
   }
-  return false;
+  return;
 };
+
+/** True when `offset` is inside a `trigger pregame` (including nested begin / for_each). */
+export const isInsidePregameTrigger = (
+  snapshot: AnalysisSnapshot,
+  offset: number
+): boolean => enclosingTriggerKind(snapshot, offset) === "pregame";
 
 export const suggestActionNames = (
   ctx: ActionNameCompletionContext
@@ -44,11 +51,19 @@ export const suggestActionNames = (
   let names = actionType.names.filter(
     (name) => !actionType.isDeprecated(name) && supported.has(name)
   );
-  if (isInsidePregameTrigger(ctx.snapshot, ctx.offset)) {
-    const allowed = new Set<string>(
-      getConfigurationForVersion(ctx.snapshot.version).pregameActions
-    );
+  const triggerKind = enclosingTriggerKind(ctx.snapshot, ctx.offset);
+  const configuration = getConfigurationForVersion(ctx.snapshot.version);
+  if (triggerKind === "pregame") {
+    const allowed = new Set<string>(configuration.pregameActions);
     names = names.filter((name) => allowed.has(name));
+  } else if (triggerKind === "local") {
+    // Same rule as assertLocalTriggerActions: the list comes from 107-mcc, so
+    // actions 107-mcc does not have are not filtered.
+    const allowed = new Set<string>(configuration.localTriggerActions);
+    const checked = actionType.supportedMembers(MEGALO_VERSIONS["107-mcc"]);
+    names = names.filter(
+      (name) => allowed.has(name) || !checked.has(name as never)
+    );
   }
 
   return filterByFuzzy(
