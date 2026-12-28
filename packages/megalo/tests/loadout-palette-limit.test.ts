@@ -50,3 +50,27 @@ describe("loadout palette limit", () => {
     ).toEqual([]);
   });
 });
+
+describe("loadout palette items", () => {
+  const palette = (items: number) =>
+    `${loadout}loadout_palette pal\n${"\titem loadout_scout\n".repeat(items)}end\n`;
+
+  const errors = async (items: number) =>
+    (await compileSource(palette(items), { version })).diagnostics
+      .filter((d) => d.severity === 0)
+      .map((d) => [d.message, d.location]);
+
+  it("accepts up to 5 items", async () => {
+    expect(await errors(0)).toEqual([]);
+    expect(await errors(5)).toEqual([]);
+  });
+
+  it("rejects a 6th item", async () => {
+    const result = await errors(7);
+    expect(result.map(([message]) => message)).toEqual([
+      "Too many items in this palette (max 5).",
+    ]);
+    // loadout is 7 lines; the palette header is line 8, items start at 9.
+    expect(result[0]![1]).toMatchObject({ start: { line: 14 } });
+  });
+});

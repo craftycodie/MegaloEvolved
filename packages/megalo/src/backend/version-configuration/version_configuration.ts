@@ -21,6 +21,8 @@ export interface Limits {
   hudWidgets: number;
   loadoutPalettes: number;
   loadouts: number;
+  /** Loadout slots in one palette (`item` lines in a `loadout_palette`). */
+  loadoutsPerPalette: number;
   mapPermissionExceptions: number;
   objectFilters: number;
   objectsUsed: number;

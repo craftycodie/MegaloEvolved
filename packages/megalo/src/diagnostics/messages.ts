@@ -386,6 +386,11 @@ export const diagnosticMessages = {
     return translate("too_many_loadout_palettes", { limit: String(limit) });
   },
 
+  // MegaloEdit.exe: Too many items in this palette.
+  tooManyPaletteItems(max: number): string {
+    return translate("too_many_palette_items", { max: String(max) });
+  },
+
   tooManyLoadouts(limit: number): string {
     return translate("too_many_loadouts", { limit: String(limit) });
   },

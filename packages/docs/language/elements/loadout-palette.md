@@ -22,6 +22,8 @@ Each `item` line references a loadout name declared elsewhere in the script. Pal
 
 A script may declare at most **16** loadout palettes.
 
+A palette holds at most **5** items.
+
 ## Base-derived scripts
 
 `loadout_palette` can appear in [base-derived scripts](/language/base-files).

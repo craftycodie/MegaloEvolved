@@ -117,6 +117,7 @@ export class VersionConfiguration107 extends VersionConfiguration {
       objectFilters: 16,
       loadouts: 32,
       loadoutPalettes: 16,
+      loadoutsPerPalette: 5,
       // Requisition was cut before Reach shipped; MCC does not use palettes.
       requisitionPalettes: 0,
       playerTraitSets: 16,

@@ -15,6 +15,14 @@ export const loadoutPaletteLowerer = (
     assertNotErrorNode(element.name);
     const paletteName = element.name.value;
     const palette: LoadoutPaletteTraits = { loadouts: [] };
+    const { loadoutsPerPalette } = ctx.frontend.versionConfiguration.limits;
+    const extraItem = element.items[loadoutsPerPalette];
+    if (extraItem !== undefined) {
+      ctx.diagnostics.addError(
+        diagnosticMessages.tooManyPaletteItems(loadoutsPerPalette),
+        extraItem.location
+      );
+    }
     for (const item of element.items) {
       const param = item.parameters[0];
       const name =

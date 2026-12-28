@@ -33,6 +33,7 @@
   "too_many_object_filters": "Too many object filters",
   "too_many_game_statistics": "Too many megalo-defined game statistics",
   "too_many_loadout_palettes": "Too many megalo-defined loadout palettes (limit {{limit}})",
+  "too_many_palette_items": "Too many items in this palette (max {{max}}).",
   "too_many_loadouts": "Too many megalo-defined loadouts (limit {{limit}})",
   "too_many_player_traits": "Too many player traits (limit {{limit}})",
   "object_type_index_out_of_range": "Object type index {{index}} is outside the wire bitset range of 0 to {{max}}",

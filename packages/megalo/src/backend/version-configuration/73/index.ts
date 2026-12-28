@@ -110,6 +110,7 @@ export class VersionConfiguration73 extends VersionConfiguration {
       objectFilters: 16,
       loadouts: 32,
       loadoutPalettes: 16,
+      loadoutsPerPalette: 5,
       requisitionPalettes: 8,
       playerTraitSets: 16,
       teams: 8,
