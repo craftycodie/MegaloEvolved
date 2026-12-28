@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   analyzeDocument,
@@ -6,6 +7,7 @@ import {
 } from "../../src/language-service";
 import { resolveCompletionContext } from "../../src/language-service/completion/context";
 import { MEGALO_VERSIONS } from "../../src/version";
+import { HREK_MEGALO } from "../integration/hrek-compare/helpers";
 
 const version = MEGALO_VERSIONS["107-mcc"];
 
@@ -14,6 +16,9 @@ const readUtf16le = (path: string): string => {
   const text = buf.toString("utf16le");
   return text.charCodeAt(0) === 0xfe_ff ? text.slice(1) : text;
 };
+
+// HREK stock script; set HREK_ROOT to run this outside the default install.
+const SPIRE_PATH = path.join(HREK_MEGALO, "3nvasion_spire.txt");
 
 describe("completion gaps: trigger name + last operand", () => {
   it("suggests trigger kinds when editing the trigger name", async () => {
@@ -83,31 +88,33 @@ end
     expect(partialLabels).toContain("distance_to_player");
   });
 
-  it("suggests when mid-edit of last operand in 3nvasion_spire", async () => {
-    const spirePath =
-      "C:/Program Files (x86)/Steam/steamapps/common/HREK/data/multiplayer/megalo/3nvasion_spire.txt";
-    const source = readUtf16le(spirePath);
-    const lines = source.split(/\r?\n/);
-    const line = lines.findIndex((entry) =>
-      entry.includes(
-        "object_get_distance current_object current_player distance_to_player"
-      )
-    );
-    expect(line).toBeGreaterThan(0);
-    const lineText = lines[line]!;
-    const needle = "distance_to_player";
-    const character = lineText.indexOf(needle) + needle.length;
-    const snapshot = await analyzeDocument(source, { version });
-    const ctx = resolveCompletionContext(snapshot, { line, character });
-    const labels = completionsAtPosition(snapshot, { line, character }).map(
-      (item) => item.label
-    );
-    expect(ctx.kind).toBe("action-operands");
-    if (ctx.kind === "action-operands") {
-      expect(ctx.slotIndex).toBe(2);
+  it.skipIf(!existsSync(SPIRE_PATH))(
+    "suggests when mid-edit of last operand in 3nvasion_spire",
+    async () => {
+      const spirePath = SPIRE_PATH;
+      const source = readUtf16le(spirePath);
+      const lines = source.split(/\r?\n/);
+      const line = lines.findIndex((entry) =>
+        entry.includes(
+          "object_get_distance current_object current_player distance_to_player"
+        )
+      );
+      expect(line).toBeGreaterThan(0);
+      const lineText = lines[line]!;
+      const needle = "distance_to_player";
+      const character = lineText.indexOf(needle) + needle.length;
+      const snapshot = await analyzeDocument(source, { version });
+      const ctx = resolveCompletionContext(snapshot, { line, character });
+      const labels = completionsAtPosition(snapshot, { line, character }).map(
+        (item) => item.label
+      );
+      expect(ctx.kind).toBe("action-operands");
+      if (ctx.kind === "action-operands") {
+        expect(ctx.slotIndex).toBe(2);
+      }
+      expect(labels).toContain("distance_to_player");
     }
-    expect(labels).toContain("distance_to_player");
-  });
+  );
 
   it("suggests string ids for DynamicString last operand of hud_widget_set_text", async () => {
     const source = `string_table english

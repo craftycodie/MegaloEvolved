@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   analyzeDocument,
@@ -6,6 +7,7 @@ import {
 } from "../../src/language-service";
 import { resolveCompletionContext } from "../../src/language-service/completion/context";
 import { MEGALO_VERSIONS } from "../../src/version";
+import { HREK_MEGALO } from "../integration/hrek-compare/helpers";
 
 const version = MEGALO_VERSIONS["107-mcc"];
 
@@ -14,6 +16,9 @@ const readUtf16le = (path: string): string => {
   const text = buf.toString("utf16le");
   return text.charCodeAt(0) === 0xfe_ff ? text.slice(1) : text;
 };
+
+// HREK stock script; set HREK_ROOT to run this outside the default install.
+const SPIRE_PATH = path.join(HREK_MEGALO, "3nvasion_spire.txt");
 
 describe("delete_object completion", () => {
   it("suggests objects after incomplete delete_object before end", async () => {
@@ -85,34 +90,36 @@ trigger initialization
     expect(labels).toContain("the_flag");
   });
 
-  it("suggests objects in 3nvasion_spire after delete_object", async () => {
-    const spirePath =
-      "C:/Program Files (x86)/Steam/steamapps/common/HREK/data/multiplayer/megalo/3nvasion_spire.txt";
-    const original = readUtf16le(spirePath);
-    const lines = original.split(/\r?\n/);
-    const insertAt = lines.findIndex((line) =>
-      line.includes("object_set_invincibility")
-    );
-    expect(insertAt).toBeGreaterThan(0);
-    const needle = "\taction delete_object ";
-    lines.splice(insertAt, 0, needle);
-    const source = lines.join("\n");
-    const line = insertAt;
-    const character = needle.length;
+  it.skipIf(!existsSync(SPIRE_PATH))(
+    "suggests objects in 3nvasion_spire after delete_object",
+    async () => {
+      const spirePath = SPIRE_PATH;
+      const original = readUtf16le(spirePath);
+      const lines = original.split(/\r?\n/);
+      const insertAt = lines.findIndex((line) =>
+        line.includes("object_set_invincibility")
+      );
+      expect(insertAt).toBeGreaterThan(0);
+      const needle = "\taction delete_object ";
+      lines.splice(insertAt, 0, needle);
+      const source = lines.join("\n");
+      const line = insertAt;
+      const character = needle.length;
 
-    const snapshot = await analyzeDocument(source, { version });
-    const ctx = resolveCompletionContext(snapshot, { line, character });
-    const labels = completionsAtPosition(snapshot, { line, character }).map(
-      (item) => item.label
-    );
+      const snapshot = await analyzeDocument(source, { version });
+      const ctx = resolveCompletionContext(snapshot, { line, character });
+      const labels = completionsAtPosition(snapshot, { line, character }).map(
+        (item) => item.label
+      );
 
-    expect(ctx.kind).toBe("action-operands");
-    if (ctx.kind === "action-operands") {
-      expect(ctx.slotIndex).toBe(0);
-      expect(ctx.statement.name.value).toBe("delete_object");
+      expect(ctx.kind).toBe("action-operands");
+      if (ctx.kind === "action-operands") {
+        expect(ctx.slotIndex).toBe(0);
+        expect(ctx.statement.name.value).toBe("delete_object");
+      }
+      expect(labels).toContain("the_flag");
+      expect(labels).toContain("none");
+      expect(labels).toContain("current_object");
     }
-    expect(labels).toContain("the_flag");
-    expect(labels).toContain("none");
-    expect(labels).toContain("current_object");
-  });
+  );
 });
