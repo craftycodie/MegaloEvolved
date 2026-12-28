@@ -32,6 +32,10 @@ export interface Limits {
   teams: number;
   triggers: number;
   userDefinedOptions: number;
+  /** Inclusive range for every user-defined option value. */
+  userDefinedOptionValueRange: { max: number; min: number };
+  /** Max values in one discrete `option`. */
+  userDefinedOptionValues: number;
   variables: VariableLimits;
 }
 

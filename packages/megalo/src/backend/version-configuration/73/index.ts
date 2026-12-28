@@ -100,6 +100,8 @@ export class VersionConfiguration73 extends VersionConfiguration {
       dynamicStringTokens: 2,
       actions: 1024,
       userDefinedOptions: 16,
+      userDefinedOptionValues: 8,
+      userDefinedOptionValueRange: { min: -500, max: 500 },
       encodedSize: 0x5000,
       strings: 112,
       stringBytes: 0x4c00,

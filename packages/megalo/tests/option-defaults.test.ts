@@ -61,3 +61,44 @@ describe("option defaults", () => {
     ]);
   });
 });
+
+describe("option values", () => {
+  const values = (count: number) =>
+    Array.from({ length: count }, (_, index) => index);
+
+  it("allows up to 8 values in an option", async () => {
+    expect(await option(0, values(8))).toEqual([]);
+  });
+
+  it("rejects more than 8 values in an option", async () => {
+    expect(await option(0, values(9))).toEqual([
+      "Too many values for user-defined option o; max is 8",
+    ]);
+  });
+
+  it("allows values in [-500, 500]", async () => {
+    expect(await option(500, [500, -500])).toEqual([]);
+    expect(await ranged(0, -500, 500)).toEqual([]);
+  });
+
+  it("rejects option values outside [-500, 500]", async () => {
+    expect(await option(0, [501, 0])).toEqual([
+      "Option value 501 was outside the valid range[-500, 500]",
+    ]);
+    expect(await option(0, [0, 600])).toEqual([
+      "Option value 600 was outside the valid range[-500, 500]",
+    ]);
+  });
+
+  it("rejects ranged values outside [-500, 500]", async () => {
+    expect(await ranged(0, -501, 0)).toEqual([
+      "Option value -501 was outside the valid range[-500, 500]",
+    ]);
+    expect(await ranged(0, 0, 100000)).toEqual([
+      "Option value 100000 was outside the valid range[-500, 500]",
+    ]);
+    expect(await ranged(600, 0, 10)).toEqual([
+      "Option value 600 was outside the valid range[-500, 500]",
+    ]);
+  });
+});

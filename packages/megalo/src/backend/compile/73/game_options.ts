@@ -146,7 +146,7 @@ const resolveOverrideOptionIndex = (
     const index = override.target.value;
     if (index < 0 || index >= options.length) {
       diagnostics.addError(
-        `Option index ${index} was out of range [0,${options.length})`,
+        diagnosticMessages.optionOverrideIndexOutOfRange(index, options.length),
         override.location
       );
       return;
@@ -159,7 +159,7 @@ const resolveOverrideOptionIndex = (
   );
   if (index < 0) {
     diagnostics.addError(
-      `Couldn't find an option with this name => ${override.target.value}`,
+      diagnosticMessages.optionOverrideNameNotFound(override.target.value),
       override.location
     );
     return;
@@ -179,7 +179,12 @@ const applyUserDefinedOptionValue = (
     const max = option.m_range_max_value?.m_value ?? Number.POSITIVE_INFINITY;
     if (value < min || value > max) {
       diagnostics.addError(
-        `value ${value} out of range [${min},${max}] for option ${optionLabel}`,
+        diagnosticMessages.optionOverrideValueOutOfRange(
+          value,
+          min,
+          max,
+          optionLabel
+        ),
         location
       );
       return;
@@ -192,7 +197,7 @@ const applyUserDefinedOptionValue = (
   const valueIndex = values.findIndex((entry) => entry.m_value === value);
   if (valueIndex < 0) {
     diagnostics.addError(
-      `value ${value} is not a valid choice for option ${optionLabel}`,
+      diagnosticMessages.optionOverrideValueNotInValues(value, optionLabel),
       location
     );
     return;

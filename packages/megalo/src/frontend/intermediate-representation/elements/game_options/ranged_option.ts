@@ -5,6 +5,7 @@ import type {
 } from "src/frontend/abstract-syntax-tree/elements/game_options";
 import { dxAssertionScope } from "src/frontend/intermediate-representation/diagnostics";
 import { assertNotErrorNode } from "src/frontend/intermediate-representation/diagnostics/assertNotErrorNode";
+import { assertOptionValueInRange } from "src/frontend/intermediate-representation/diagnostics/assertOptionValueInRange";
 import { LowerError } from "src/frontend/intermediate-representation/error";
 import type {
   RangedUserDefinedOption,
@@ -19,6 +20,7 @@ const lowerRangedOptionValue = (
   ctx: ElementLowerContext
 ): UserDefinedOptionValue => {
   const value = lowerConstantNumber(valueNode.value, ctx);
+  assertOptionValueInRange(value, ctx);
   const optionValue: UserDefinedOptionValue = {
     value: value.value,
   };
@@ -61,6 +63,8 @@ export const lowerRangedOption = (
     };
     ctx.ir.locations.record(defaultValue, "value", defaultNumeric.location);
 
+    const defaultInValueRange = assertOptionValueInRange(defaultNumeric, ctx);
+
     if (minValue.value > maxValue.value) {
       ctx.diagnostics.addError(
         diagnosticMessages.rangedOptionMinGreaterThanMax(
@@ -70,8 +74,9 @@ export const lowerRangedOption = (
         entry.values[0]!.value.location
       );
     } else if (
-      defaultNumeric.value < minValue.value ||
-      defaultNumeric.value > maxValue.value
+      defaultInValueRange &&
+      (defaultNumeric.value < minValue.value ||
+        defaultNumeric.value > maxValue.value)
     ) {
       ctx.diagnostics.addError(
         diagnosticMessages.optionDefaultOutOfRange(

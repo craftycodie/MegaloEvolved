@@ -243,6 +243,46 @@ export const diagnosticMessages = {
     return translate("option_default_not_in_values");
   },
 
+  // MegaloEdit.exe: Too many values for user-defined option {0}; max is {1}
+  tooManyOptionValues(name: string, max: number): string {
+    return translate("too_many_option_values", { name, max });
+  },
+
+  // MegaloEdit.exe: Option value {0} was outside the valid range[{1}, {2}]
+  optionValueOutOfRange(value: number, min: number, max: number): string {
+    return translate("option_value_out_of_range", { value, min, max });
+  },
+
+  // MegaloEdit.exe: value {0} not a valid value for option {1}
+  optionOverrideValueNotInValues(value: number, option: string): string {
+    return translate("option_override_value_not_in_values", { value, option });
+  },
+
+  // MegaloEdit.exe: value {0} out of range [{1},{2}] for option {3}
+  optionOverrideValueOutOfRange(
+    value: number,
+    min: number,
+    max: number,
+    option: string
+  ): string {
+    return translate("option_override_value_out_of_range", {
+      value,
+      min,
+      max,
+      option,
+    });
+  },
+
+  // MegaloEdit.exe: Option index {0} was out of range [0,{1})
+  optionOverrideIndexOutOfRange(index: number, count: number): string {
+    return translate("option_override_index_out_of_range", { index, count });
+  },
+
+  // MegaloEdit.exe: Couldn't find an option with this name => {0}
+  optionOverrideNameNotFound(name: string): string {
+    return translate("option_override_name_not_found", { name });
+  },
+
   // Megalo Headache #4: `local` / `networked_high` on a team variable.
   teamVariableNetworkStateHasNoEffect(state: string): string {
     return translate("team_variable_network_state_has_no_effect", { state });

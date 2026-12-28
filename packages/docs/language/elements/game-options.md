@@ -119,6 +119,8 @@ See [Weapon Set](/language/enums/game-options/weapon-set) and [Vehicle Set](/lan
 
 A script may declare at most **16** custom lobby options (`option` / `ranged_option`) and **16** player trait sets.
 
+An `option` can list at most **8** values. Every option value, including a `ranged_option` default, minimum and maximum, must be in **[-500, 500]**.
+
 ## Base-derived scripts
 
 `game_options` can appear in [base-derived scripts](/language/base-files) to override inherited options. See [Base files — Retuning options](/language/base-files#retuning-options).
