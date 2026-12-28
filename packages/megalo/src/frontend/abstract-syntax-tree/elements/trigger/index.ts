@@ -323,10 +323,8 @@ export const triggerParser = (
 ): TriggerElementNode => {
   const name = parseTriggerName(ctx, elementToken);
 
-  const maybeBegin = ctx.peekToken();
-  if (isStatementKeyword(maybeBegin, "begin")) {
-    ctx.getToken();
-  }
+  // A `begin` right after the header is a block, as in MegaloEdit, not part
+  // of the header.
 
   return withScope(
     ctx,

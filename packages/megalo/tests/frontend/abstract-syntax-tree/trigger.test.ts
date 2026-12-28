@@ -122,8 +122,9 @@ describe("triggerParser", () => {
     });
   });
 
-  it("consumes an optional begin keyword on the trigger header", () => {
-    const source = "trigger test_trigger begin\n\taction end_round\nend";
+  it("parses a begin right after the header as a block", () => {
+    const source =
+      "trigger test_trigger\n\tbegin\n\t\taction end_round\n\tend\n\taction end_round\nend";
     const { ctx, diagnostics, tokens } = setupContext(source);
     const triggerToken = tokens.find((token) => token.value === "trigger")!;
     ctx.reset(tokens.indexOf(triggerToken) + 1);
@@ -131,11 +132,27 @@ describe("triggerParser", () => {
     const element = triggerParser(ctx, triggerToken);
 
     expect(diagnostics.hasErrors()).toBe(false);
-    expect(element.statements).toHaveLength(1);
+    expect(element.statements).toHaveLength(2);
     expect(element.statements[0]).toMatchObject({
+      kind: SyntaxKind.BEGIN,
+      statements: [{ kind: SyntaxKind.ACTION, name: { value: "end_round" } }],
+    });
+    expect(element.statements[1]).toMatchObject({
       kind: SyntaxKind.ACTION,
       name: { value: "end_round" },
     });
+  });
+
+  it("treats begin on the header line as a block too", () => {
+    const source = "trigger test_trigger begin\n\taction end_round\nend\nend";
+    const { ctx, diagnostics, tokens } = setupContext(source);
+    const triggerToken = tokens.find((token) => token.value === "trigger")!;
+    ctx.reset(tokens.indexOf(triggerToken) + 1);
+
+    const element = triggerParser(ctx, triggerToken);
+
+    expect(diagnostics.hasErrors()).toBe(false);
+    expect(element.statements).toMatchObject([{ kind: SyntaxKind.BEGIN }]);
   });
 
   it("silently closes a trigger open at EOF without requiring end", () => {
