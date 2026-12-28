@@ -243,6 +243,11 @@ export const diagnosticMessages = {
     return translate("option_default_not_in_values");
   },
 
+  // MegaloEdit.exe: icon index {0} out of range [-1, {1})
+  engineIconOutOfRange(value: number, count: number): string {
+    return translate("engine_icon_out_of_range", { value, count });
+  },
+
   // MegaloEdit.exe: Too many values for user-defined ranged option; max is 2
   tooManyRangedOptionValues(max: number): string {
     return translate("too_many_ranged_option_values", { max });

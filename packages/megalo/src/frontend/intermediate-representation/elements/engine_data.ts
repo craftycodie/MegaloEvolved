@@ -1,3 +1,4 @@
+import { diagnosticMessages } from "src/diagnostics/messages";
 import { SyntaxKind } from "src/frontend/abstract-syntax-tree";
 import type { EngineDataElementNode } from "src/frontend/abstract-syntax-tree/elements/engine_data";
 import { dxAssertionScope } from "src/frontend/intermediate-representation/diagnostics";
@@ -6,6 +7,7 @@ import { assertSyntaxKind } from "src/frontend/intermediate-representation/diagn
 import { expectParameterCount } from "src/frontend/intermediate-representation/diagnostics/expectParameterCount";
 import type { ElementLowerer } from "src/frontend/intermediate-representation/elements";
 import { parseEnumCategory as parseEngineCategory } from "src/frontend/intermediate-representation/engine-categories";
+import { LowerError } from "src/frontend/intermediate-representation/error";
 import { StringTable } from "src/frontend/intermediate-representation/game/string_table";
 import { lowerConstantNumber } from "src/frontend/intermediate-representation/parameters/constantNumber";
 import { resolveStringTableEntry } from "src/frontend/intermediate-representation/parameters/resolveScriptStringTableReference";
@@ -81,6 +83,13 @@ export const engineDataLowerer: ElementLowerer<EngineDataElementNode> = (
             SyntaxKind.INTEGER,
           ]);
           const icon = lowerConstantNumber(parameter, ctx);
+          const { engineIcons } = ctx.frontend.versionConfiguration.limits;
+          if (icon.value < -1 || icon.value >= engineIcons) {
+            throw new LowerError(
+              diagnosticMessages.engineIconOutOfRange(icon.value, engineIcons),
+              icon.location
+            );
+          }
           setField(
             ir.locations,
             diagnostics,

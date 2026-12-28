@@ -103,6 +103,8 @@ export class VersionConfiguration49 extends VersionConfiguration {
         // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
         powerupDurationSeconds: 120,
       },
+      // Stored as icon + 1 in 5 bits: -1 (none) to 30.
+      engineIcons: 31,
       encodedSize: 0x5000,
       strings: 112,
       stringBytes: 0x4c00,

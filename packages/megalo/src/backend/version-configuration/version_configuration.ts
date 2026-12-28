@@ -27,6 +27,8 @@ export interface Limits {
   dynamicStringTokens: number;
   /** Encoded variant bitstream size (bytes). */
   encodedSize: number;
+  /** `engine_data icon` takes -1 (none) up to this count, exclusive. */
+  engineIcons: number;
   gameOptions: GameOptionLimits;
   gameStatistics: number;
   hudWidgets: number;

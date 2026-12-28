@@ -76,6 +76,7 @@
   "string_tokens_ignored_without_english": "String ({{name}}) has no english text, so MegaloEdit ignores its replacement tokens and won't accept the values after it",
   "label_filter_has_no_label": "Cannot label an object with a filter that has no label.",
   "option_default_not_in_values": "Default value was not found in the list of values.",
+  "engine_icon_out_of_range": "icon index {{value}} out of range [-1, {{count}})",
   "too_many_ranged_option_values": "Too many values for user-defined ranged option; max is {{max}}",
   "ranged_option_missing_min_max": "Error reading user-defined ranged option: must define minimum and maximum values",
   "red_powerup_duration_out_of_range": "Red powerup duration was out of range, maximum {{max}} seconds, got {{value}}!",

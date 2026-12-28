@@ -76,6 +76,7 @@
   "string_tokens_ignored_without_english": "文字列 ({{name}}) に english のテキストがないため、MegaloEdit は置換トークンを無視し、後続の値を受け付けません",
   "label_filter_has_no_label": "label のないフィルターでオブジェクトにラベルを付けることはできません。",
   "option_default_not_in_values": "デフォルト値が値のリストにありません。",
+  "engine_icon_out_of_range": "アイコンのインデックス {{value}} が範囲 [-1, {{count}}) 外です",
   "too_many_ranged_option_values": "ユーザー定義の ranged option の値が多すぎます。最大は {{max}} です",
   "ranged_option_missing_min_max": "ユーザー定義の ranged option を読み取れません: 最小値と最大値を指定する必要があります",
   "red_powerup_duration_out_of_range": "赤パワーアップの効果時間が範囲外です。最大 {{max}} 秒ですが {{value}} が指定されました",

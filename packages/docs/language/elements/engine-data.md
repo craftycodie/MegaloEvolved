@@ -20,7 +20,7 @@ end
 |-------|---------|
 | `name` | String table symbol for the gametype title |
 | `description` | String table symbol for the description |
-| `icon` | Engine icon constant (e.g. `k_engine_icon_slayer`) |
+| `icon` | Engine icon index from `-1` (no icon) to `30`, usually a constant from `includes/engine_icons.txt` (e.g. `k_engine_icon_slayer`) |
 | `category` | Short [engine category](/language/enums/engine-categories) name (e.g. `slayer`); see below |
 
 Values are string table symbol names, not literal quoted strings — except `category`, which uses a prefixed lookup.

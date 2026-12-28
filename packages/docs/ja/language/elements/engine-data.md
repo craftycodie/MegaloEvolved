@@ -20,7 +20,7 @@ end
 |-------|---------|
 | `name` | ゲームタイプタイトルの文字列テーブル記号 |
 | `description` | 説明の文字列テーブル記号 |
-| `icon` | エンジンアイコン定数（例: `k_engine_icon_slayer`） |
+| `icon` | `-1`（アイコンなし）から `30` までのエンジンアイコンのインデックス。通常は `includes/engine_icons.txt` の定数（例: `k_engine_icon_slayer`） |
 | `category` | 短い [エンジンカテゴリ](/ja/language/enums/engine-categories) 名（例: `slayer`）。下記参照 |
 
 値はリテラルの引用文字列ではなく文字列テーブル記号名です — ただし `category` は接頭辞付き照合を使います。
