@@ -121,6 +121,8 @@ end
 
 `option` に列挙できる値は最大 **8** 個です。`ranged_option` のデフォルト値・最小値・最大値を含め、すべてのオプション値は **[-500, 500]** の範囲内である必要があります。
 
+`ranged_option` はデフォルト値の後にちょうど 2 つの値（最小値と最大値）を取ります。`red_powerup_duration`、`blue_powerup_duration`、`yellow_powerup_duration` の override は **[0, 120]** 秒の範囲内である必要があります。
+
 ## ベース派生スクリプト
 
 `game_options` は [ベース派生スクリプト](/ja/language/base-files) に現れて、継承したオプションを上書きできます。[ベースファイル — オプションの再調整](/ja/language/base-files#retuning-options) を参照。

@@ -143,6 +143,7 @@ export function parseUserDefinedOption(
   const description = parseStringLiteralOrReference(ctx, consumedName);
   const defaultValue = parseIntegerInitialValue(ctx, consumedName);
   const values: UserDefinedOptionValueNode[] = [];
+  let reportedExtraRangedValue = false;
 
   while (ctx.hasMore()) {
     const peek = ctx.peekToken()!;
@@ -152,10 +153,14 @@ export function parseUserDefinedOption(
     }
 
     if (ranged && values.length >= 2) {
-      ctx.diagnostics.addError(
-        diagnosticMessages.expectedGameOptionElement("end"),
-        peek.location
-      );
+      // MegaloEdit.exe: Too many values for user-defined ranged option; max is 2
+      if (!reportedExtraRangedValue) {
+        ctx.diagnostics.addError(
+          diagnosticMessages.tooManyRangedOptionValues(2),
+          peek.location
+        );
+        reportedExtraRangedValue = true;
+      }
       ctx.getToken();
       continue;
     }

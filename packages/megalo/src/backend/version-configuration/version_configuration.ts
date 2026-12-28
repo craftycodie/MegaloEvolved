@@ -10,6 +10,16 @@ export type VariableLimits = Record<
  * Compile-time resource caps for a Megalo version.
  * Use `0` for resources that do not exist / are unused on that build so UIs can hide them.
  */
+/** Value bounds for `game_options` entries. */
+export interface GameOptionLimits {
+  /** Inclusive range for every user-defined option value. */
+  optionValueRange: { max: number; min: number };
+  /** Max values in one discrete `option`. */
+  optionValues: number;
+  /** Max red/blue/yellow powerup duration override, in seconds. */
+  powerupDurationSeconds: number;
+}
+
 export interface Limits {
   actions: number;
   conditions: number;
@@ -17,6 +27,7 @@ export interface Limits {
   dynamicStringTokens: number;
   /** Encoded variant bitstream size (bytes). */
   encodedSize: number;
+  gameOptions: GameOptionLimits;
   gameStatistics: number;
   hudWidgets: number;
   loadoutPalettes: number;
@@ -34,10 +45,6 @@ export interface Limits {
   teams: number;
   triggers: number;
   userDefinedOptions: number;
-  /** Inclusive range for every user-defined option value. */
-  userDefinedOptionValueRange: { max: number; min: number };
-  /** Max values in one discrete `option`. */
-  userDefinedOptionValues: number;
   variables: VariableLimits;
 }
 

@@ -1,4 +1,6 @@
+import { diagnosticMessages } from "src/diagnostics/messages";
 import type { OverrideEntryNode } from "src/frontend/abstract-syntax-tree/elements/game_options";
+import type { Located } from "src/frontend/intermediate-representation";
 import {
   resolveSimpleBoolean,
   resolveSimpleNumber,
@@ -7,6 +9,24 @@ import { lowerVehicleSet } from "src/frontend/intermediate-representation/elemen
 import { lowerWeaponSet } from "src/frontend/intermediate-representation/elements/game_options/weapon_set";
 import type { ElementLowerContext } from "src/frontend/intermediate-representation/parameters/context";
 import { setField } from "src/frontend/intermediate-representation/setField";
+
+type PowerupColor = "red" | "blue" | "yellow";
+
+/** MegaloEdit and the engine refuse powerup durations outside [0, max]. */
+const assertPowerupDuration = (
+  color: PowerupColor,
+  value: Located<number>,
+  ctx: ElementLowerContext
+): void => {
+  const max =
+    ctx.frontend.versionConfiguration.limits.gameOptions.powerupDurationSeconds;
+  if (value.value < 0 || value.value > max) {
+    ctx.diagnostics.addError(
+      diagnosticMessages.powerupDurationOutOfRange(color, max, value.value),
+      value.location
+    );
+  }
+};
 
 /** Returns true if `optionName` was handled as a map override. */
 export const tryLowerMapOverride = (
@@ -98,6 +118,7 @@ export const tryLowerMapOverride = (
     }
     case "red_powerup_duration": {
       const value = resolveSimpleNumber(entry.value, ctx);
+      assertPowerupDuration("red", value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -111,6 +132,7 @@ export const tryLowerMapOverride = (
     }
     case "blue_powerup_duration": {
       const value = resolveSimpleNumber(entry.value, ctx);
+      assertPowerupDuration("blue", value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -124,6 +146,7 @@ export const tryLowerMapOverride = (
     }
     case "yellow_powerup_duration": {
       const value = resolveSimpleNumber(entry.value, ctx);
+      assertPowerupDuration("yellow", value, ctx);
       setField(
         ir.locations,
         diagnostics,

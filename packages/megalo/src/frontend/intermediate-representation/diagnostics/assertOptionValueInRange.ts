@@ -12,7 +12,7 @@ export const assertOptionValueInRange = (
   ctx: ElementLowerContext
 ): boolean => {
   const { min, max } =
-    ctx.frontend.versionConfiguration.limits.userDefinedOptionValueRange;
+    ctx.frontend.versionConfiguration.limits.gameOptions.optionValueRange;
   if (value.value < min || value.value > max) {
     ctx.diagnostics.addError(
       diagnosticMessages.optionValueOutOfRange(value.value, min, max),

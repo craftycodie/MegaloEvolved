@@ -243,6 +243,30 @@ export const diagnosticMessages = {
     return translate("option_default_not_in_values");
   },
 
+  // MegaloEdit.exe: Too many values for user-defined ranged option; max is 2
+  tooManyRangedOptionValues(max: number): string {
+    return translate("too_many_ranged_option_values", { max });
+  },
+
+  // MegaloEdit.exe: Error reading user-defined ranged option: must define minimum and maximum values
+  rangedOptionMissingMinMax(): string {
+    return translate("ranged_option_missing_min_max");
+  },
+
+  // MegaloEdit.exe: {Red,Blue,Yellow} powerup duration was out of range, maximum {0} seconds, got {1}!
+  powerupDurationOutOfRange(
+    color: "red" | "blue" | "yellow",
+    max: number,
+    value: number
+  ): string {
+    const key = {
+      red: "red_powerup_duration_out_of_range",
+      blue: "blue_powerup_duration_out_of_range",
+      yellow: "yellow_powerup_duration_out_of_range",
+    } as const;
+    return translate(key[color], { max, value });
+  },
+
   // MegaloEdit.exe: Too many values for user-defined option {0}; max is {1}
   tooManyOptionValues(name: string, max: number): string {
     return translate("too_many_option_values", { name, max });

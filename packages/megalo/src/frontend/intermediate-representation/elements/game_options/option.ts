@@ -71,8 +71,8 @@ export const lowerOption = (
       ctx
     );
     const values = entry.values.map((value) => lowerOptionValue(value, ctx));
-    const { userDefinedOptionValues: maxValues } =
-      ctx.frontend.versionConfiguration.limits;
+    const { optionValues: maxValues } =
+      ctx.frontend.versionConfiguration.limits.gameOptions;
     if (values.length > maxValues) {
       ctx.diagnostics.addError(
         diagnosticMessages.tooManyOptionValues(entry.name.value, maxValues),

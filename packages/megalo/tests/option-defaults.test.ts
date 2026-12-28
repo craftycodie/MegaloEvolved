@@ -102,3 +102,22 @@ describe("option values", () => {
     ]);
   });
 });
+
+describe("ranged option value count", () => {
+  it("rejects more than 2 values", async () => {
+    expect(
+      await errors("\tranged_option r opt_name opt_desc 5 0 10 20 end")
+    ).toEqual(["Too many values for user-defined ranged option; max is 2"]);
+    expect(
+      await errors("\tranged_option r opt_name opt_desc 5 0 10 20 30 end")
+    ).toEqual(["Too many values for user-defined ranged option; max is 2"]);
+  });
+
+  it("rejects fewer than 2 values", async () => {
+    expect(await errors("\tranged_option r opt_name opt_desc 5 0 end")).toEqual(
+      [
+        "Error reading user-defined ranged option: must define minimum and maximum values",
+      ]
+    );
+  });
+});

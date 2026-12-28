@@ -47,10 +47,7 @@ export const lowerRangedOption = (
 
     if (entry.values.length < 2) {
       throw new LowerError(
-        diagnosticMessages.expectedParameterType(
-          "ranged min/max",
-          String(entry.values.length)
-        ),
+        diagnosticMessages.rangedOptionMissingMinMax(),
         entry.location
       );
     }

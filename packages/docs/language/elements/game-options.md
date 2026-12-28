@@ -121,6 +121,8 @@ A script may declare at most **16** custom lobby options (`option` / `ranged_opt
 
 An `option` can list at most **8** values. Every option value, including a `ranged_option` default, minimum and maximum, must be in **[-500, 500]**.
 
+A `ranged_option` takes exactly two values after its default: the minimum and the maximum. `red_powerup_duration`, `blue_powerup_duration` and `yellow_powerup_duration` overrides must be in **[0, 120]** seconds.
+
 ## Base-derived scripts
 
 `game_options` can appear in [base-derived scripts](/language/base-files) to override inherited options. See [Base files — Retuning options](/language/base-files#retuning-options).

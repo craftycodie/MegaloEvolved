@@ -107,8 +107,13 @@ export class VersionConfiguration107 extends VersionConfiguration {
       dynamicStringTokens: 2,
       actions: 1024,
       userDefinedOptions: 16,
-      userDefinedOptionValues: 8,
-      userDefinedOptionValueRange: { min: -500, max: 500 },
+      gameOptions: {
+        // MegaloEdit refuses option values outside [-500, 500]; the field holds 10 bits.
+        optionValueRange: { min: -500, max: 500 },
+        optionValues: 8,
+        // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
+        powerupDurationSeconds: 120,
+      },
       encodedSize: 0x5000,
       strings: 112,
       stringBytes: 0x4c00,
