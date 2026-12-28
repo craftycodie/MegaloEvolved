@@ -104,7 +104,7 @@ export class Lowerer {
     };
 
     assertDynamicStringTokens(this.frontend, ast, diagnostics);
-    assertStringReplacementTokens(ast.symbolTable, diagnostics);
+    assertStringReplacementTokens(this.frontend, ast.symbolTable, diagnostics);
 
     // Base element always goes first.
     for (const element of ast.elements) {

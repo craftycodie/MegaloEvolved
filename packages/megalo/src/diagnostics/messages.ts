@@ -526,6 +526,11 @@ export const diagnosticMessages = {
     return translate("string_replacement_tokens_differ", { name, language });
   },
 
+  // MegaloEdit reads replacement tokens from english text only.
+  stringTokensIgnoredWithoutEnglish(name: string): string {
+    return translate("string_tokens_ignored_without_english", { name });
+  },
+
   objectSetScaleFloatNotSupported(versionLabel: string): string {
     return translate("object_set_scale_float_not_supported", { versionLabel });
   },

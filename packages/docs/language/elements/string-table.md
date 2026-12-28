@@ -59,6 +59,8 @@ When a string is defined in more than one language, every translation must use t
 String (kills) has different replacement tokens for language japanese than for other languages
 ```
 
+MegaloEdit reads a string's replacement tokens from its english text only. A string with no english text is treated as having no tokens, so MegaloEdit refuses the values written after it. MegaCrow reads the first declared language instead. This is an error on the MegaloEdit profile and a warning on MegaloEvolved.
+
 ## Base-derived scripts
 
 `string_table` and string [`include`](/language/elements/include) directives can appear in [base-derived scripts](/language/base-files) to add localized strings.

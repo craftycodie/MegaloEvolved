@@ -113,3 +113,29 @@ describe("string replacement tokens", () => {
     ).toEqual([]);
   });
 });
+
+describe("strings without english text", () => {
+  const source = `${VARIABLES}string_table japanese\n\ts "%n キル"\nend\ntrigger general\n\taction hud_post_message everyone none s x\nend\n`;
+  const message =
+    "String (s) has no english text, so MegaloEdit ignores its replacement tokens and won't accept the values after it";
+
+  const diagnostics = async (nonEnglishStringTokens: boolean) =>
+    (
+      await compileSource(source, {
+        version: MEGALO_VERSIONS["107-mcc"],
+        megacrowExtensions: { nonEnglishStringTokens },
+      })
+    ).diagnostics.map((d) => [d.severity, d.message]);
+
+  it("errors on the MegaloEdit profile", async () => {
+    expect(await diagnostics(false)).toEqual([
+      [DiagnosticSeverity.Error, message],
+    ]);
+  });
+
+  it("warns with the extension", async () => {
+    expect(await diagnostics(true)).toEqual([
+      [DiagnosticSeverity.Warning, message],
+    ]);
+  });
+});

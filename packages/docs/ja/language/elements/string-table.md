@@ -59,6 +59,8 @@ String table for language english already has a string for token foo defined
 String (kills) has different replacement tokens for language japanese than for other languages
 ```
 
+MegaloEdit は文字列の置換トークンを english のテキストからのみ読み取ります。english のテキストがない文字列はトークンなしとして扱われるため、MegaloEdit はその後に書いた値を受け付けません。MegaCrow は代わりに最初に宣言した言語から読み取ります。MegaloEdit プロファイルではエラー、MegaloEvolved では警告になります。
+
 ## ベース派生スクリプト
 
 `string_table` と文字列の [`include`](/ja/language/elements/include) ディレクティブは、[ベース派生スクリプト](/ja/language/base-files) に現れてローカライズ文字列を追加できます。

@@ -16,6 +16,13 @@ export interface MegacrowExtensions {
    * Seed undocumented builtin string `megacrow_version` with the MegaCrow build string.
    */
   megacrowVersionString: boolean;
+  /**
+   * Read a string's replacement tokens from its first declared language when
+   * it has no english text. MegaloEdit only reads english, so it treats such a
+   * string as having no tokens. Off: a used string like this is an error.
+   * On: a warning.
+   */
+  nonEnglishStringTokens: boolean;
   // Built-in gametypes are not labelled built-in.
   notBuiltIn: boolean;
   /**
@@ -49,6 +56,7 @@ export const DEFAULT_MEGACROW_EXTENSIONS: MegacrowExtensions = {
   notBuiltIn: false,
   compileMissingBaseFromSource: false,
   megacrowVersionString: false,
+  nonEnglishStringTokens: false,
   preventShadowing: false,
   reservedKeywords: false,
   strictTeamVariableNetworking: false,
@@ -63,6 +71,7 @@ export const ALL_MEGACROW_EXTENSIONS: MegacrowExtensions = {
   notBuiltIn: true,
   compileMissingBaseFromSource: true,
   megacrowVersionString: true,
+  nonEnglishStringTokens: true,
   preventShadowing: false,
   reservedKeywords: true,
   strictTeamVariableNetworking: true,
