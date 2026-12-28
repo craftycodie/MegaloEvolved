@@ -380,6 +380,14 @@ export class ParserSymbolContext {
     return this.declaredHudWidgets.get(name)?.[0];
   }
 
+  /** Record that a `map_object` filter declares a `label`. */
+  public markObjectFilterLabelled(id: SymbolId): void {
+    const entry = this.symbolBinder.getSymbolEntry(id);
+    if (entry?.kind === SymbolKind.ObjectFilter) {
+      entry.hasLabel = true;
+    }
+  }
+
   public addObjectFilterToScope(
     name: string,
     declaration: SourceLocation

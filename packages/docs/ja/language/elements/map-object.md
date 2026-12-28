@@ -51,6 +51,8 @@ end
 
 `map_object` 上の `user_data` はフィルタ条件です。条件やアクションで使う実行時の `current_object.user_data` 変数とは別です。
 
+[`create_object … label`](/ja/language/actions/create-object) は `label` を宣言したフィルタのみ受け付けます。MegaloEdit は `label` のないフィルタを拒否します。
+
 トリガーの種類として使うと（例: `trigger health_packs`）、一致するオブジェクトごとに `current_object` を設定して 1 回実行されます。
 
 スクリプトは最大 **16** のマップオブジェクトフィルタを宣言できます。

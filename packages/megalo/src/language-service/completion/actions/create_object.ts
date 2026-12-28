@@ -1,5 +1,6 @@
 import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
+import { SymbolKind } from "src/frontend/symbol-table";
 import {
   ObjectListType,
   ParameterType,
@@ -40,6 +41,23 @@ const previousSignificant = (
   }
 };
 
+/** `label` only takes filters that declare a `label` (MegaloEdit refuses others). */
+const suggestLabelFilters = (
+  ctx: ActionCompletionContext
+): CompletionItem[] => {
+  const labelled = new Set(
+    ctx.snapshot.ast.symbolTable
+      .toArray()
+      .filter(
+        (entry) => entry.kind === SymbolKind.ObjectFilter && entry.hasLabel
+      )
+      .map((entry) => entry.name)
+  );
+  return suggestTyped(ctx, ParameterType.ObjectFilter).filter((item) =>
+    labelled.has(item.label)
+  );
+};
+
 /** `create_object <type> [at …] [set …] …` or Alpha `<type> <out> <place_at>`. */
 export const completeCreateObject = (
   ctx: ActionCompletionContext
@@ -58,7 +76,7 @@ export const completeCreateObject = (
       return suggestTyped(ctx, ParameterType.Object, { writable: true });
     }
     if (prev.value === "label") {
-      return suggestTyped(ctx, ParameterType.ObjectFilter);
+      return suggestLabelFilters(ctx);
     }
     if (prev.value === "variant") {
       return suggestObjectList(ctx, ObjectListType.Strings, { quoted: true });

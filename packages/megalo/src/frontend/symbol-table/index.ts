@@ -160,6 +160,8 @@ export type SymbolTableObjectFilterEntry = SymbolTableEntryBase & {
   kind: SymbolKind.ObjectFilter;
   index: number;
   declaration: SourceLocation;
+  /** The filter declares a `label`, so `create_object … label` can use it. */
+  hasLabel: boolean;
 };
 
 export type SymbolTablePlayerTraitsEntry = SymbolTableEntryBase & {
@@ -554,6 +556,7 @@ export class SymbolBinder {
       kind: SymbolKind.ObjectFilter,
       index: entry.index,
       declaration: entry.declaration,
+      hasLabel: false,
     });
   }
 

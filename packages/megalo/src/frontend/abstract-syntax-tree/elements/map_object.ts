@@ -22,16 +22,19 @@ import {
   type ASTStringLiteralOrReference,
   parseStringLiteralOrReference,
 } from "src/frontend/abstract-syntax-tree/parameters/string_literal_or_reference";
+import { objectTeamFilter } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_map_objects";
 import {
   isMapObjectPropertyKey,
   MAP_OBJECT_PROPERTY_KEYS,
   type MapObjectPropertyKey,
 } from "src/frontend/language-configuration/omni/map_object";
 import { ObjectListType } from "src/frontend/object-lists";
+import type { SymbolId } from "src/frontend/symbol-table";
 import { type Token, TokenKind } from "src/frontend/tokens";
 
 interface MapObjectFilterNameNode {
   location: SourceCodeLocation;
+  symbolId: SymbolId;
   value: string;
 }
 
@@ -87,7 +90,7 @@ const parseFilterName = (
     return filterName;
   }
 
-  ctx.symbolParser.addObjectFilterToScope(
+  const symbolId = ctx.symbolParser.addObjectFilterToScope(
     filterName.value,
     filterName.location
   );
@@ -95,6 +98,7 @@ const parseFilterName = (
   return {
     value: filterName.value,
     location: filterName.location,
+    symbolId,
   };
 };
 
@@ -159,10 +163,10 @@ const parseTeamPropertyValue = (
     };
   }
 
+  // MegaloEdit.exe: Expected a valid team designator or 'each' (for any token).
   ctx.diagnostics.addError(
-    diagnosticMessages.expectedTokenKind(
-      TokenKind.Identifier,
-      token.kind,
+    diagnosticMessages.expectedOneOf(
+      objectTeamFilter.names.map((name) => `'${name}'`),
       token.value
     ),
     token.location
@@ -268,6 +272,13 @@ export const mapObjectParser = (
     }
 
     const value = parsePropertyValue(ctx, elementToken, key.value);
+    if (
+      key.value === "label" &&
+      value.kind !== SyntaxKind.INVALID &&
+      !isAstErrorNode(filterName)
+    ) {
+      ctx.symbolParser.markObjectFilterLabelled(filterName.symbolId);
+    }
     properties.push({
       key: key.value,
       value,

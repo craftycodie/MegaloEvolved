@@ -51,6 +51,8 @@ end
 
 `user_data` on a `map_object` is a filter criterion. It is separate from the runtime `current_object.user_data` variable used in conditions and actions.
 
+[`create_object … label`](/language/actions/create-object) only accepts a filter that declares a `label`; MegaloEdit refuses a filter without one.
+
 When used as a trigger kind (e.g. `trigger health_packs`), the trigger runs once per matching object with `current_object` set.
 
 A script may declare at most **16** map object filters.

@@ -73,6 +73,7 @@
   "ranged_option_min_greater_than_max": "最小値 '{{min}}' が最大値 '{{max}}' より大きくなっています",
   "string_replacement_tokens_differ": "文字列 ({{name}}) の言語 {{language}} の置換トークンが他の言語と異なります",
   "string_tokens_ignored_without_english": "文字列 ({{name}}) に english のテキストがないため、MegaloEdit は置換トークンを無視し、後続の値を受け付けません",
+  "label_filter_has_no_label": "label のないフィルターでオブジェクトにラベルを付けることはできません。",
   "option_default_not_in_values": "デフォルト値が値のリストにありません。",
   "too_many_option_values": "ユーザー定義オプション {{name}} の値が多すぎます。最大は {{max}} です",
   "option_value_out_of_range": "オプション値 {{value}} が有効範囲 [{{min}}, {{max}}] 外です",

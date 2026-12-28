@@ -22,7 +22,8 @@ import { ObjectListType } from "src/frontend/object-lists";
 import { SymbolKind } from "src/frontend/symbol-table";
 import { getLabel } from "src/version";
 
-const resolveObjectFilterIndex = (
+/** `label <filter>`: MegaloEdit refuses a filter with no `label`. */
+const resolveLabelFilterIndex = (
   node: ASTParameterNode,
   ctx: ElementLowerContext,
   location: SourceCodeLocation
@@ -37,6 +38,12 @@ const resolveObjectFilterIndex = (
   if (symbol?.kind !== SymbolKind.ObjectFilter) {
     throw new LowerError(
       diagnosticMessages.expectedParameterType("object filter", ""),
+      node.location
+    );
+  }
+  if (!symbol.hasLabel) {
+    throw new LowerError(
+      diagnosticMessages.labelFilterHasNoLabel(),
       node.location
     );
   }
@@ -203,7 +210,7 @@ export const lowerCreateObject = (
       }
       switch (node.value) {
         case "label":
-          result.parameters.labelIndex = resolveObjectFilterIndex(
+          result.parameters.labelIndex = resolveLabelFilterIndex(
             parameters[++i]!,
             ctx,
             location
@@ -293,7 +300,7 @@ export const lowerCreateObject = (
         break;
       }
       case "label":
-        result.parameters.labelIndex = resolveObjectFilterIndex(
+        result.parameters.labelIndex = resolveLabelFilterIndex(
           parameters[++i]!,
           ctx,
           location

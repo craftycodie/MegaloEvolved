@@ -521,6 +521,11 @@ export const diagnosticMessages = {
     });
   },
 
+  // MegaloEdit.exe: Cannot label an object with a filter that has no label.
+  labelFilterHasNoLabel(): string {
+    return translate("label_filter_has_no_label");
+  },
+
   // MegaloEdit.exe: String ({0}) has different replacement tokens for language {1} than for other languages
   stringReplacementTokensDiffer(name: string, language: string): string {
     return translate("string_replacement_tokens_differ", { name, language });

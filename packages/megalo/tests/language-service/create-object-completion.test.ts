@@ -18,6 +18,27 @@ const afterOnLine = (source: string, line: number, needle: string): number => {
 };
 
 describe("create_object completion past type", () => {
+  it("only suggests filters with a label after label", async () => {
+    const source = `map_object labelled
+\tlabel "x"
+end
+map_object unlabelled
+\ttype "flag"
+end
+trigger general
+\taction create_object "flag" label 
+end
+`;
+    const snapshot = await analyzeDocument(source, { version });
+    const character = afterOnLine(source, 7, "label ");
+    const labels = completionsAtPosition(snapshot, {
+      line: 7,
+      character,
+    }).map((item) => item.label);
+    expect(labels).toContain("labelled");
+    expect(labels).not.toContain("unlabelled");
+  });
+
   it("suggests at/set after quoted object type", async () => {
     const source = `trigger initialization
 \taction create_object "banshee" 
