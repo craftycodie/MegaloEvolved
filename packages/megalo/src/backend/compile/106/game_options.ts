@@ -8,7 +8,7 @@ import {
 } from "@blamnetwork/blf/haloreach/v11860_10_07_24_0147_omaha_release";
 import { encodeTeamScoringMethod } from "src/backend/compile/106/enums/e_team_scoring_method";
 import { encodePlayerTraits } from "src/backend/compile/106/player_traits";
-import { type Diagnostics, UNKNOWN_LOCATION } from "src/diagnostics";
+import type { Diagnostics } from "src/diagnostics";
 import { diagnosticMessages } from "src/diagnostics/messages";
 import type {
   IR,
@@ -353,8 +353,7 @@ export const applyPlayerTraitOptionOverrides = (
 /** Compile the base + custom variant game options from the IR into the gametype. */
 export const compileGameOptions = (
   ir: IR,
-  gameVariant: c_game_engine_custom_variant,
-  diagnostics: Diagnostics
+  gameVariant: c_game_engine_custom_variant
 ): void => {
   const { gameVariant: irVariant } = ir;
   const base = gameVariant.m_base_variant;
@@ -389,23 +388,7 @@ export const compileGameOptions = (
       miscellaneousOptions.roundTimeLimitMinutes;
   }
   if (miscellaneousOptions.roundCount !== undefined) {
-    const roundCount = miscellaneousOptions.roundCount;
-    if (roundCount >= 0 && roundCount <= 31) {
-      misc.m_round_limit = roundCount;
-    } else {
-      const location =
-        ir.locations.get(miscellaneousOptions, "roundCount") ??
-        UNKNOWN_LOCATION;
-      diagnostics.addWarning(
-        diagnosticMessages.valueOutOfRangeIgnored(
-          "round_count",
-          roundCount,
-          0,
-          31
-        ),
-        location
-      );
-    }
+    misc.m_round_limit = miscellaneousOptions.roundCount;
   }
   if (miscellaneousOptions.earlyVictoryWinCount !== undefined) {
     misc.m_early_victory_win_count = miscellaneousOptions.earlyVictoryWinCount;

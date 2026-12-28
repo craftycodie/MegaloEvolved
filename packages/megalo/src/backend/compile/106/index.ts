@@ -215,7 +215,7 @@ export class Compiler106 extends Compiler {
       gametype.m_base_variant.m_built_in = true;
     }
 
-    compileGameOptions(ir, gametype, diagnostics);
+    compileGameOptions(ir, gametype);
     compileTeams(ir, gametype, diagnostics);
     compileLoadoutPalettes(ir, gametype);
     compilePlayerRatings(ir, gametype);

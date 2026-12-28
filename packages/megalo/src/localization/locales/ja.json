@@ -40,7 +40,6 @@
   "object_list_exceeds_objects_limit": "オブジェクトリストのエントリ数は {{count}} ですが、上限は {{max}} です",
   "object_list_duplicate_entry": "オブジェクトリストに '{{name}}' が既にあります（先の行: {{previousLine}}、重複行: {{duplicateLine}}）",
   "fireteam_count_out_of_range": "fireteam_count {{value}} は有効範囲 0～{{max}} の外です",
-  "value_out_of_range_ignored": "{{name}} {{value}} は範囲 {{min}}～{{max}} の外のため無視されます",
   "unsupported_field": "\"{{name}}\" は {{versionLabel}} ではサポートされていません。",
   "object_set_scale_float_not_supported": "{{versionLabel}} では object_set_scale の float スケールはサポートされていません。数値変数を使用してください。",
   "object_set_scale_variable_not_supported": "{{versionLabel}} では object_set_scale の数値変数はサポートされていません。float リテラルを使用してください。",

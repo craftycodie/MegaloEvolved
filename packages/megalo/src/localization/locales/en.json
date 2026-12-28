@@ -40,7 +40,6 @@
   "object_list_exceeds_objects_limit": "Object list has {{count}} entries; maximum is {{max}}",
   "object_list_duplicate_entry": "Object list already contains entry for '{{name}}' (previous line: {{previousLine}}, duplicate line: {{duplicateLine}})",
   "fireteam_count_out_of_range": "Fireteam count of {{value}} is outside the valid range of 0 to {{max}}",
-  "value_out_of_range_ignored": "{{name}} {{value}} is out of range {{min}} to {{max}} and will be ignored",
   "unsupported_field": "\"{{name}}\" is not supported by {{versionLabel}}.",
   "object_set_scale_float_not_supported": "object_set_scale float scale is not supported by {{versionLabel}}; use a number variable.",
   "object_set_scale_variable_not_supported": "object_set_scale number variable is not supported by {{versionLabel}}; use a float literal.",

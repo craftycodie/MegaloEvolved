@@ -106,7 +106,7 @@ export class VersionConfiguration73 extends VersionConfiguration {
         optionValues: 8,
         // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
         powerupDurationSeconds: 120,
-        // From the Reach 360 engine setters.
+        // From the Reach 360 release engine setters; not checked on the delta build.
         // The engine's setters reset values outside these ranges to the default.
         overrideRanges: {
           round_time_limit: { min: 0, max: 60, default: 8 },

@@ -83,8 +83,10 @@ export const resolveSimpleNumber = (
 
 /**
  * `resolveSimpleNumber`, plus the engine's range for `optionName` when the
- * version has one. The engine resets an out-of-range value to its default
- * (MegaloEdit does the same without a word), so it's an error.
+ * version has one. The engine resets an out-of-range value to its default and
+ * MegaloEdit writes that default without a word. With `strictOverrideRanges`
+ * it's an error; without, a warning and the default is returned, as in
+ * MegaloEdit.
  */
 export const resolveOverrideNumber = (
   optionName: string,
@@ -97,21 +99,24 @@ export const resolveOverrideNumber = (
       optionName
     ];
   if (
-    range !== undefined &&
-    (value.value < range.min || value.value > range.max)
+    range === undefined ||
+    (value.value >= range.min && value.value <= range.max)
   ) {
-    ctx.diagnostics.addError(
-      diagnosticMessages.overrideOutOfRange(
-        optionName,
-        value.value,
-        range.min,
-        range.max,
-        range.default
-      ),
-      value.location
-    );
+    return value;
   }
-  return value;
+  const message = diagnosticMessages.overrideOutOfRange(
+    optionName,
+    value.value,
+    range.min,
+    range.max,
+    range.default
+  );
+  if (ctx.frontend.megacrowExtensions.strictOverrideRanges) {
+    ctx.diagnostics.addError(message, value.location);
+    return value;
+  }
+  ctx.diagnostics.addWarning(message, value.location);
+  return located(range.default, value.location);
 };
 
 export const resolveSimpleBoolean = (

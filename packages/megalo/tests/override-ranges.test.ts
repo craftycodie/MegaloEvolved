@@ -5,13 +5,16 @@ import {
   MEGALO_VERSIONS,
   type SupportedMegaloVersion,
 } from "../src";
+import { decodeMglo } from "../src/decode-mglo";
 
+// Errors with strictOverrideRanges (the MegaloEvolved profile).
 const errors = async (
   override: string,
   version: SupportedMegaloVersion = MEGALO_VERSIONS["107-mcc"]
 ) => {
   const result = await compileSource(`game_options\n\t${override}\nend\n`, {
     version,
+    megacrowExtensions: { strictOverrideRanges: true },
   });
   return result.diagnostics
     .filter((d) => d.severity === DiagnosticSeverity.Error)
@@ -62,5 +65,35 @@ describe("built-in override ranges", () => {
     expect(await errors("override round_count -1")).toEqual([
       message("round_count", -1, 30, 1),
     ]);
+  });
+});
+
+describe("alpha override ranges", () => {
+  it("uses the alpha engine's round_count and respawn_time ranges", async () => {
+    const version = MEGALO_VERSIONS["49"];
+    expect(await errors("override round_count 10", version)).toEqual([]);
+    expect(await errors("override round_count 11", version)).toEqual([
+      message("round_count", 11, 10, 1),
+    ]);
+    expect(await errors("override respawn_time 241", version)).toEqual([
+      message("respawn_time", 241, 240, 5),
+    ]);
+  });
+});
+
+describe("override ranges on the MegaloEdit profile", () => {
+  it("warns and writes the engine default, as MegaloEdit does", async () => {
+    const result = await compileSource(
+      "game_options\n\toverride round_count 1000\n\toverride early_victory_win_count 5\nend\n",
+      { version: MEGALO_VERSIONS["107-mcc"] }
+    );
+    expect(result.diagnostics.map((d) => [d.severity, d.message])).toEqual([
+      [DiagnosticSeverity.Warning, message("round_count", 1000, 30, 1)],
+      [DiagnosticSeverity.Warning, message("early_victory_win_count", 5, 4, 2)],
+    ]);
+    const gametype = decodeMglo(result.bytes!).gametype as any;
+    const misc = gametype.m_base_variant.m_miscellaneous_options;
+    expect(misc.m_round_limit).toBe(1);
+    expect(misc.m_early_victory_win_count).toBe(2);
   });
 });

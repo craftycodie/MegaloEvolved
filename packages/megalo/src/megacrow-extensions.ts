@@ -35,6 +35,13 @@ export interface MegacrowExtensions {
    */
   reservedKeywords: boolean;
   /**
+   * The engine resets a built-in override outside its range (such as
+   * `round_count 1000`) to the default, and MegaloEdit writes that default
+   * without a word. Off: a warning, and the default is written, as MegaloEdit
+   * does. On: an error.
+   */
+  strictOverrideRanges: boolean;
+  /**
    * Megalo Headache #4: the engine always networks team variables, so `local`
    * and `networked_high` have no effect on them. On: declaring one is an
    * error. Off: a warning (MegaloEdit accepts it).
@@ -66,6 +73,7 @@ export const DEFAULT_MEGACROW_EXTENSIONS: MegacrowExtensions = {
   preventShadowing: false,
   reservedKeywords: false,
   strictTeamVariableNetworking: false,
+  strictOverrideRanges: false,
   supportLegacySyntax: false,
   timerComparisons: false,
 };
@@ -82,6 +90,7 @@ export const ALL_MEGACROW_EXTENSIONS: MegacrowExtensions = {
   preventShadowing: false,
   reservedKeywords: true,
   strictTeamVariableNetworking: true,
+  strictOverrideRanges: true,
   supportLegacySyntax: true,
   timerComparisons: true,
 };
