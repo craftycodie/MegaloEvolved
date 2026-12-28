@@ -1,5 +1,5 @@
 import type { OverrideEntryNode } from "src/frontend/abstract-syntax-tree/elements/game_options";
-import { resolveSimpleNumber } from "src/frontend/intermediate-representation/elements/game_options/override/helpers";
+import { resolveOverrideNumber } from "src/frontend/intermediate-representation/elements/game_options/override/helpers";
 import type { ElementLowerContext } from "src/frontend/intermediate-representation/parameters/context";
 import { setField } from "src/frontend/intermediate-representation/setField";
 
@@ -14,7 +14,7 @@ export const tryLowerRespawnOverride = (
 
   switch (optionName) {
     case "loadout_selection_time": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -27,7 +27,7 @@ export const tryLowerRespawnOverride = (
       return true;
     }
     case "lives_per_round": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -40,7 +40,7 @@ export const tryLowerRespawnOverride = (
       return true;
     }
     case "team_lives_per_round": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -53,7 +53,7 @@ export const tryLowerRespawnOverride = (
       return true;
     }
     case "respawn_time": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -66,7 +66,7 @@ export const tryLowerRespawnOverride = (
       return true;
     }
     case "suicide_respawn_penalty": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -79,7 +79,7 @@ export const tryLowerRespawnOverride = (
       return true;
     }
     case "betrayal_respawn_penalty": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -92,7 +92,7 @@ export const tryLowerRespawnOverride = (
       return true;
     }
     case "respawn_time_growth": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -105,7 +105,7 @@ export const tryLowerRespawnOverride = (
       return true;
     }
     case "respawn_traits_duration": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,

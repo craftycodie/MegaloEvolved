@@ -123,6 +123,21 @@ end
 
 `ranged_option` はデフォルト値の後にちょうど 2 つの値（最小値と最大値）を取ります。`red_powerup_duration`、`blue_powerup_duration`、`yellow_powerup_duration` の override は **[0, 120]** 秒の範囲内である必要があります。
 
+エンジンもこれらの override を検査し、範囲外の値は黙ってデフォルトに戻します。MegaCrow はこれをエラーとして報告します。Reach MCC（107-mcc）での範囲と、括弧内は Xbox 360 版での範囲です。
+
+| Override | 範囲 | デフォルト |
+|---|---|---|
+| `round_time_limit` | 0–59（0–60） | 8 |
+| `round_count` | 0–30（0–31） | 1 |
+| `early_victory_win_count` | 0–4（0–5） | 2 |
+| `lives_per_round` | 0–49（0–50） | 0 |
+| `team_lives_per_round` | 0–100 | 0 |
+| `respawn_time` | 0–254（0–255） | 5 |
+| `suicide_respawn_penalty`、`betrayal_respawn_penalty` | 0–239（0–240） | 5 |
+| `respawn_time_growth` | 0–15 | 0 |
+| `loadout_selection_time` | 0–15 | 10 |
+| `respawn_traits_duration` | 0–59（0–60） | 5 |
+
 ## ベース派生スクリプト
 
 `game_options` は [ベース派生スクリプト](/ja/language/base-files) に現れて、継承したオプションを上書きできます。[ベースファイル — オプションの再調整](/ja/language/base-files#retuning-options) を参照。

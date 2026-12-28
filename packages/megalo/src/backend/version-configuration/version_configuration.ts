@@ -16,6 +16,13 @@ export interface GameOptionLimits {
   optionValueRange: { max: number; min: number };
   /** Max values in one discrete `option`. */
   optionValues: number;
+  /**
+   * Inclusive range of built-in overrides the engine validates, by override
+   * name, with the default the engine falls back to.
+   */
+  overrideRanges: Readonly<
+    Partial<Record<string, { default: number; max: number; min: number }>>
+  >;
   /** Max red/blue/yellow powerup duration override, in seconds. */
   powerupDurationSeconds: number;
 }

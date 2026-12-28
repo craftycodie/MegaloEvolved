@@ -1,7 +1,7 @@
 import type { OverrideEntryNode } from "src/frontend/abstract-syntax-tree/elements/game_options";
 import {
+  resolveOverrideNumber,
   resolveSimpleBoolean,
-  resolveSimpleNumber,
   resolveTeamScoringMode,
 } from "src/frontend/intermediate-representation/elements/game_options/override/helpers";
 import type { ElementLowerContext } from "src/frontend/intermediate-representation/parameters/context";
@@ -32,7 +32,7 @@ export const tryLowerMiscOverride = (
       return true;
     }
     case "fire_teams_enabled": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -45,7 +45,7 @@ export const tryLowerMiscOverride = (
       return true;
     }
     case "score_to_win_round": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -71,7 +71,7 @@ export const tryLowerMiscOverride = (
       return true;
     }
     case "round_time_limit": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -84,7 +84,7 @@ export const tryLowerMiscOverride = (
       return true;
     }
     case "round_count": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -97,7 +97,7 @@ export const tryLowerMiscOverride = (
       return true;
     }
     case "early_victory_win_count": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -110,7 +110,7 @@ export const tryLowerMiscOverride = (
       return true;
     }
     case "sudden_death_time_limit": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,
@@ -136,7 +136,7 @@ export const tryLowerMiscOverride = (
       return true;
     }
     case "grace_period_time_limit": {
-      const value = resolveSimpleNumber(entry.value, ctx);
+      const value = resolveOverrideNumber(optionName, entry.value, ctx);
       setField(
         ir.locations,
         diagnostics,

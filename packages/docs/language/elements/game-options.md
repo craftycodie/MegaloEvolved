@@ -123,6 +123,21 @@ An `option` can list at most **8** values. Every option value, including a `rang
 
 A `ranged_option` takes exactly two values after its default: the minimum and the maximum. `red_powerup_duration`, `blue_powerup_duration` and `yellow_powerup_duration` overrides must be in **[0, 120]** seconds.
 
+The engine also checks these overrides and silently resets a value outside its range to the default; MegaCrow reports it as an error. Ranges on Reach MCC (107-mcc) and, in brackets, on the Xbox 360 builds:
+
+| Override | Range | Default |
+|---|---|---|
+| `round_time_limit` | 0–59 (0–60) | 8 |
+| `round_count` | 0–30 (0–31) | 1 |
+| `early_victory_win_count` | 0–4 (0–5) | 2 |
+| `lives_per_round` | 0–49 (0–50) | 0 |
+| `team_lives_per_round` | 0–100 | 0 |
+| `respawn_time` | 0–254 (0–255) | 5 |
+| `suicide_respawn_penalty`, `betrayal_respawn_penalty` | 0–239 (0–240) | 5 |
+| `respawn_time_growth` | 0–15 | 0 |
+| `loadout_selection_time` | 0–15 | 10 |
+| `respawn_traits_duration` | 0–59 (0–60) | 5 |
+
 ## Base-derived scripts
 
 `game_options` can appear in [base-derived scripts](/language/base-files) to override inherited options. See [Base files — Retuning options](/language/base-files#retuning-options).

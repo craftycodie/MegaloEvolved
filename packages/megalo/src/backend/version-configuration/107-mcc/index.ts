@@ -123,6 +123,21 @@ export class VersionConfiguration107MCC extends VersionConfiguration {
         optionValues: 8,
         // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
         powerupDurationSeconds: 120,
+        // Measured with MegaloEdit (MCC).
+        // The engine's setters reset values outside these ranges to the default.
+        overrideRanges: {
+          round_time_limit: { min: 0, max: 59, default: 8 },
+          round_count: { min: 0, max: 30, default: 1 },
+          early_victory_win_count: { min: 0, max: 4, default: 2 },
+          lives_per_round: { min: 0, max: 49, default: 0 },
+          team_lives_per_round: { min: 0, max: 100, default: 0 },
+          respawn_time: { min: 0, max: 254, default: 5 },
+          suicide_respawn_penalty: { min: 0, max: 239, default: 5 },
+          betrayal_respawn_penalty: { min: 0, max: 239, default: 5 },
+          respawn_time_growth: { min: 0, max: 15, default: 0 },
+          loadout_selection_time: { min: 0, max: 15, default: 10 },
+          respawn_traits_duration: { min: 0, max: 59, default: 5 },
+        },
       },
       // Stored as icon + 1 in 5 bits: -1 (none) to 30.
       engineIcons: 31,

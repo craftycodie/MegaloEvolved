@@ -81,6 +81,39 @@ export const resolveSimpleNumber = (
   return lowerConstantNumber(node.value, ctx);
 };
 
+/**
+ * `resolveSimpleNumber`, plus the engine's range for `optionName` when the
+ * version has one. The engine resets an out-of-range value to its default
+ * (MegaloEdit does the same without a word), so it's an error.
+ */
+export const resolveOverrideNumber = (
+  optionName: string,
+  node: OverrideEntryNode["value"],
+  ctx: ElementLowerContext
+): Located<number> => {
+  const value = resolveSimpleNumber(node, ctx);
+  const range =
+    ctx.frontend.versionConfiguration.limits.gameOptions.overrideRanges[
+      optionName
+    ];
+  if (
+    range !== undefined &&
+    (value.value < range.min || value.value > range.max)
+  ) {
+    ctx.diagnostics.addError(
+      diagnosticMessages.overrideOutOfRange(
+        optionName,
+        value.value,
+        range.min,
+        range.max,
+        range.default
+      ),
+      value.location
+    );
+  }
+  return value;
+};
+
 export const resolveSimpleBoolean = (
   node: OverrideEntryNode["value"],
   ctx: ElementLowerContext

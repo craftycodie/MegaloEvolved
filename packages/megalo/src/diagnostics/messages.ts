@@ -243,6 +243,23 @@ export const diagnosticMessages = {
     return translate("option_default_not_in_values");
   },
 
+  // Engine: invalid {0} setting '{1}' outside range '[{2}, {3}]'! (MegaloEdit resets it silently)
+  overrideOutOfRange(
+    name: string,
+    value: number,
+    min: number,
+    max: number,
+    fallback: number
+  ): string {
+    return translate("override_out_of_range", {
+      name,
+      value,
+      min,
+      max,
+      fallback,
+    });
+  },
+
   // MegaloEdit.exe: icon index {0} out of range [-1, {1})
   engineIconOutOfRange(value: number, count: number): string {
     return translate("engine_icon_out_of_range", { value, count });

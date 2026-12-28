@@ -81,6 +81,7 @@
   "timer_on_right_of_equals": "MegaloEdit can't compare a number '==' a timer. Put the timer on the left with '<' or '>', or use '!='.",
   "or_must_follow_condition": "'or' keyword must come immediately after condition",
   "only_condition_after_or": "Only a condition can follow 'or' keyword",
+  "override_out_of_range": "{{name}} must be in [{{min}}, {{max}}], got {{value}}. The engine resets it to {{fallback}}.",
   "engine_icon_out_of_range": "icon index {{value}} out of range [-1, {{count}})",
   "too_many_ranged_option_values": "Too many values for user-defined ranged option; max is {{max}}",
   "ranged_option_missing_min_max": "Error reading user-defined ranged option: must define minimum and maximum values",
