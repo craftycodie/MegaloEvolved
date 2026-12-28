@@ -77,6 +77,8 @@
   "label_filter_has_no_label": "label のないフィルターでオブジェクトにラベルを付けることはできません。",
   "option_default_not_in_values": "デフォルト値が値のリストにありません。",
   "unknown_trigger_statement": "'begin'、'condition'、'action'、'or'、'temporary' のいずれかが必要ですが '{{got}}' でした",
+  "timer_comparison_operator": "タイマーの比較には 'less_than'、'greater_than'、'<'、'>' のいずれかが必要ですが '{{got}}' でした。MegaloEdit はこれらのみ受け付けます。エンジンは他の比較も表示上の秒数（整数）で実行します。",
+  "timer_on_right_of_equals": "MegaloEdit では数値とタイマーを '==' で比較できません。タイマーを左側にして '<' か '>' を使うか、'!=' を使ってください。",
   "or_must_follow_condition": "'or' キーワードは condition の直後に置く必要があります",
   "only_condition_after_or": "'or' キーワードの後には condition しか置けません",
   "engine_icon_out_of_range": "アイコンのインデックス {{value}} が範囲 [-1, {{count}}) 外です",

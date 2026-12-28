@@ -346,6 +346,16 @@ export const diagnosticMessages = {
     return translate("unknown_trigger_statement", { got });
   },
 
+  // MegaloEdit.exe: Expected 'less_than', 'greater_than', '<', '>',  but got '{0}'
+  timerComparisonOperator(got: string): string {
+    return translate("timer_comparison_operator", { got });
+  },
+
+  // MegaloEdit.exe: Expected a variable reference of type 'number',  but got '{0}'
+  timerOnRightOfEquals(): string {
+    return translate("timer_on_right_of_equals");
+  },
+
   // MegaloEdit.exe: 'or' keyword must come immediately after condition
   orMustFollowCondition(): string {
     return translate("or_must_follow_condition");

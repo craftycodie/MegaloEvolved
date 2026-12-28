@@ -77,6 +77,8 @@
   "label_filter_has_no_label": "Cannot label an object with a filter that has no label.",
   "option_default_not_in_values": "Default value was not found in the list of values.",
   "unknown_trigger_statement": "Expected 'begin', 'condition', 'action', 'or', or 'temporary', but got '{{got}}'",
+  "timer_comparison_operator": "Expected 'less_than', 'greater_than', '<', or '>' when comparing a timer, but got '{{got}}'. MegaloEdit only takes these; the engine runs the others on whole displayed seconds.",
+  "timer_on_right_of_equals": "MegaloEdit can't compare a number '==' a timer. Put the timer on the left with '<' or '>', or use '!='.",
   "or_must_follow_condition": "'or' keyword must come immediately after condition",
   "only_condition_after_or": "Only a condition can follow 'or' keyword",
   "engine_icon_out_of_range": "icon index {{value}} out of range [-1, {{count}})",

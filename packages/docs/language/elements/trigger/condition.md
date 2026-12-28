@@ -54,6 +54,8 @@ condition not if current_player.score == 0
 
 Both sides of a comparison can be variables, constants, built-in globals, game options, or member variables.
 
+**Timers** — the engine compares a timer by its whole displayed seconds, and runs every operator. MegaloEdit is stricter: with a timer on the left it only takes `<` and `>`, and with a timer only on the right it takes anything but `==`. MegaCrow follows MegaloEdit on the MegaloEdit profile and allows every comparison on MegaloEvolved.
+
 ## Event conditions
 
 Event conditions test game state rather than comparing values. The table above lists every condition type; common examples:

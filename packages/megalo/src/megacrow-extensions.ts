@@ -47,6 +47,12 @@ export interface MegacrowExtensions {
   supportLegacySyntax: boolean;
   // Solve Megalo Headache #2
   targetTeam: boolean;
+  /**
+   * Allow every comparison on timers (`==`, `!=`, `<=`, `>=`) and a timer
+   * on the right. The engine compares the timer's whole displayed seconds.
+   * MegaloEdit only takes `<` and `>` with the timer on the left.
+   */
+  timerComparisons: boolean;
 }
 
 export const DEFAULT_MEGACROW_EXTENSIONS: MegacrowExtensions = {
@@ -61,6 +67,7 @@ export const DEFAULT_MEGACROW_EXTENSIONS: MegacrowExtensions = {
   reservedKeywords: false,
   strictTeamVariableNetworking: false,
   supportLegacySyntax: false,
+  timerComparisons: false,
 };
 
 /** IDE / LSP: enable MegaCrow extensions. `preventShadowing` stays off. */
@@ -76,6 +83,7 @@ export const ALL_MEGACROW_EXTENSIONS: MegacrowExtensions = {
   reservedKeywords: true,
   strictTeamVariableNetworking: true,
   supportLegacySyntax: true,
+  timerComparisons: true,
 };
 
 export const resolveMegacrowExtensions = (

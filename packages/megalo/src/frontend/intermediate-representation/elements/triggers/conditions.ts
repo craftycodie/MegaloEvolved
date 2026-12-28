@@ -15,6 +15,10 @@ import {
   type PlayerDeathKillerTypeFlags,
 } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_conditions";
 import {
+  type VariantVariable,
+  VariableType as VariantVariableType,
+} from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_variant_variable";
+import {
   resolveCustomTimerReference,
   resolveObjectReference,
   resolveObjectTypeReference,
@@ -163,6 +167,41 @@ const lowerGameIsForge: ConditionLowerer = (_statement, _ctx, base) => ({
   parameters: undefined as never,
 });
 
+/**
+ * MegaloEdit takes only `<` or `>` with a timer on the left, and anything but
+ * `==` with a timer only on the right. The engine runs every comparison (on
+ * whole displayed seconds), so MegaCrow allows them with the
+ * `timerComparisons` extension.
+ */
+const assertMegaloEditTimerComparison = (
+  left: VariantVariable,
+  right: VariantVariable,
+  comparison: NumericComparison,
+  comparisonNode: ASTConditionOperandNode,
+  rightNode: ASTConditionOperandNode
+): void => {
+  const leftTimer = left.type === VariantVariableType.CustomTimer;
+  const rightTimer = right.type === VariantVariableType.CustomTimer;
+  if (!leftTimer && rightTimer && comparison === NumericComparison.equal_to) {
+    throw new LowerError(
+      diagnosticMessages.timerOnRightOfEquals(),
+      rightNode.location
+    );
+  }
+  if (
+    leftTimer &&
+    comparison !== NumericComparison.less_than &&
+    comparison !== NumericComparison.greater_than
+  ) {
+    throw new LowerError(
+      diagnosticMessages.timerComparisonOperator(
+        comparisonNode.kind === SyntaxKind.KEYWORD ? comparisonNode.value : ""
+      ),
+      comparisonNode.location
+    );
+  }
+};
+
 const lowerIf: ConditionLowerer = (statement, ctx, base) => {
   const [leftNode, comparisonNode, rightNode] = requireOperands(statement, 3);
   const paramCtx = asParameterLoweringContext(ctx);
@@ -175,6 +214,15 @@ const lowerIf: ConditionLowerer = (statement, ctx, base) => {
     isBareNoneOperand(leftParam)
   );
   let comparison = parseComparison(comparisonNode, ctx);
+  if (!ctx.frontend.megacrowExtensions.timerComparisons) {
+    assertMegaloEditTimerComparison(
+      left,
+      right,
+      comparison,
+      comparisonNode,
+      rightNode
+    );
+  }
   let negated = base.negated;
   // Alpha has no `!=` opcode — emit `==` and toggle the condition not-flag.
   if (
