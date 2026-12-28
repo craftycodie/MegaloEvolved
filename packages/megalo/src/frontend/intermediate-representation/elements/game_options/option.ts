@@ -1,3 +1,4 @@
+import { diagnosticMessages } from "src/diagnostics/messages";
 import type {
   UserDefinedOptionNode,
   UserDefinedOptionOverrideNode,
@@ -68,11 +69,15 @@ export const lowerOption = (
       ctx
     );
     const values = entry.values.map((value) => lowerOptionValue(value, ctx));
-    const defaultNumber = lowerConstantNumber(entry.defaultValue, ctx).value;
+    const defaultNumber = lowerConstantNumber(entry.defaultValue, ctx);
     let defaultValueIndex = values.findIndex(
-      (value) => value.value === defaultNumber
+      (value) => value.value === defaultNumber.value
     );
     if (defaultValueIndex < 0) {
+      ctx.diagnostics.addError(
+        diagnosticMessages.optionDefaultNotInValues(),
+        defaultNumber.location
+      );
       defaultValueIndex = 0;
     }
 

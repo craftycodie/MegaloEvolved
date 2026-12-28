@@ -53,6 +53,8 @@ game_options
 end
 ```
 
+The default must be one of the listed values.
+
 ## ranged_option
 
 Declares a numeric lobby option with min/max bounds. It can use a block or a single-line form:
@@ -70,6 +72,8 @@ game_options
 	ranged_option kill_points option_name_kill_points option_description_kill_points 1 -10 10 end
 end
 ```
+
+The values are the default, the minimum, then the maximum. The minimum can't be greater than the maximum, and the default must be in the range (inclusive).
 
 ## lock option and hide option
 

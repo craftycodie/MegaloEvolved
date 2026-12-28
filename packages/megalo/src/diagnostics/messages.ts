@@ -228,6 +228,21 @@ export const diagnosticMessages = {
     return translate("timer_variables_must_be_networked");
   },
 
+  // MegaloEdit.exe: Default value '{0}' is not in the range [{1}, {2}]
+  optionDefaultOutOfRange(value: number, min: number, max: number): string {
+    return translate("option_default_out_of_range", { value, min, max });
+  },
+
+  // MegaloEdit.exe reports this as the default being out of range.
+  rangedOptionMinGreaterThanMax(min: number, max: number): string {
+    return translate("ranged_option_min_greater_than_max", { min, max });
+  },
+
+  // MegaloEdit.exe: Default value was not found in the list of values.
+  optionDefaultNotInValues(): string {
+    return translate("option_default_not_in_values");
+  },
+
   // Megalo Headache #4: `local` / `networked_high` on a team variable.
   teamVariableNetworkStateHasNoEffect(state: string): string {
     return translate("team_variable_network_state_has_no_effect", { state });

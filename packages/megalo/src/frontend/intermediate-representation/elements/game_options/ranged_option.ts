@@ -61,6 +61,28 @@ export const lowerRangedOption = (
     };
     ctx.ir.locations.record(defaultValue, "value", defaultNumeric.location);
 
+    if (minValue.value > maxValue.value) {
+      ctx.diagnostics.addError(
+        diagnosticMessages.rangedOptionMinGreaterThanMax(
+          minValue.value,
+          maxValue.value
+        ),
+        entry.values[0]!.value.location
+      );
+    } else if (
+      defaultNumeric.value < minValue.value ||
+      defaultNumeric.value > maxValue.value
+    ) {
+      ctx.diagnostics.addError(
+        diagnosticMessages.optionDefaultOutOfRange(
+          defaultNumeric.value,
+          minValue.value,
+          maxValue.value
+        ),
+        defaultNumeric.location
+      );
+    }
+
     const option: RangedUserDefinedOption = {
       name,
       description,

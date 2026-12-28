@@ -53,6 +53,8 @@ game_options
 end
 ```
 
+デフォルト値は列挙した値のいずれかである必要があります。
+
 ## ranged_option
 
 最小／最大境界付きの数値ロビーオプションを宣言します。ブロック形または 1 行形を使えます。
@@ -70,6 +72,8 @@ game_options
 	ranged_option kill_points option_name_kill_points option_description_kill_points 1 -10 10 end
 end
 ```
+
+値はデフォルト値、最小値、最大値の順です。最小値は最大値より大きくできず、デフォルト値は範囲内（両端を含む）である必要があります。
 
 ## lock option と hide option
 
