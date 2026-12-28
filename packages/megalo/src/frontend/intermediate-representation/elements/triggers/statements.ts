@@ -1,3 +1,4 @@
+import type { SourceCodeLocation } from "src/diagnostics";
 import { diagnosticMessages } from "src/diagnostics/messages";
 import { SyntaxKind } from "src/frontend/abstract-syntax-tree";
 import type {
@@ -92,8 +93,25 @@ export const lowerActionScope = (
 
   let unionGroup = -1;
   let previousUnionOr = false;
+  // `or` on the previous condition, until a condition consumes it.
+  let pendingOr: SourceCodeLocation | undefined;
+  const reportDanglingOr = () => {
+    if (pendingOr !== undefined) {
+      // MegaloEdit.exe: Only a condition can follow 'or' keyword
+      scopeCtx.ctx.diagnostics.addError(
+        diagnosticMessages.onlyConditionAfterOr(),
+        pendingOr
+      );
+      pendingOr = undefined;
+    }
+  };
 
   for (const statement of statements) {
+    if (statement.kind === SyntaxKind.CONDITION) {
+      pendingOr = statement.unionOr ? statement.orLocation : undefined;
+    } else {
+      reportDanglingOr();
+    }
     dxAssertionScope(scopeCtx.ctx.diagnostics, () => {
       switch (statement.kind) {
         case SyntaxKind.CONDITION: {
@@ -142,6 +160,8 @@ export const lowerActionScope = (
       }
     });
   }
+
+  reportDanglingOr();
 
   const window: ActionScopeWindow = {
     firstConditionIndex: scope.getConditionOffset(),

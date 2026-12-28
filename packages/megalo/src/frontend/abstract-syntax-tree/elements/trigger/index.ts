@@ -197,8 +197,11 @@ export const parseTriggerStatements = (
       continue;
     }
 
+    // A trailing `or` is consumed by its condition, so one here has none.
     ctx.diagnostics.addError(
-      diagnosticMessages.unknownTriggerStatement(token.value),
+      isStatementKeyword(token, "or")
+        ? diagnosticMessages.orMustFollowCondition()
+        : diagnosticMessages.unknownTriggerStatement(token.value),
       token.location
     );
     ctx.getToken();

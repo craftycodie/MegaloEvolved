@@ -341,8 +341,19 @@ export const diagnosticMessages = {
     return translate("unresolved_scoped_identifier", { base, member });
   },
 
+  // MegaloEdit.exe: Expected 'begin', 'condition', 'action', 'or', or 'temporary', but got '{0}'
   unknownTriggerStatement(got: string): string {
-    return translate("unrecognized_element", { value: got });
+    return translate("unknown_trigger_statement", { got });
+  },
+
+  // MegaloEdit.exe: 'or' keyword must come immediately after condition
+  orMustFollowCondition(): string {
+    return translate("or_must_follow_condition");
+  },
+
+  // MegaloEdit.exe: Only a condition can follow 'or' keyword
+  onlyConditionAfterOr(): string {
+    return translate("only_condition_after_or");
   },
 
   expectedTemporaryStorage(got: string): string {

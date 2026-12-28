@@ -161,7 +161,7 @@ describe("triggerParser", () => {
 
     expect(diagnostics.hasErrors()).toBe(true);
     expect(diagnostics.getErrors()[0]?.message).toContain(
-      "Unrecognized element 'foo'"
+      "Expected 'begin', 'condition', 'action', 'or', or 'temporary', but got 'foo'"
     );
   });
 
