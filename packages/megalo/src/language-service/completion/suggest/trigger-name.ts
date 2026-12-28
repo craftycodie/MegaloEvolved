@@ -1,7 +1,7 @@
 import { SymbolKind } from "src/frontend/symbol-table";
+import { enclosingBlocksAreClosed } from "src/language-service/completion/block-closed";
 import {
   filterByPrefix,
-  followingLineClosesBlock,
   suggestKeywords,
   suggestSymbolKind,
   withBlockEndSnippet,
@@ -20,12 +20,12 @@ import type {
 /**
  * Trigger / for_each header: execution kinds + declared map_object filters.
  * Accepting a name opens the block body and inserts a matching `end`, unless
- * the opener already inserted one.
+ * the block already has one.
  */
 export const suggestTriggerName = (
   ctx: TriggerNameCompletionContext
 ): CompletionItem[] => {
-  const wrapEnd = !followingLineClosesBlock(ctx.snapshot.source, ctx.offset);
+  const wrapEnd = !enclosingBlocksAreClosed(ctx.snapshot, ctx.offset);
   const maybeWrap = (entry: CompletionItem): CompletionItem =>
     wrapEnd ? withBlockEndSnippet(entry) : withEnterBlockBody(entry);
   const pregameLoop =

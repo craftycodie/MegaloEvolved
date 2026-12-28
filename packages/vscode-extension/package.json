@@ -94,6 +94,23 @@
         }
       }
     },
+    "keybindings": [
+      {
+        "command": "megaloevolved.finishBlockHeader.enter",
+        "key": "enter",
+        "when": "editorTextFocus && !editorReadonly && editorLangId == megalo && inSnippetMode && !suggestWidgetVisible"
+      },
+      {
+        "command": "megaloevolved.finishBlockHeader.tab",
+        "key": "tab",
+        "when": "editorTextFocus && !editorReadonly && editorLangId == megalo && inSnippetMode && hasNextTabstop && !suggestWidgetVisible"
+      }
+    ],
+    "configurationDefaults": {
+      "[megalo]": {
+        "editor.wordBasedSuggestions": "off"
+      }
+    },
     "commands": [
       {
         "command": "megaloevolved.restartServer",
@@ -116,6 +133,7 @@
   },
   "devDependencies": {
     "@megacrow/lsp": "*",
+    "@megacrow/megalo": "*",
     "@types/node": "^22.15.21",
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^3.7.1",

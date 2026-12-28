@@ -1,5 +1,6 @@
 import { _event_error, event } from "@blamnetwork/datamine";
 import {
+  docsPathFromUrl,
   SEMANTIC_TOKEN_MODIFIERS,
   SEMANTIC_TOKEN_TYPES,
 } from "@megacrow/megalo";
@@ -10,12 +11,14 @@ import type {
   MarkupContent,
 } from "vscode-languageserver-protocol";
 import { diagnosticHasEditorSpan, type MegaloDiagnostic } from "../compile";
+import { openDocs } from "../desktop/openDocs";
 import {
   findPathReferences,
   getMegaloFoldRanges,
   REGION_END,
   REGION_START,
 } from "../editor";
+import { findInsertedBlockBody } from "../editor/insertedBlockBody";
 import { documentKeyForModel } from "../editor/modelRegistry";
 import type { Monaco } from "../editor/monacoTypes";
 import {
@@ -318,48 +321,15 @@ const monacoCompletionKind = (
   }
 };
 
-/**
- * Hop onto the blank body line of a just-inserted `header / indent / end` block,
- * whether the cursor stayed on the header or landed after `end`.
- */
-const isBlankIndentLine = (text: string): boolean => /^\s*$/.test(text);
-
 const moveCursorIntoInsertedBlockBody = (editor: MegaloCodeEditor): void => {
   const model = editor.getModel();
   const pos = editor.getPosition();
-  if (!model) {
+  if (!(model && pos)) {
     return;
   }
-  if (!pos) {
-    return;
-  }
-  const line = pos.lineNumber;
-  const headerCandidates = [line, line - 2];
-  for (const headerLine of headerCandidates) {
-    if (headerLine < 1 || headerLine + 2 > model.getLineCount()) {
-      continue;
-    }
-    const body = model.getLineContent(headerLine + 1);
-    const closer = model.getLineContent(headerLine + 2);
-    if (!isBlankIndentLine(body) || closer.trim() !== "end") {
-      continue;
-    }
-    // `trigger` / `for_each` still need a type on the header; `variables`
-    // still needs a scope; named blocks still need a same-line name.
-    // Leave the cursor there so the user (or suggest) can fill it in.
-    const header = model.getLineContent(headerLine);
-    if (
-      /^\s*(trigger|for_each|variables|map_object|loadout|loadout_palette|requisition_palette|string_table)(\s+\S*)?\s*$/i.test(
-        header
-      )
-    ) {
-      continue;
-    }
-    editor.setPosition({
-      lineNumber: headerLine + 1,
-      column: body.length + 1,
-    });
-    return;
+  const target = findInsertedBlockBody(model.getLinesContent(), pos.lineNumber);
+  if (target) {
+    editor.setPosition(target);
   }
 };
 
@@ -643,9 +613,9 @@ export function registerMegaloLanguage(monaco: Monaco): void {
               kind: monacoCompletionKind(monaco, item.kind),
               detail: item.detail,
               documentation:
-                typeof item.documentation === "string"
-                  ? item.documentation
-                  : item.documentation?.value,
+                typeof item.documentation === "object"
+                  ? { value: item.documentation.value }
+                  : item.documentation,
               insertText,
               filterText: item.filterText ?? item.label,
               range: isPath ? pathRange : defaultRange,
@@ -696,6 +666,12 @@ export function registerMegaloLanguage(monaco: Monaco): void {
   if (!linkOpenerDisposable) {
     linkOpenerDisposable = monaco.editor.registerLinkOpener({
       async open(resource: MegaloUri) {
+        // Tooltips link to the public docs; open the bundled copy instead.
+        const docsPath = docsPathFromUrl(resource.toString(true));
+        if (docsPath !== undefined) {
+          await openDocs(docsPath);
+          return true;
+        }
         const pathDecoded = decodePathLinkUrl(resource);
         if (pathDecoded && pathOpenHandler) {
           await pathOpenHandler(pathDecoded);

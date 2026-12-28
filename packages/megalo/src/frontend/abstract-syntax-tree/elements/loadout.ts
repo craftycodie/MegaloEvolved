@@ -6,7 +6,10 @@ import {
   type ASTElementBase,
   ElementKind,
 } from "src/frontend/abstract-syntax-tree/elements";
-import { locationSpan } from "src/frontend/abstract-syntax-tree/elements/game_options/shared";
+import {
+  locationSpan,
+  takeBlockName,
+} from "src/frontend/abstract-syntax-tree/elements/game_options/shared";
 import {
   type ASTErrorNode,
   isAstErrorNode,
@@ -96,7 +99,7 @@ export const loadoutParser = (
   ctx: ParserContext,
   elementToken: Token
 ): LoadoutElementNode => {
-  const nameToken = ctx.getToken();
+  const nameToken = takeBlockName(ctx, elementToken);
   let name: LoadoutElementNode["name"];
   if (nameToken.kind === TokenKind.Identifier) {
     ctx.symbolParser.addLoadoutToScope(nameToken.value, nameToken.location);

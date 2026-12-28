@@ -38,13 +38,14 @@ const TOP_LEVEL_WITHOUT_END = new Set(["base", "include", "localized_include"]);
 /** Block elements that take a required same-line name / scope before the body. */
 const TOP_LEVEL_NAMED_HEADER: Record<string, string> = {
   trigger: snippetTabstop(1),
-  // Trailing space + `end`; scope is chosen from suggest, not a `global` default.
-  variables: " ",
+  // Empty slot: the scope is chosen from suggest, not a `global` default.
+  variables: snippetTabstop(1),
   loadout: snippetTabstop(1, "name"),
   loadout_palette: snippetTabstop(1, "name"),
   map_object: snippetTabstop(1, "name"),
   requisition_palette: snippetTabstop(1, "name"),
-  string_table: snippetTabstop(1, "english"),
+  // Empty slot too: an `english` default would filter out the other languages.
+  string_table: snippetTabstop(1),
 };
 
 export const suggestTopLevel = (

@@ -14,6 +14,7 @@ import {
   CompletionItemKind,
   InsertTextFormat,
 } from "vscode-languageserver-types";
+import { MEGACROW_ENTER_BLOCK_BODY_COMMAND } from "./protocol";
 
 const toLspCompletionKind = (
   kind: MegaloCompletionKind
@@ -50,7 +51,7 @@ const TRIGGER_SUGGEST_COMMAND = {
 
 const ENTER_BLOCK_BODY_COMMAND = {
   title: "Move into block body",
-  command: "megacrow.enterBlockBodyAndSuggest",
+  command: MEGACROW_ENTER_BLOCK_BODY_COMMAND,
 } as const;
 
 const toLspCompletionItems = (

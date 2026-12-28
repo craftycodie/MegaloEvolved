@@ -4,11 +4,13 @@ import type { RequisitionPaletteElementNode } from "src/frontend/abstract-syntax
 import { dxAssertionScope } from "src/frontend/intermediate-representation/diagnostics";
 import { assertNotErrorNode } from "src/frontend/intermediate-representation/diagnostics/assertNotErrorNode";
 import { LowerError } from "src/frontend/intermediate-representation/error";
-import type {
-  RequisitionItemState,
-  RequisitionPalette,
-  RequisitionPaletteBaseline,
-  RequisitionPaletteItem,
+import {
+  REQUISITION_ITEM_STATES,
+  REQUISITION_PALETTE_BASELINES,
+  type RequisitionItemState,
+  type RequisitionPalette,
+  type RequisitionPaletteBaseline,
+  type RequisitionPaletteItem,
 } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_requisitions";
 import {
   asParameterLoweringContext,
@@ -16,18 +18,11 @@ import {
 } from "src/frontend/intermediate-representation/parameters/context";
 import { resolveObjectTypeReference } from "src/frontend/intermediate-representation/parameters/references";
 
-const BASELINES = new Set<RequisitionPaletteBaseline>([
-  "empty",
-  "spartan",
-  "elite",
-  "full",
-]);
+const BASELINES = new Set<RequisitionPaletteBaseline>(
+  REQUISITION_PALETTE_BASELINES
+);
 
-const ITEM_STATES = new Set<RequisitionItemState>([
-  "enabled",
-  "disabled",
-  "full",
-]);
+const ITEM_STATES = new Set<RequisitionItemState>(REQUISITION_ITEM_STATES);
 
 export const requisitionPaletteLowerer = (
   element: RequisitionPaletteElementNode,

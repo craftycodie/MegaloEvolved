@@ -14,6 +14,7 @@ import type { TemporaryStatementNode } from "src/frontend/abstract-syntax-tree/e
 import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
 import { type Token, TokenKind } from "src/frontend/tokens";
+import { enclosingBlocksAreClosed } from "src/language-service/completion/block-closed";
 import { findCompletionPrefix } from "src/language-service/completion/replace-range";
 import type {
   CompletionContext,
@@ -301,6 +302,27 @@ const nextRootElementStart = (
     }
   }
   return next;
+};
+
+/**
+ * The cursor sits right after a block keyword that was just typed in full:
+ * nothing follows on its line and it has no `end` yet. The parser already sees
+ * an element here, but the keyword's own completion is still wanted.
+ */
+const isFreshElementKeyword = (
+  snapshot: AnalysisSnapshot,
+  offset: number,
+  element: ASTElementNode
+): boolean => {
+  if (offset !== element.keywordLocation.end.localOffset) {
+    return false;
+  }
+  const lineEnd = snapshot.source.indexOf("\n", offset);
+  const rest = snapshot.source.slice(
+    offset,
+    lineEnd === -1 ? undefined : lineEnd
+  );
+  return isOnlyWhitespace(rest) && !enclosingBlocksAreClosed(snapshot, offset);
 };
 
 const consider = (
@@ -622,6 +644,12 @@ export const resolveCompletionContext = (
     return { kind: "trigger-body", offset, prefix, snapshot };
   }
   if (best?.kind === "trigger" || best?.kind === "begin") {
+    if (
+      best.kind === "trigger" &&
+      isFreshElementKeyword(snapshot, offset, best.node as TriggerElementNode)
+    ) {
+      return { kind: "top-level", offset, prefix, snapshot };
+    }
     const anchor =
       best.kind === "trigger"
         ? (best.node as TriggerElementNode).location
@@ -639,6 +667,9 @@ export const resolveCompletionContext = (
     return { kind: "trigger-body", offset, prefix, snapshot };
   }
   if (best?.kind === "element") {
+    if (isFreshElementKeyword(snapshot, offset, best.node as ASTElementNode)) {
+      return { kind: "top-level", offset, prefix, snapshot };
+    }
     return {
       kind: "element",
       offset,

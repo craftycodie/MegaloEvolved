@@ -91,6 +91,7 @@ export {
   type DefinitionRange,
   type DefinitionTarget,
   definitionAtPosition,
+  docsPathFromUrl,
   encodeSemanticTokens,
   getQuotedPathCompletionQuery,
   getSemanticTokens,

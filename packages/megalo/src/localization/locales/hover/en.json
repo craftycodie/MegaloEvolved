@@ -1,5 +1,6 @@
 {
   "ui": {
+    "docs": "Open docs",
     "parameters": "Parameters",
     "kind": {
       "action": "action",
@@ -1482,16 +1483,10 @@
         "summary": "Adds a purchasable item to the palette."
       },
       "enabled": {
-        "summary": "Baseline state: palette enabled."
+        "summary": "Item state: enabled in this palette."
       },
       "disabled": {
-        "summary": "Baseline / item state: disabled."
-      },
-      "available": {
-        "summary": "Item state: available for purchase."
-      },
-      "unavailable": {
-        "summary": "Item state: temporarily unavailable."
+        "summary": "Item state: disabled in this palette."
       }
     },
     "string_table": {

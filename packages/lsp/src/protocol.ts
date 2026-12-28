@@ -31,6 +31,13 @@ export const MEGACROW_RESET_SESSION_METHOD = "megacrow/resetSession";
 
 export const MEGACROW_DEFINITION_SCHEME = "megacrow-definition";
 
+/**
+ * Client command attached to completions that finish a block header: move the
+ * cursor into the block body and reopen suggest. Every client must register it.
+ */
+export const MEGACROW_ENTER_BLOCK_BODY_COMMAND =
+  "megacrow.enterBlockBodyAndSuggest";
+
 export const SEMANTIC_TOKENS_LEGEND: SemanticTokensLegend = {
   tokenTypes: [...SEMANTIC_TOKEN_TYPES],
   tokenModifiers: [...SEMANTIC_TOKEN_MODIFIERS],

@@ -1,10 +1,18 @@
 import path from "node:path";
 import {
+  ALL_MEGACROW_EXTENSIONS,
+  DEFAULT_MEGACROW_EXTENSIONS,
+} from "@megacrow/megalo";
+import {
   commands,
   type ExtensionContext,
+  type Position,
+  Range,
+  Selection,
   StatusBarAlignment,
   type StatusBarItem,
   type TextDocument,
+  type TextEditor,
   window,
   workspace,
 } from "vscode";
@@ -17,6 +25,7 @@ import {
 import {
   type ListDirectoryParams,
   MEGACROW_CONFIGURATION_SECTION,
+  MEGACROW_ENTER_BLOCK_BODY_COMMAND,
   MEGACROW_LIST_DIRECTORY_METHOD,
   MEGACROW_RESOLVE_BASE_FILE_METHOD,
   MEGACROW_RESOLVE_INCLUDE_METHOD,
@@ -39,33 +48,6 @@ import {
   type MegaloVersionId,
 } from "./versions";
 
-/** Mirrors `@megacrow/megalo` ALL_MEGACROW_EXTENSIONS / DEFAULT_MEGACROW_EXTENSIONS. */
-const ALL_MEGACROW_EXTENSIONS = {
-  targetTeam: true,
-  coopSpawningWaypointIcon: true,
-  doubleJump: true,
-  notBuiltIn: true,
-  compileMissingBaseFromSource: true,
-  megacrowVersionString: true,
-  preventShadowing: false,
-  reservedKeywords: true,
-  strictTeamVariableNetworking: true,
-  supportLegacySyntax: true,
-} as const;
-
-const DEFAULT_MEGACROW_EXTENSIONS = {
-  targetTeam: false,
-  coopSpawningWaypointIcon: false,
-  doubleJump: false,
-  notBuiltIn: false,
-  compileMissingBaseFromSource: false,
-  megacrowVersionString: false,
-  preventShadowing: false,
-  reservedKeywords: false,
-  strictTeamVariableNetworking: false,
-  supportLegacySyntax: false,
-} as const;
-
 let client: LanguageClient | undefined;
 let versionStatusBar: StatusBarItem | undefined;
 /** Document URIs already offered a version picker this session. */
@@ -74,6 +56,9 @@ const promptedVersionUris = new Set<string>();
 /** VS Code settings section, language client id and command prefix. */
 const SETTINGS_SECTION = "megaloevolved";
 const DISPLAY_NAME = "MegaloEvolved";
+
+/** Documents the server handles: files on disk and unsaved new files. */
+const DOCUMENT_SCHEMES = ["file", "untitled"];
 
 const getServerModule = (extensionContext: ExtensionContext): string =>
   extensionContext.asAbsolutePath(path.join("dist", "server.js"));
@@ -171,7 +156,10 @@ const selectMegaloVersion = async (options?: {
 const maybePromptVersionForDocument = async (
   document: TextDocument
 ): Promise<void> => {
-  if (document.languageId !== "megalo" || document.uri.scheme !== "file") {
+  if (
+    document.languageId !== "megalo" ||
+    !DOCUMENT_SCHEMES.includes(document.uri.scheme)
+  ) {
     return;
   }
   const key = document.uri.toString();
@@ -180,6 +168,65 @@ const maybePromptVersionForDocument = async (
   }
   promptedVersionUris.add(key);
   await selectMegaloVersion();
+};
+
+/** The blank body line below the cursor's block header, if there is one. */
+const blockBodyBelowCursor = (editor: TextEditor): Position | undefined => {
+  const { document, selection } = editor;
+  const bodyLine = selection.active.line + 1;
+  if (bodyLine >= document.lineCount) {
+    return;
+  }
+  const body = document.lineAt(bodyLine);
+  return body.isEmptyOrWhitespace ? body.range.end : undefined;
+};
+
+/** After completing a block header, move onto the body line and reopen suggest. */
+const enterBlockBodyAndSuggest = async (): Promise<void> => {
+  const editor = window.activeTextEditor;
+  if (!editor || editor.document.languageId !== "megalo") {
+    return;
+  }
+  const target = blockBodyBelowCursor(editor);
+  if (!target) {
+    return;
+  }
+  // The block snippet may still be active; Tab in the body should indent.
+  await commands.executeCommand("leaveSnippet");
+  editor.selection = new Selection(target, target);
+  editor.revealRange(new Range(target, target));
+  await commands.executeCommand("editor.action.triggerSuggest", { auto: true });
+};
+
+/** A block header with its name (or type, scope, language) filled in. */
+const FINISHED_HEADER =
+  /^\s*(trigger|action\s+for_each|variables|string_table|map_object|loadout|loadout_palette|requisition_palette)\s+\w+\s*$/;
+
+/**
+ * Enter / Tab while a completion snippet is active. On a finished block header
+ * go to the body; anywhere else do what the key normally does.
+ */
+const finishBlockHeader = async (key: "enter" | "tab"): Promise<void> => {
+  const editor = window.activeTextEditor;
+  if (editor) {
+    const { document, selection } = editor;
+    const { line } = selection.active;
+    const closer = line + 2;
+    if (
+      FINISHED_HEADER.test(document.lineAt(line).text) &&
+      blockBodyBelowCursor(editor) &&
+      closer < document.lineCount &&
+      document.lineAt(closer).text.trim() === "end"
+    ) {
+      await enterBlockBodyAndSuggest();
+      return;
+    }
+  }
+  if (key === "enter") {
+    await commands.executeCommand("type", { text: "\n" });
+  } else {
+    await commands.executeCommand("jumpToNextSnippetPlaceholder");
+  }
 };
 
 const createClient = (extensionContext: ExtensionContext): LanguageClient => {
@@ -194,7 +241,10 @@ const createClient = (extensionContext: ExtensionContext): LanguageClient => {
   };
 
   const clientOptions: LanguageClientOptions = {
-    documentSelector: [{ scheme: "file", language: "megalo" }],
+    documentSelector: DOCUMENT_SCHEMES.map((scheme) => ({
+      scheme,
+      language: "megalo",
+    })),
     synchronize: {
       fileEvents: workspace.createFileSystemWatcher("**/*.{txt,mglo}"),
     },
@@ -265,6 +315,22 @@ export async function activate(
       }
     )
   );
+
+  extensionContext.subscriptions.push(
+    commands.registerCommand(
+      MEGACROW_ENTER_BLOCK_BODY_COMMAND,
+      enterBlockBodyAndSuggest
+    )
+  );
+
+  for (const key of ["enter", "tab"] as const) {
+    extensionContext.subscriptions.push(
+      commands.registerCommand(
+        `${SETTINGS_SECTION}.finishBlockHeader.${key}`,
+        () => finishBlockHeader(key)
+      )
+    );
+  }
 
   extensionContext.subscriptions.push(
     workspace.onDidChangeConfiguration((event) => {

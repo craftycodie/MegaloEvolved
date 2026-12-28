@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { getLocale, setLocale } from "src/localization";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -7,6 +9,10 @@ import {
   hoverDocumentationForId,
   resolveHoverTarget,
 } from "../../src/language-service";
+import {
+  docsPathForContribution,
+  docsPathFromUrl,
+} from "../../src/language-service/hover/docs";
 import { defineActionHover } from "../../src/language-service/hover/registry";
 import { renderContributionMarkdown } from "../../src/language-service/hover/render";
 import { MEGALO_VERSIONS } from "../../src/version";
@@ -134,6 +140,56 @@ end
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it("links every action, element, condition and property to a docs page", async () => {
+    const { actionHovers } = await import(
+      "../../src/language-service/hover/actions/catalog"
+    );
+    const { conditionHovers } = await import(
+      "../../src/language-service/hover/conditions/catalog"
+    );
+    const { elementHovers } = await import(
+      "../../src/language-service/hover/elements/catalog"
+    );
+    const { elementParamHovers } = await import(
+      "../../src/language-service/hover/elements/params"
+    );
+    const { keywordHovers } = await import(
+      "../../src/language-service/hover/keywords"
+    );
+    const docsRoot = path.resolve(import.meta.dirname, "../../../docs");
+    const broken: string[] = [];
+    for (const contribution of [
+      ...actionHovers,
+      ...conditionHovers,
+      ...elementHovers,
+      ...elementParamHovers.filter(({ id }) => !id.endsWith(".end")),
+      ...keywordHovers.filter(({ id }) => id !== "end" && id !== "temporary"),
+    ]) {
+      const page = docsPathForContribution(contribution);
+      for (const locale of ["", "ja"]) {
+        if (!(page && existsSync(path.join(docsRoot, locale, `${page}.md`)))) {
+          broken.push(`${locale}:${contribution.kind}.${contribution.id}`);
+        }
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it("links to the docs in the active locale", () => {
+    const site = "https://craftycodie.github.io/MegaloEvolved/docs/";
+    setLocale("en");
+    expect(hoverDocumentationForId("action", "create_object")).toContain(
+      `[Open docs](${site}language/actions/create-object)`
+    );
+    setLocale("ja");
+    const url = `${site}ja/language/elements/map-object`;
+    expect(hoverDocumentationForId("element", "map_object")).toContain(
+      `](${url})`
+    );
+    expect(docsPathFromUrl(url)).toBe("ja/language/elements/map-object");
+    expect(docsPathFromUrl("https://example.com/")).toBeUndefined();
   });
 
   it("attaches documentation on action-name completions", async () => {

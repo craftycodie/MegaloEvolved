@@ -6,6 +6,7 @@ import {
   type NamedPropertyLike,
 } from "src/language-service/completion/elements/property";
 import {
+  inListedOrder,
   ObjectListType,
   suggestKeywords,
   suggestObjectList,
@@ -77,5 +78,15 @@ export const completeLoadout = (
   ) {
     return [];
   }
-  return suggestKeywords(ctx, LOADOUT_KEYS, "property");
+  const used = new Set(element.items.map((entry) => entry.identifier));
+  if (focus?.kind === "key") {
+    used.delete(focus.key);
+  }
+  return inListedOrder(
+    suggestKeywords(
+      ctx,
+      LOADOUT_KEYS.filter((key) => !used.has(key)),
+      "property"
+    )
+  );
 };

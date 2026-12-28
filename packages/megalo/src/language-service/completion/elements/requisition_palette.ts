@@ -1,63 +1,48 @@
 import type { RequisitionPaletteElementNode } from "src/frontend/abstract-syntax-tree/elements/requisition_palette";
-import { isSameLineAs } from "src/language-service/completion/elements/property";
+import {
+  REQUISITION_ITEM_STATES,
+  REQUISITION_PALETTE_BASELINES,
+} from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_requisitions";
 import {
   ObjectListType,
   suggestKeywords,
   suggestObjectList,
+  withContinueCompletion,
 } from "src/language-service/completion/helpers";
 import type {
   CompletionItem,
   ElementCompletionContext,
 } from "src/language-service/completion/types";
 
-const BODY_KEYS = ["baseline", "item", "end"] as const;
-const BASELINE_STATES = ["enabled", "disabled"] as const;
-const ITEM_STATES = ["available", "unavailable", "disabled"] as const;
-
 export const completeRequisitionPalette = (
   ctx: ElementCompletionContext
 ): CompletionItem[] => {
   const element = ctx.element as RequisitionPaletteElementNode;
+  const { start } = ctx.prefix.range;
+  const lineStart = ctx.snapshot.lineStarts[start.line] ?? 0;
+  const before = ctx.snapshot.source
+    .slice(lineStart, lineStart + start.character)
+    .trim();
 
-  if (
-    element.baseline !== undefined &&
-    ctx.offset >= element.baseline.location.start.localOffset &&
-    ctx.offset <= element.baseline.location.end.localOffset
-  ) {
-    return suggestKeywords(ctx, BASELINE_STATES, "enumMember");
+  if (before === "") {
+    const keys =
+      element.baseline === undefined
+        ? ["baseline", "item", "end"]
+        : ["item", "end"];
+    return suggestKeywords(ctx, keys, "property");
   }
-
-  for (const item of element.items) {
-    if (
-      ctx.offset < item.location.start.localOffset ||
-      ctx.offset > item.location.end.localOffset
-    ) {
-      continue;
-    }
-
-    if (
-      ctx.offset >= item.name.location.start.localOffset &&
-      ctx.offset <= item.name.location.end.localOffset
-    ) {
-      return suggestObjectList(ctx, ObjectListType.Objects);
-    }
-
-    if (
-      ctx.offset >= item.state.location.start.localOffset &&
-      ctx.offset <= item.state.location.end.localOffset
-    ) {
-      return suggestKeywords(ctx, ITEM_STATES, "enumMember");
-    }
-
-    if (
-      ctx.offset > item.name.location.end.localOffset &&
-      isSameLineAs(ctx.snapshot, ctx.offset, item.name.location)
-    ) {
-      return suggestKeywords(ctx, ITEM_STATES, "enumMember");
-    }
-
-    return suggestObjectList(ctx, ObjectListType.Objects);
+  if (before === "baseline") {
+    return suggestKeywords(ctx, REQUISITION_PALETTE_BASELINES, "enumMember");
   }
-
-  return suggestKeywords(ctx, BODY_KEYS, "property");
+  if (before === "item") {
+    const names = suggestObjectList(ctx, ObjectListType.Objects, {
+      quoted: true,
+    });
+    // Inside quotes the closing `"` still has to be typed before the state.
+    return ctx.prefix.quoted ? names : names.map(withContinueCompletion);
+  }
+  if (/^item\s+("[^"]*"|\w+)$/.test(before)) {
+    return suggestKeywords(ctx, REQUISITION_ITEM_STATES, "enumMember");
+  }
+  return [];
 };

@@ -64,7 +64,7 @@ describe("block-end completion snippets", () => {
       character: 0,
     }).find((entry) => entry.label === "variables");
     expect(item).toBeDefined();
-    expectBlockSnippet(item!, "variables", " ");
+    expectBlockSnippet(item!, "variables", snippetTabstop(1));
     expect(item!.insertText).not.toContain("global");
   });
 

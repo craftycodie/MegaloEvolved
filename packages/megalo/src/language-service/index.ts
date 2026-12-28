@@ -42,6 +42,7 @@ export {
   type SemanticTokenType,
 } from "src/language-service/highlighting";
 export {
+  docsPathFromUrl,
   type HoverContribution,
   type HoverContributionKind,
   type HoverResult,

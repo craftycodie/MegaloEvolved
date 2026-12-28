@@ -31,6 +31,31 @@ end
     expect(encoded.length).toBeGreaterThan(0);
   });
 
+  it("highlights requisition_palette properties and values", async () => {
+    const source = `requisition_palette covy
+\tbaseline elite
+\titem "banshee" disabled
+\titem "wraith" enabled
+end
+`;
+    const snapshot = await analyzeDocument(source, { version });
+    const lines = source.split("\n");
+    const typesByText = new Map(
+      getSemanticTokens(snapshot).map((token) => [
+        lines[token.line]!.slice(
+          token.startChar,
+          token.startChar + token.length
+        ),
+        token.type,
+      ])
+    );
+    expect(typesByText.get("baseline")).toBe("parameter");
+    expect(typesByText.get("item")).toBe("parameter");
+    for (const value of ["elite", "disabled", "enabled"]) {
+      expect(typesByText.get(value)).toBe("enumMember");
+    }
+  });
+
   it("highlights string_table language as enumMember", async () => {
     const source = `string_table english
 \thello "Hello"

@@ -87,6 +87,7 @@ export const hoverAtPosition = (
   };
 };
 
+export { docsPathFromUrl } from "src/language-service/hover/docs";
 export {
   defineActionHover,
   defineConditionHover,

@@ -1,5 +1,6 @@
 {
   "ui": {
+    "docs": "ドキュメントを開く",
     "parameters": "パラメータ",
     "kind": {
       "action": "アクション",
@@ -1482,16 +1483,10 @@
         "summary": "パレットに購入可能アイテムを追加します。"
       },
       "enabled": {
-        "summary": "ベースライン状態: パレット有効。"
+        "summary": "アイテム状態: 有効。"
       },
       "disabled": {
-        "summary": "ベースライン／アイテム状態: 無効。"
-      },
-      "available": {
-        "summary": "アイテム状態: 購入可能。"
-      },
-      "unavailable": {
-        "summary": "アイテム状態: 一時的に利用不可。"
+        "summary": "アイテム状態: 無効。"
       }
     },
     "string_table": {

@@ -936,13 +936,13 @@ var en_default = {
   too_many_object_filters: "Too many object filters",
   too_many_game_statistics: "Too many megalo-defined game statistics",
   too_many_loadout_palettes: "Too many megalo-defined loadout palettes (limit {{limit}})",
+  too_many_palette_items: "Too many items in this palette (max {{max}}).",
   too_many_loadouts: "Too many megalo-defined loadouts (limit {{limit}})",
   too_many_player_traits: "Too many player traits (limit {{limit}})",
   object_type_index_out_of_range: "Object type index {{index}} is outside the wire bitset range of 0 to {{max}}",
   object_list_exceeds_objects_limit: "Object list has {{count}} entries; maximum is {{max}}",
   object_list_duplicate_entry: "Object list already contains entry for '{{name}}' (previous line: {{previousLine}}, duplicate line: {{duplicateLine}})",
   fireteam_count_out_of_range: "Fireteam count of {{value}} is outside the valid range of 0 to {{max}}",
-  value_out_of_range_ignored: "{{name}} {{value}} is out of range {{min}} to {{max}} and will be ignored",
   unsupported_field: '"{{name}}" is not supported by {{versionLabel}}.',
   object_set_scale_float_not_supported: "object_set_scale float scale is not supported by {{versionLabel}}; use a number variable.",
   object_set_scale_variable_not_supported: "object_set_scale number variable is not supported by {{versionLabel}}; use a float literal.",
@@ -955,12 +955,48 @@ var en_default = {
   variable_shadowing_disabled: "You already have a {{kind}} called '{{name}}'. MegaloEvolved prevents reusing names because shadowing is broken in Megalo.",
   legacy_hud_widget_text_keyword: "Legacy 'text' prefix on hud_widgets entries is old syntax and will not compile with MegaloEdit",
   unsupported_dynamic_string_replacement: "'{{got}}' is not a valid dynamic-string replacement. Use a declared reference that matches the placeholder (%n number, %p player, %t team, %o object, %s timer).",
+  too_many_dynamic_string_tokens: "Too many replacement tokens: {{got}} given, at most {{max}} allowed per string",
   string_literal_not_allowed_when_strict: "String literals are not allowed when strict compiler is enabled; use a string table identifier",
   could_not_resolve_include: 'Could not resolve include "{{path}}"',
   could_not_resolve_localized_include: 'Could not resolve localized_include "{{path}}"',
   transient_variable_in_persistent_string: "Can't use transient variables when reading a persistent string",
   element_not_allowed_in_base_derived: "'{{element}}' is not allowed in a base-derived script",
   action_not_allowed_in_pregame: "This action can't be used inside a pregame trigger",
+  context_variable_outside_trigger: "Can't use '{{name}}' outside {{trigger}} triggers",
+  variable_not_allowed_in_pregame: "Cannot use this variable in a pre-game trigger",
+  limit_of_one_trigger: "Limit of 1 {{kind}} trigger per game engine",
+  cannot_iterate_in_pregame: "Cannot iterate over {{kind}}s inside a pre-game trigger",
+  cannot_iterate_object_filter_in_pregame: "Cannot iterate over objects matching '{{filter}}' inside a pre-game trigger",
+  action_not_allowed_in_local_trigger: "This action can't be used inside a local trigger",
+  networked_variable_written_in_local_trigger: "networked variable can't be written to in local or pregame trigger",
+  team_variable_written_in_local_trigger: "Team variables are always networked (the engine ignores 'local' on team variables, Megalo Headache #4), so they can't be written to in local or pregame trigger. Use a temporary team variable in a local trigger.",
+  duplicate_temporary_variable: "There is already a temporary variable with this name and type in this scope: {{name}}.",
+  timer_variables_must_be_networked: "Timer variables must be networked",
+  option_default_out_of_range: "Default value '{{value}}' is not in the range [{{min}}, {{max}}]",
+  ranged_option_min_greater_than_max: "Minimum value '{{min}}' is greater than maximum value '{{max}}'",
+  string_replacement_tokens_differ: "String ({{name}}) has different replacement tokens for language {{language}} than for other languages",
+  string_tokens_ignored_without_english: "String ({{name}}) has no english text, so MegaloEdit ignores its replacement tokens and won't accept the values after it",
+  label_filter_has_no_label: "Cannot label an object with a filter that has no label.",
+  option_default_not_in_values: "Default value was not found in the list of values.",
+  unknown_trigger_statement: "Expected 'begin', 'condition', 'action', 'or', or 'temporary', but got '{{got}}'",
+  timer_comparison_operator: "Expected 'less_than', 'greater_than', '<', or '>' when comparing a timer, but got '{{got}}'. MegaloEdit only takes these; the engine runs the others on whole displayed seconds.",
+  timer_on_right_of_equals: "MegaloEdit can't compare a number '==' a timer. Put the timer on the left with '<' or '>', or use '!='.",
+  or_must_follow_condition: "'or' keyword must come immediately after condition",
+  only_condition_after_or: "Only a condition can follow 'or' keyword",
+  override_out_of_range: "{{name}} must be in [{{min}}, {{max}}], got {{value}}. The engine resets it to {{fallback}}.",
+  engine_icon_out_of_range: "icon index {{value}} out of range [-1, {{count}})",
+  too_many_ranged_option_values: "Too many values for user-defined ranged option; max is {{max}}",
+  ranged_option_missing_min_max: "Error reading user-defined ranged option: must define minimum and maximum values",
+  red_powerup_duration_out_of_range: "Red powerup duration was out of range, maximum {{max}} seconds, got {{value}}!",
+  blue_powerup_duration_out_of_range: "Blue powerup duration was out of range, maximum {{max}} seconds, got {{value}}!",
+  yellow_powerup_duration_out_of_range: "Yellow powerup duration was out of range, maximum {{max}} seconds, got {{value}}!",
+  too_many_option_values: "Too many values for user-defined option {{name}}; max is {{max}}",
+  option_value_out_of_range: "Option value {{value}} was outside the valid range[{{min}}, {{max}}]",
+  option_override_value_not_in_values: "value {{value}} not a valid value for option {{option}}",
+  option_override_value_out_of_range: "value {{value}} out of range [{{min}},{{max}}] for option {{option}}",
+  option_override_index_out_of_range: "Option index {{index}} was out of range [0,{{count}})",
+  option_override_name_not_found: "Couldn't find an option with this name => {{name}}",
+  team_variable_network_state_has_no_effect: "'{{state}}' has no effect on team variables: the engine always networks them (Megalo Headache #4). Declare it 'networked'.",
   object_reference_must_be_writable: "Object reference must be writable",
   player_reference_must_be_writeable: "player reference must be writeable",
   team_reference_must_be_writeable: "Team reference must be writeable",
@@ -1022,13 +1058,13 @@ var ja_default = {
   too_many_object_filters: "object filter \u304C\u591A\u3059\u304E\u307E\u3059",
   too_many_game_statistics: "megalo \u5B9A\u7FA9\u306E game statistic \u304C\u591A\u3059\u304E\u307E\u3059",
   too_many_loadout_palettes: "megalo \u5B9A\u7FA9\u306E loadout palette \u304C\u591A\u3059\u304E\u307E\u3059\uFF08\u4E0A\u9650 {{limit}}\uFF09",
+  too_many_palette_items: "\u3053\u306E\u30D1\u30EC\u30C3\u30C8\u306E\u30A2\u30A4\u30C6\u30E0\u304C\u591A\u3059\u304E\u307E\u3059\uFF08\u6700\u5927 {{max}}\uFF09\u3002",
   too_many_loadouts: "megalo \u5B9A\u7FA9\u306E loadout \u304C\u591A\u3059\u304E\u307E\u3059\uFF08\u4E0A\u9650 {{limit}}\uFF09",
   too_many_player_traits: "player traits \u304C\u591A\u3059\u304E\u307E\u3059\uFF08\u4E0A\u9650 {{limit}}\uFF09",
   object_type_index_out_of_range: "object type index {{index}} \u306F\u30EF\u30A4\u30E4 bitset \u306E\u6709\u52B9\u7BC4\u56F2 0\uFF5E{{max}} \u306E\u5916\u3067\u3059",
   object_list_exceeds_objects_limit: "\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u30EA\u30B9\u30C8\u306E\u30A8\u30F3\u30C8\u30EA\u6570\u306F {{count}} \u3067\u3059\u304C\u3001\u4E0A\u9650\u306F {{max}} \u3067\u3059",
   object_list_duplicate_entry: "\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u30EA\u30B9\u30C8\u306B '{{name}}' \u304C\u65E2\u306B\u3042\u308A\u307E\u3059\uFF08\u5148\u306E\u884C: {{previousLine}}\u3001\u91CD\u8907\u884C: {{duplicateLine}}\uFF09",
   fireteam_count_out_of_range: "fireteam_count {{value}} \u306F\u6709\u52B9\u7BC4\u56F2 0\uFF5E{{max}} \u306E\u5916\u3067\u3059",
-  value_out_of_range_ignored: "{{name}} {{value}} \u306F\u7BC4\u56F2 {{min}}\uFF5E{{max}} \u306E\u5916\u306E\u305F\u3081\u7121\u8996\u3055\u308C\u307E\u3059",
   unsupported_field: '"{{name}}" \u306F {{versionLabel}} \u3067\u306F\u30B5\u30DD\u30FC\u30C8\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002',
   object_set_scale_float_not_supported: "{{versionLabel}} \u3067\u306F object_set_scale \u306E float \u30B9\u30B1\u30FC\u30EB\u306F\u30B5\u30DD\u30FC\u30C8\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002\u6570\u5024\u5909\u6570\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
   object_set_scale_variable_not_supported: "{{versionLabel}} \u3067\u306F object_set_scale \u306E\u6570\u5024\u5909\u6570\u306F\u30B5\u30DD\u30FC\u30C8\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002float \u30EA\u30C6\u30E9\u30EB\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
@@ -1041,12 +1077,48 @@ var ja_default = {
   variable_shadowing_disabled: "\u65E2\u306B {{kind}} '{{name}}' \u304C\u3042\u308A\u307E\u3059\u3002MegaloEvolved \u306F Megalo \u3067\u30B7\u30E3\u30C9\u30FC\u30A4\u30F3\u30B0\u304C\u58CA\u308C\u3066\u3044\u308B\u305F\u3081\u3001\u540D\u524D\u306E\u518D\u5229\u7528\u3092\u7981\u6B62\u3057\u3066\u3044\u307E\u3059\u3002",
   legacy_hud_widget_text_keyword: "hud_widgets \u30A8\u30F3\u30C8\u30EA\u306E\u5148\u982D\u306B\u3042\u308B\u53E4\u3044 'text' \u63A5\u982D\u8F9E\u306F\u65E7\u69CB\u6587\u3067\u3059\u3002MegaloEdit \u3067\u306F\u30B3\u30F3\u30D1\u30A4\u30EB\u3067\u304D\u307E\u305B\u3093",
   unsupported_dynamic_string_replacement: "'{{got}}' \u306F dynamic-string \u306E\u7F6E\u63DB\u3068\u3057\u3066\u7121\u52B9\u3067\u3059\u3002\u30D7\u30EC\u30FC\u30B9\u30DB\u30EB\u30C0\u306B\u5408\u3046\u5BA3\u8A00\u6E08\u307F\u53C2\u7167\u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\uFF08%n \u6570\u5024\u3001%p \u30D7\u30EC\u30A4\u30E4\u30FC\u3001%t \u30C1\u30FC\u30E0\u3001%o \u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3001%s \u30BF\u30A4\u30DE\u30FC\uFF09\u3002",
+  too_many_dynamic_string_tokens: "\u7F6E\u63DB\u30C8\u30FC\u30AF\u30F3\u304C\u591A\u3059\u304E\u307E\u3059: {{got}} \u500B\u6307\u5B9A\u3055\u308C\u3066\u3044\u307E\u3059\u304C\u30011\u3064\u306E\u6587\u5B57\u5217\u306B\u4F7F\u3048\u308B\u306E\u306F\u6700\u5927 {{max}} \u500B\u3067\u3059",
   string_literal_not_allowed_when_strict: "\u53B3\u683C\u30B3\u30F3\u30D1\u30A4\u30E9\u3067\u306F\u6587\u5B57\u5217\u30EA\u30C6\u30E9\u30EB\u306F\u4F7F\u3048\u307E\u305B\u3093\u3002string table \u306E\u8B58\u5225\u5B50\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044",
   could_not_resolve_include: 'include "{{path}}" \u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F',
   could_not_resolve_localized_include: 'localized_include "{{path}}" \u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F',
   transient_variable_in_persistent_string: "\u6C38\u7D9A\u6587\u5B57\u5217\u3092\u8AAD\u3080\u3068\u304D\u306F\u4E00\u6642\u5909\u6570\u3092\u4F7F\u3048\u307E\u305B\u3093",
   element_not_allowed_in_base_derived: "base \u6D3E\u751F\u30B9\u30AF\u30EA\u30D7\u30C8\u3067\u306F '{{element}}' \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093",
   action_not_allowed_in_pregame: "\u3053\u306E\u30A2\u30AF\u30B7\u30E7\u30F3\u306F pregame \u30C8\u30EA\u30AC\u30FC\u5185\u3067\u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093",
+  context_variable_outside_trigger: "'{{name}}' \u306F {{trigger}} \u30C8\u30EA\u30AC\u30FC\u306E\u5916\u3067\u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093",
+  variable_not_allowed_in_pregame: "\u3053\u306E\u5909\u6570\u306F pregame \u30C8\u30EA\u30AC\u30FC\u5185\u3067\u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093",
+  limit_of_one_trigger: "{{kind}} \u30C8\u30EA\u30AC\u30FC\u306F\u30B2\u30FC\u30E0\u30A8\u30F3\u30B8\u30F3\u3054\u3068\u306B 1 \u3064\u307E\u3067\u3067\u3059",
+  cannot_iterate_in_pregame: "pregame \u30C8\u30EA\u30AC\u30FC\u5185\u3067\u306F {{kind}} \u3092\u53CD\u5FA9\u3067\u304D\u307E\u305B\u3093",
+  cannot_iterate_object_filter_in_pregame: "pregame \u30C8\u30EA\u30AC\u30FC\u5185\u3067\u306F '{{filter}}' \u306B\u4E00\u81F4\u3059\u308B\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3092\u53CD\u5FA9\u3067\u304D\u307E\u305B\u3093",
+  action_not_allowed_in_local_trigger: "\u3053\u306E\u30A2\u30AF\u30B7\u30E7\u30F3\u306F local \u30C8\u30EA\u30AC\u30FC\u5185\u3067\u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093",
+  networked_variable_written_in_local_trigger: "local / pregame \u30C8\u30EA\u30AC\u30FC\u5185\u3067\u306F\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u5909\u6570\u306B\u66F8\u304D\u8FBC\u3081\u307E\u305B\u3093",
+  team_variable_written_in_local_trigger: "\u30C1\u30FC\u30E0\u5909\u6570\u306F\u5E38\u306B\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u540C\u671F\u3055\u308C\u307E\u3059\uFF08\u30A8\u30F3\u30B8\u30F3\u306F\u30C1\u30FC\u30E0\u5909\u6570\u306E 'local' \u3092\u7121\u8996\u3057\u307E\u3059\u3002Megalo Headache #4\uFF09\u3002local / pregame \u30C8\u30EA\u30AC\u30FC\u5185\u3067\u306F\u66F8\u304D\u8FBC\u3081\u307E\u305B\u3093\u3002local \u30C8\u30EA\u30AC\u30FC\u5185\u3067\u306F temporary \u306E\u30C1\u30FC\u30E0\u5909\u6570\u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\u3002",
+  duplicate_temporary_variable: "\u3053\u306E\u30B9\u30B3\u30FC\u30D7\u306B\u306F\u540C\u3058\u540D\u524D\u3068\u578B\u306E temporary \u5909\u6570\u304C\u65E2\u306B\u3042\u308A\u307E\u3059: {{name}}\u3002",
+  timer_variables_must_be_networked: "\u30BF\u30A4\u30DE\u30FC\u5909\u6570\u306F networked \u3067\u5BA3\u8A00\u3059\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
+  option_default_out_of_range: "\u30C7\u30D5\u30A9\u30EB\u30C8\u5024 '{{value}}' \u304C\u7BC4\u56F2 [{{min}}, {{max}}] \u5185\u306B\u3042\u308A\u307E\u305B\u3093",
+  ranged_option_min_greater_than_max: "\u6700\u5C0F\u5024 '{{min}}' \u304C\u6700\u5927\u5024 '{{max}}' \u3088\u308A\u5927\u304D\u304F\u306A\u3063\u3066\u3044\u307E\u3059",
+  string_replacement_tokens_differ: "\u6587\u5B57\u5217 ({{name}}) \u306E\u8A00\u8A9E {{language}} \u306E\u7F6E\u63DB\u30C8\u30FC\u30AF\u30F3\u304C\u4ED6\u306E\u8A00\u8A9E\u3068\u7570\u306A\u308A\u307E\u3059",
+  string_tokens_ignored_without_english: "\u6587\u5B57\u5217 ({{name}}) \u306B english \u306E\u30C6\u30AD\u30B9\u30C8\u304C\u306A\u3044\u305F\u3081\u3001MegaloEdit \u306F\u7F6E\u63DB\u30C8\u30FC\u30AF\u30F3\u3092\u7121\u8996\u3057\u3001\u5F8C\u7D9A\u306E\u5024\u3092\u53D7\u3051\u4ED8\u3051\u307E\u305B\u3093",
+  label_filter_has_no_label: "label \u306E\u306A\u3044\u30D5\u30A3\u30EB\u30BF\u30FC\u3067\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u30E9\u30D9\u30EB\u3092\u4ED8\u3051\u308B\u3053\u3068\u306F\u3067\u304D\u307E\u305B\u3093\u3002",
+  option_default_not_in_values: "\u30C7\u30D5\u30A9\u30EB\u30C8\u5024\u304C\u5024\u306E\u30EA\u30B9\u30C8\u306B\u3042\u308A\u307E\u305B\u3093\u3002",
+  unknown_trigger_statement: "'begin'\u3001'condition'\u3001'action'\u3001'or'\u3001'temporary' \u306E\u3044\u305A\u308C\u304B\u304C\u5FC5\u8981\u3067\u3059\u304C '{{got}}' \u3067\u3057\u305F",
+  timer_comparison_operator: "\u30BF\u30A4\u30DE\u30FC\u306E\u6BD4\u8F03\u306B\u306F 'less_than'\u3001'greater_than'\u3001'<'\u3001'>' \u306E\u3044\u305A\u308C\u304B\u304C\u5FC5\u8981\u3067\u3059\u304C '{{got}}' \u3067\u3057\u305F\u3002MegaloEdit \u306F\u3053\u308C\u3089\u306E\u307F\u53D7\u3051\u4ED8\u3051\u307E\u3059\u3002\u30A8\u30F3\u30B8\u30F3\u306F\u4ED6\u306E\u6BD4\u8F03\u3082\u8868\u793A\u4E0A\u306E\u79D2\u6570\uFF08\u6574\u6570\uFF09\u3067\u5B9F\u884C\u3057\u307E\u3059\u3002",
+  timer_on_right_of_equals: "MegaloEdit \u3067\u306F\u6570\u5024\u3068\u30BF\u30A4\u30DE\u30FC\u3092 '==' \u3067\u6BD4\u8F03\u3067\u304D\u307E\u305B\u3093\u3002\u30BF\u30A4\u30DE\u30FC\u3092\u5DE6\u5074\u306B\u3057\u3066 '<' \u304B '>' \u3092\u4F7F\u3046\u304B\u3001'!=' \u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\u3002",
+  or_must_follow_condition: "'or' \u30AD\u30FC\u30EF\u30FC\u30C9\u306F condition \u306E\u76F4\u5F8C\u306B\u7F6E\u304F\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
+  only_condition_after_or: "'or' \u30AD\u30FC\u30EF\u30FC\u30C9\u306E\u5F8C\u306B\u306F condition \u3057\u304B\u7F6E\u3051\u307E\u305B\u3093",
+  override_out_of_range: "{{name}} \u306F [{{min}}, {{max}}] \u306E\u7BC4\u56F2\u5185\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059\u304C {{value}} \u3067\u3057\u305F\u3002\u30A8\u30F3\u30B8\u30F3\u306F {{fallback}} \u306B\u623B\u3057\u307E\u3059\u3002",
+  engine_icon_out_of_range: "\u30A2\u30A4\u30B3\u30F3\u306E\u30A4\u30F3\u30C7\u30C3\u30AF\u30B9 {{value}} \u304C\u7BC4\u56F2 [-1, {{count}}) \u5916\u3067\u3059",
+  too_many_ranged_option_values: "\u30E6\u30FC\u30B6\u30FC\u5B9A\u7FA9\u306E ranged option \u306E\u5024\u304C\u591A\u3059\u304E\u307E\u3059\u3002\u6700\u5927\u306F {{max}} \u3067\u3059",
+  ranged_option_missing_min_max: "\u30E6\u30FC\u30B6\u30FC\u5B9A\u7FA9\u306E ranged option \u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093: \u6700\u5C0F\u5024\u3068\u6700\u5927\u5024\u3092\u6307\u5B9A\u3059\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
+  red_powerup_duration_out_of_range: "\u8D64\u30D1\u30EF\u30FC\u30A2\u30C3\u30D7\u306E\u52B9\u679C\u6642\u9593\u304C\u7BC4\u56F2\u5916\u3067\u3059\u3002\u6700\u5927 {{max}} \u79D2\u3067\u3059\u304C {{value}} \u304C\u6307\u5B9A\u3055\u308C\u307E\u3057\u305F",
+  blue_powerup_duration_out_of_range: "\u9752\u30D1\u30EF\u30FC\u30A2\u30C3\u30D7\u306E\u52B9\u679C\u6642\u9593\u304C\u7BC4\u56F2\u5916\u3067\u3059\u3002\u6700\u5927 {{max}} \u79D2\u3067\u3059\u304C {{value}} \u304C\u6307\u5B9A\u3055\u308C\u307E\u3057\u305F",
+  yellow_powerup_duration_out_of_range: "\u9EC4\u30D1\u30EF\u30FC\u30A2\u30C3\u30D7\u306E\u52B9\u679C\u6642\u9593\u304C\u7BC4\u56F2\u5916\u3067\u3059\u3002\u6700\u5927 {{max}} \u79D2\u3067\u3059\u304C {{value}} \u304C\u6307\u5B9A\u3055\u308C\u307E\u3057\u305F",
+  too_many_option_values: "\u30E6\u30FC\u30B6\u30FC\u5B9A\u7FA9\u30AA\u30D7\u30B7\u30E7\u30F3 {{name}} \u306E\u5024\u304C\u591A\u3059\u304E\u307E\u3059\u3002\u6700\u5927\u306F {{max}} \u3067\u3059",
+  option_value_out_of_range: "\u30AA\u30D7\u30B7\u30E7\u30F3\u5024 {{value}} \u304C\u6709\u52B9\u7BC4\u56F2 [{{min}}, {{max}}] \u5916\u3067\u3059",
+  option_override_value_not_in_values: "\u5024 {{value}} \u306F\u30AA\u30D7\u30B7\u30E7\u30F3 {{option}} \u306E\u6709\u52B9\u306A\u5024\u3067\u306F\u3042\u308A\u307E\u305B\u3093",
+  option_override_value_out_of_range: "\u5024 {{value}} \u306F\u30AA\u30D7\u30B7\u30E7\u30F3 {{option}} \u306E\u7BC4\u56F2 [{{min}},{{max}}] \u5916\u3067\u3059",
+  option_override_index_out_of_range: "\u30AA\u30D7\u30B7\u30E7\u30F3\u306E\u30A4\u30F3\u30C7\u30C3\u30AF\u30B9 {{index}} \u304C\u7BC4\u56F2 [0,{{count}}) \u5916\u3067\u3059",
+  option_override_name_not_found: "\u3053\u306E\u540D\u524D\u306E\u30AA\u30D7\u30B7\u30E7\u30F3\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093 => {{name}}",
+  team_variable_network_state_has_no_effect: "'{{state}}' \u306F\u30C1\u30FC\u30E0\u5909\u6570\u306B\u306F\u52B9\u679C\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u30A8\u30F3\u30B8\u30F3\u306F\u30C1\u30FC\u30E0\u5909\u6570\u3092\u5E38\u306B\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u540C\u671F\u3057\u307E\u3059\uFF08Megalo Headache #4\uFF09\u3002'networked' \u3068\u5BA3\u8A00\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
   object_reference_must_be_writable: "\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u53C2\u7167\u306F\u66F8\u304D\u8FBC\u307F\u53EF\u80FD\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   player_reference_must_be_writeable: "\u30D7\u30EC\u30A4\u30E4\u30FC\u53C2\u7167\u306F\u66F8\u304D\u8FBC\u307F\u53EF\u80FD\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   team_reference_must_be_writeable: "\u30C1\u30FC\u30E0\u53C2\u7167\u306F\u66F8\u304D\u8FBC\u307F\u53EF\u80FD\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -1242,6 +1314,125 @@ var diagnosticMessages = {
   actionNotAllowedInPregame() {
     return translate("action_not_allowed_in_pregame");
   },
+  actionNotAllowedInLocalTrigger() {
+    return translate("action_not_allowed_in_local_trigger");
+  },
+  // MegaloEdit.exe has several wordings ("Can't use 'current_player' outside
+  // of a player trigger", "... outside of the object_death event", ...).
+  contextVariableOutsideTrigger(name, trigger) {
+    return translate("context_variable_outside_trigger", { name, trigger });
+  },
+  // MegaloEdit.exe: Cannot use this variable in a pre-game trigger
+  variableNotAllowedInPregame() {
+    return translate("variable_not_allowed_in_pregame");
+  },
+  // MegaloEdit.exe: Limit of 1 local trigger per game engine
+  limitOfOneTrigger(kind) {
+    return translate("limit_of_one_trigger", { kind });
+  },
+  // MegaloEdit.exe: Cannot iterate over {0}s inside a pre-game trigger
+  cannotIterateInPregame(kind) {
+    return translate("cannot_iterate_in_pregame", { kind });
+  },
+  // MegaloEdit pluralises the filter name ("flts"), so this one is reworded.
+  cannotIterateObjectFilterInPregame(filter) {
+    return translate("cannot_iterate_object_filter_in_pregame", { filter });
+  },
+  // MegaloEdit.exe: networked variable can't be written to in local trigger
+  // (MegaloEdit treats pregame triggers as local too).
+  networkedVariableWrittenInLocalTrigger() {
+    return translate("networked_variable_written_in_local_trigger");
+  },
+  // Megalo Headache #4: a missing break in get_variable_network_state makes
+  // the engine (and MegaloEdit) network every team variable. MegaloEdit itself
+  // only reports a generic "Expected a writeable variable reference" error.
+  teamVariableWrittenInLocalTrigger() {
+    return translate("team_variable_written_in_local_trigger");
+  },
+  // MegaloEdit.exe: There is already a temporary variable with this name and type in this scope: {0}.
+  duplicateTemporaryVariable(name) {
+    return translate("duplicate_temporary_variable", { name });
+  },
+  // MegaloEdit.exe: Timer variables must be networked
+  timerVariablesMustBeNetworked() {
+    return translate("timer_variables_must_be_networked");
+  },
+  // MegaloEdit.exe: Default value '{0}' is not in the range [{1}, {2}]
+  optionDefaultOutOfRange(value, min, max) {
+    return translate("option_default_out_of_range", { value, min, max });
+  },
+  // MegaloEdit.exe reports this as the default being out of range.
+  rangedOptionMinGreaterThanMax(min, max) {
+    return translate("ranged_option_min_greater_than_max", { min, max });
+  },
+  // MegaloEdit.exe: Default value was not found in the list of values.
+  optionDefaultNotInValues() {
+    return translate("option_default_not_in_values");
+  },
+  // Engine: invalid {0} setting '{1}' outside range '[{2}, {3}]'! (MegaloEdit resets it silently)
+  overrideOutOfRange(name, value, min, max, fallback) {
+    return translate("override_out_of_range", {
+      name,
+      value,
+      min,
+      max,
+      fallback
+    });
+  },
+  // MegaloEdit.exe: icon index {0} out of range [-1, {1})
+  engineIconOutOfRange(value, count) {
+    return translate("engine_icon_out_of_range", { value, count });
+  },
+  // MegaloEdit.exe: Too many values for user-defined ranged option; max is 2
+  tooManyRangedOptionValues(max) {
+    return translate("too_many_ranged_option_values", { max });
+  },
+  // MegaloEdit.exe: Error reading user-defined ranged option: must define minimum and maximum values
+  rangedOptionMissingMinMax() {
+    return translate("ranged_option_missing_min_max");
+  },
+  // MegaloEdit.exe: {Red,Blue,Yellow} powerup duration was out of range, maximum {0} seconds, got {1}!
+  powerupDurationOutOfRange(color, max, value) {
+    const key = {
+      red: "red_powerup_duration_out_of_range",
+      blue: "blue_powerup_duration_out_of_range",
+      yellow: "yellow_powerup_duration_out_of_range"
+    };
+    return translate(key[color], { max, value });
+  },
+  // MegaloEdit.exe: Too many values for user-defined option {0}; max is {1}
+  tooManyOptionValues(name, max) {
+    return translate("too_many_option_values", { name, max });
+  },
+  // MegaloEdit.exe: Option value {0} was outside the valid range[{1}, {2}]
+  optionValueOutOfRange(value, min, max) {
+    return translate("option_value_out_of_range", { value, min, max });
+  },
+  // MegaloEdit.exe: value {0} not a valid value for option {1}
+  optionOverrideValueNotInValues(value, option) {
+    return translate("option_override_value_not_in_values", { value, option });
+  },
+  // MegaloEdit.exe: value {0} out of range [{1},{2}] for option {3}
+  optionOverrideValueOutOfRange(value, min, max, option) {
+    return translate("option_override_value_out_of_range", {
+      value,
+      min,
+      max,
+      option
+    });
+  },
+  // MegaloEdit.exe: Option index {0} was out of range [0,{1})
+  optionOverrideIndexOutOfRange(index, count) {
+    return translate("option_override_index_out_of_range", { index, count });
+  },
+  // MegaloEdit.exe: Couldn't find an option with this name => {0}
+  optionOverrideNameNotFound(name) {
+    return translate("option_override_name_not_found", { name });
+  },
+  // Megalo Headache #4: `local` / `networked_high` on a team variable.
+  teamVariableNetworkStateHasNoEffect(state) {
+    return translate("team_variable_network_state_has_no_effect", { state });
+  },
   objectReferenceMustBeWritable() {
     return translate("object_reference_must_be_writable");
   },
@@ -1260,8 +1451,25 @@ var diagnosticMessages = {
   unresolvedScopedIdentifier(base, member) {
     return translate("unresolved_scoped_identifier", { base, member });
   },
+  // MegaloEdit.exe: Expected 'begin', 'condition', 'action', 'or', or 'temporary', but got '{0}'
   unknownTriggerStatement(got) {
-    return translate("unrecognized_element", { value: got });
+    return translate("unknown_trigger_statement", { got });
+  },
+  // MegaloEdit.exe: Expected 'less_than', 'greater_than', '<', '>',  but got '{0}'
+  timerComparisonOperator(got) {
+    return translate("timer_comparison_operator", { got });
+  },
+  // MegaloEdit.exe: Expected a variable reference of type 'number',  but got '{0}'
+  timerOnRightOfEquals() {
+    return translate("timer_on_right_of_equals");
+  },
+  // MegaloEdit.exe: 'or' keyword must come immediately after condition
+  orMustFollowCondition() {
+    return translate("or_must_follow_condition");
+  },
+  // MegaloEdit.exe: Only a condition can follow 'or' keyword
+  onlyConditionAfterOr() {
+    return translate("only_condition_after_or");
   },
   expectedTemporaryStorage(got) {
     return expectedOneOf(["'number'", "'object'", "'team'", "'player'"], got);
@@ -1320,6 +1528,10 @@ var diagnosticMessages = {
   tooManyLoadoutPalettes(limit) {
     return translate("too_many_loadout_palettes", { limit: String(limit) });
   },
+  // MegaloEdit.exe: Too many items in this palette.
+  tooManyPaletteItems(max) {
+    return translate("too_many_palette_items", { max: String(max) });
+  },
   tooManyLoadouts(limit) {
     return translate("too_many_loadouts", { limit: String(limit) });
   },
@@ -1348,14 +1560,6 @@ var diagnosticMessages = {
   fireteamCountOutOfRange(value, max) {
     return translate("fireteam_count_out_of_range", {
       value: String(value),
-      max: String(max)
-    });
-  },
-  valueOutOfRangeIgnored(name, value, min, max) {
-    return translate("value_out_of_range_ignored", {
-      name,
-      value: String(value),
-      min: String(min),
       max: String(max)
     });
   },
@@ -1412,6 +1616,24 @@ var diagnosticMessages = {
   },
   unsupportedDynamicStringReplacement(got) {
     return translate("unsupported_dynamic_string_replacement", { got });
+  },
+  tooManyDynamicStringTokens(max, got) {
+    return translate("too_many_dynamic_string_tokens", {
+      max: String(max),
+      got: String(got)
+    });
+  },
+  // MegaloEdit.exe: Cannot label an object with a filter that has no label.
+  labelFilterHasNoLabel() {
+    return translate("label_filter_has_no_label");
+  },
+  // MegaloEdit.exe: String ({0}) has different replacement tokens for language {1} than for other languages
+  stringReplacementTokensDiffer(name, language) {
+    return translate("string_replacement_tokens_differ", { name, language });
+  },
+  // MegaloEdit reads replacement tokens from english text only.
+  stringTokensIgnoredWithoutEnglish(name) {
+    return translate("string_tokens_ignored_without_english", { name });
   },
   objectSetScaleFloatNotSupported(versionLabel) {
     return translate("object_set_scale_float_not_supported", { versionLabel });
@@ -1734,6 +1956,7 @@ var SymbolBinder = class {
       kind: 1 /* Variable */,
       type: entry.type,
       declaration: entry.declaration,
+      networkState: entry.networkState,
       scope: entry.scope
     });
   }
@@ -1829,7 +2052,8 @@ var SymbolBinder = class {
       name: entry.name,
       kind: 9 /* ObjectFilter */,
       index: entry.index,
-      declaration: entry.declaration
+      declaration: entry.declaration,
+      hasLabel: false
     });
   }
   addPlayerTraits(entry) {
@@ -1910,6 +2134,28 @@ var VersionConfiguration49 = class _VersionConfiguration49 extends VersionConfig
     ActionType.set,
     ActionType.for_each
   ];
+  // Unconfirmed: assumed the same as 107-mcc for the actions both have.
+  static LOCAL_TRIGGER_ACTIONS = [
+    ActionType.set,
+    ActionType.hud_post_message,
+    ActionType.print_variable,
+    ActionType.get_player_holding_object,
+    ActionType.for_each,
+    ActionType.random,
+    ActionType.object_get_orientation,
+    ActionType.object_get_velocity,
+    ActionType.player_get_place,
+    ActionType.team_get_place,
+    ActionType.player_get_vehicle,
+    ActionType.hud_widget_set_visibility,
+    ActionType.play_sound,
+    ActionType.object_get_shield,
+    ActionType.player_get_fireteam_index,
+    ActionType.object_get_distance,
+    ActionType.device_get_power,
+    ActionType.device_get_position,
+    ActionType.saved_film_insert_marker
+  ];
   static OBJECT_LIST_NAMES = [
     "objects.txt",
     "weapons.txt",
@@ -1966,8 +2212,33 @@ var VersionConfiguration49 = class _VersionConfiguration49 extends VersionConfig
       objectsUsed: 2048,
       triggers: 256,
       conditions: 512,
+      dynamicStringTokens: 2,
       actions: 1024,
       userDefinedOptions: 16,
+      gameOptions: {
+        // MegaloEdit refuses option values outside [-500, 500]; the field holds 10 bits.
+        optionValueRange: { min: -500, max: 500 },
+        optionValues: 8,
+        // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
+        powerupDurationSeconds: 120,
+        // From the Omaha alpha engine setters (Feb 19 2010 build).
+        // The engine's setters reset values outside these ranges to the default.
+        overrideRanges: {
+          round_time_limit: { min: 0, max: 60, default: 8 },
+          round_count: { min: 0, max: 10, default: 1 },
+          early_victory_win_count: { min: 0, max: 5, default: 2 },
+          lives_per_round: { min: 0, max: 50, default: 0 },
+          team_lives_per_round: { min: 0, max: 100, default: 0 },
+          respawn_time: { min: 0, max: 240, default: 5 },
+          suicide_respawn_penalty: { min: 0, max: 240, default: 5 },
+          betrayal_respawn_penalty: { min: 0, max: 240, default: 5 },
+          respawn_time_growth: { min: 0, max: 15, default: 0 },
+          loadout_selection_time: { min: 0, max: 15, default: 7 },
+          respawn_traits_duration: { min: 0, max: 60, default: 5 }
+        }
+      },
+      // Stored as icon + 1 in 5 bits: -1 (none) to 30.
+      engineIcons: 31,
       encodedSize: 20480,
       strings: 112,
       stringBytes: 19456,
@@ -1976,6 +2247,7 @@ var VersionConfiguration49 = class _VersionConfiguration49 extends VersionConfig
       objectFilters: 16,
       loadouts: 32,
       loadoutPalettes: 16,
+      loadoutsPerPalette: 5,
       requisitionPalettes: 8,
       playerTraitSets: 16,
       teams: 8,
@@ -1988,6 +2260,9 @@ var VersionConfiguration49 = class _VersionConfiguration49 extends VersionConfig
   get pregameActions() {
     return _VersionConfiguration49.PREGAME_ACTIONS;
   }
+  get localTriggerActions() {
+    return _VersionConfiguration49.LOCAL_TRIGGER_ACTIONS;
+  }
 };
 
 // ../megalo/src/backend/version-configuration/73/index.ts
@@ -1995,6 +2270,32 @@ var VersionConfiguration73 = class _VersionConfiguration73 extends VersionConfig
   static PREGAME_ACTIONS = [
     ActionType.set,
     ActionType.for_each
+  ];
+  // Unconfirmed: assumed the same as 107-mcc for the actions both have.
+  static LOCAL_TRIGGER_ACTIONS = [
+    ActionType.set,
+    ActionType.hud_post_message,
+    ActionType.print_variable,
+    ActionType.get_player_holding_object,
+    ActionType.for_each,
+    ActionType.random,
+    ActionType.object_get_orientation,
+    ActionType.object_get_velocity,
+    ActionType.player_get_place,
+    ActionType.team_get_place,
+    ActionType.player_get_vehicle,
+    ActionType.hud_widget_set_visibility,
+    ActionType.play_sound,
+    ActionType.object_get_shield,
+    ActionType.object_get_health,
+    ActionType.player_get_fireteam_index,
+    ActionType.object_get_distance,
+    ActionType.device_get_power,
+    ActionType.device_get_position,
+    ActionType.saved_film_insert_marker,
+    ActionType.player_get_equipment,
+    ActionType.debug_force_player_view_count,
+    ActionType.player_pick_up_weapon
   ];
   static OBJECT_LIST_NAMES = [
     "objects.txt",
@@ -2052,8 +2353,33 @@ var VersionConfiguration73 = class _VersionConfiguration73 extends VersionConfig
       objectsUsed: 2048,
       triggers: 256,
       conditions: 512,
+      dynamicStringTokens: 2,
       actions: 1024,
       userDefinedOptions: 16,
+      gameOptions: {
+        // MegaloEdit refuses option values outside [-500, 500]; the field holds 10 bits.
+        optionValueRange: { min: -500, max: 500 },
+        optionValues: 8,
+        // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
+        powerupDurationSeconds: 120,
+        // From the Reach 360 release engine setters; not checked on the delta build.
+        // The engine's setters reset values outside these ranges to the default.
+        overrideRanges: {
+          round_time_limit: { min: 0, max: 60, default: 8 },
+          round_count: { min: 0, max: 31, default: 1 },
+          early_victory_win_count: { min: 0, max: 5, default: 2 },
+          lives_per_round: { min: 0, max: 50, default: 0 },
+          team_lives_per_round: { min: 0, max: 100, default: 0 },
+          respawn_time: { min: 0, max: 255, default: 5 },
+          suicide_respawn_penalty: { min: 0, max: 240, default: 5 },
+          betrayal_respawn_penalty: { min: 0, max: 240, default: 5 },
+          respawn_time_growth: { min: 0, max: 15, default: 0 },
+          loadout_selection_time: { min: 0, max: 15, default: 10 },
+          respawn_traits_duration: { min: 0, max: 60, default: 5 }
+        }
+      },
+      // Stored as icon + 1 in 5 bits: -1 (none) to 30.
+      engineIcons: 31,
       encodedSize: 20480,
       strings: 112,
       stringBytes: 19456,
@@ -2062,6 +2388,7 @@ var VersionConfiguration73 = class _VersionConfiguration73 extends VersionConfig
       objectFilters: 16,
       loadouts: 32,
       loadoutPalettes: 16,
+      loadoutsPerPalette: 5,
       requisitionPalettes: 8,
       playerTraitSets: 16,
       teams: 8,
@@ -2074,6 +2401,9 @@ var VersionConfiguration73 = class _VersionConfiguration73 extends VersionConfig
   get pregameActions() {
     return _VersionConfiguration73.PREGAME_ACTIONS;
   }
+  get localTriggerActions() {
+    return _VersionConfiguration73.LOCAL_TRIGGER_ACTIONS;
+  }
 };
 
 // ../megalo/src/backend/version-configuration/106/index.ts
@@ -2081,6 +2411,38 @@ var VersionConfiguration106 = class _VersionConfiguration106 extends VersionConf
   static PREGAME_ACTIONS = [
     ActionType.set,
     ActionType.for_each
+  ];
+  // Unconfirmed: assumed the same as 107-mcc for the actions both have.
+  static LOCAL_TRIGGER_ACTIONS = [
+    ActionType.set,
+    ActionType.hud_post_message,
+    ActionType.print_variable,
+    ActionType.get_player_holding_object,
+    ActionType.for_each,
+    ActionType.random,
+    ActionType.object_get_orientation,
+    ActionType.object_get_velocity,
+    ActionType.player_get_place,
+    ActionType.team_get_place,
+    ActionType.player_get_vehicle,
+    ActionType.hud_widget_set_visibility,
+    ActionType.play_sound,
+    ActionType.object_get_shield,
+    ActionType.object_get_health,
+    ActionType.player_get_fireteam_index,
+    ActionType.object_get_distance,
+    ActionType.device_get_power,
+    ActionType.device_get_position,
+    ActionType.saved_film_insert_marker,
+    ActionType.player_get_equipment,
+    ActionType.debug_force_player_view_count,
+    ActionType.player_pick_up_weapon,
+    ActionType.object_set_orientation,
+    ActionType.object_face_object,
+    ActionType.biped_give_weapon,
+    ActionType.biped_drop_weapon,
+    ActionType.set_scenario_interpolator_state,
+    ActionType.game_grief_record_custom_penalty
   ];
   /** Reach object list tables under `object_lists/`. */
   static OBJECT_LIST_NAMES = [
@@ -2139,8 +2501,33 @@ var VersionConfiguration106 = class _VersionConfiguration106 extends VersionConf
       objectsUsed: 2048,
       triggers: 320,
       conditions: 512,
+      dynamicStringTokens: 2,
       actions: 1024,
       userDefinedOptions: 16,
+      gameOptions: {
+        // MegaloEdit refuses option values outside [-500, 500]; the field holds 10 bits.
+        optionValueRange: { min: -500, max: 500 },
+        optionValues: 8,
+        // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
+        powerupDurationSeconds: 120,
+        // From the Reach 360 engine setters.
+        // The engine's setters reset values outside these ranges to the default.
+        overrideRanges: {
+          round_time_limit: { min: 0, max: 60, default: 8 },
+          round_count: { min: 0, max: 31, default: 1 },
+          early_victory_win_count: { min: 0, max: 5, default: 2 },
+          lives_per_round: { min: 0, max: 50, default: 0 },
+          team_lives_per_round: { min: 0, max: 100, default: 0 },
+          respawn_time: { min: 0, max: 255, default: 5 },
+          suicide_respawn_penalty: { min: 0, max: 240, default: 5 },
+          betrayal_respawn_penalty: { min: 0, max: 240, default: 5 },
+          respawn_time_growth: { min: 0, max: 15, default: 0 },
+          loadout_selection_time: { min: 0, max: 15, default: 10 },
+          respawn_traits_duration: { min: 0, max: 60, default: 5 }
+        }
+      },
+      // Stored as icon + 1 in 5 bits: -1 (none) to 30.
+      engineIcons: 31,
       encodedSize: 20480,
       strings: 112,
       stringBytes: 19456,
@@ -2149,6 +2536,7 @@ var VersionConfiguration106 = class _VersionConfiguration106 extends VersionConf
       objectFilters: 16,
       loadouts: 32,
       loadoutPalettes: 16,
+      loadoutsPerPalette: 5,
       // Requisition was cut before Reach shipped; MCC does not use palettes.
       requisitionPalettes: 0,
       playerTraitSets: 16,
@@ -2162,6 +2550,9 @@ var VersionConfiguration106 = class _VersionConfiguration106 extends VersionConf
   get pregameActions() {
     return _VersionConfiguration106.PREGAME_ACTIONS;
   }
+  get localTriggerActions() {
+    return _VersionConfiguration106.LOCAL_TRIGGER_ACTIONS;
+  }
 };
 
 // ../megalo/src/backend/version-configuration/107/index.ts
@@ -2169,6 +2560,38 @@ var VersionConfiguration107 = class _VersionConfiguration107 extends VersionConf
   static PREGAME_ACTIONS = [
     ActionType.set,
     ActionType.for_each
+  ];
+  // Unconfirmed: assumed the same as 107-mcc for the actions both have.
+  static LOCAL_TRIGGER_ACTIONS = [
+    ActionType.set,
+    ActionType.hud_post_message,
+    ActionType.print_variable,
+    ActionType.get_player_holding_object,
+    ActionType.for_each,
+    ActionType.random,
+    ActionType.object_get_orientation,
+    ActionType.object_get_velocity,
+    ActionType.player_get_place,
+    ActionType.team_get_place,
+    ActionType.player_get_vehicle,
+    ActionType.hud_widget_set_visibility,
+    ActionType.play_sound,
+    ActionType.object_get_shield,
+    ActionType.object_get_health,
+    ActionType.player_get_fireteam_index,
+    ActionType.object_get_distance,
+    ActionType.device_get_power,
+    ActionType.device_get_position,
+    ActionType.saved_film_insert_marker,
+    ActionType.player_get_equipment,
+    ActionType.debug_force_player_view_count,
+    ActionType.player_pick_up_weapon,
+    ActionType.object_set_orientation,
+    ActionType.object_face_object,
+    ActionType.biped_give_weapon,
+    ActionType.biped_drop_weapon,
+    ActionType.set_scenario_interpolator_state,
+    ActionType.game_grief_record_custom_penalty
   ];
   /** Reach object list tables under `object_lists/`. */
   static OBJECT_LIST_NAMES = [
@@ -2227,8 +2650,33 @@ var VersionConfiguration107 = class _VersionConfiguration107 extends VersionConf
       objectsUsed: 2048,
       triggers: 320,
       conditions: 512,
+      dynamicStringTokens: 2,
       actions: 1024,
       userDefinedOptions: 16,
+      gameOptions: {
+        // MegaloEdit refuses option values outside [-500, 500]; the field holds 10 bits.
+        optionValueRange: { min: -500, max: 500 },
+        optionValues: 8,
+        // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
+        powerupDurationSeconds: 120,
+        // From the Reach 360 engine setters.
+        // The engine's setters reset values outside these ranges to the default.
+        overrideRanges: {
+          round_time_limit: { min: 0, max: 60, default: 8 },
+          round_count: { min: 0, max: 31, default: 1 },
+          early_victory_win_count: { min: 0, max: 5, default: 2 },
+          lives_per_round: { min: 0, max: 50, default: 0 },
+          team_lives_per_round: { min: 0, max: 100, default: 0 },
+          respawn_time: { min: 0, max: 255, default: 5 },
+          suicide_respawn_penalty: { min: 0, max: 240, default: 5 },
+          betrayal_respawn_penalty: { min: 0, max: 240, default: 5 },
+          respawn_time_growth: { min: 0, max: 15, default: 0 },
+          loadout_selection_time: { min: 0, max: 15, default: 10 },
+          respawn_traits_duration: { min: 0, max: 60, default: 5 }
+        }
+      },
+      // Stored as icon + 1 in 5 bits: -1 (none) to 30.
+      engineIcons: 31,
       encodedSize: 20480,
       strings: 112,
       stringBytes: 19456,
@@ -2237,6 +2685,7 @@ var VersionConfiguration107 = class _VersionConfiguration107 extends VersionConf
       objectFilters: 16,
       loadouts: 32,
       loadoutPalettes: 16,
+      loadoutsPerPalette: 5,
       // Requisition was cut before Reach shipped; MCC does not use palettes.
       requisitionPalettes: 0,
       playerTraitSets: 16,
@@ -2250,6 +2699,9 @@ var VersionConfiguration107 = class _VersionConfiguration107 extends VersionConf
   get pregameActions() {
     return _VersionConfiguration107.PREGAME_ACTIONS;
   }
+  get localTriggerActions() {
+    return _VersionConfiguration107.LOCAL_TRIGGER_ACTIONS;
+  }
 };
 
 // ../megalo/src/backend/version-configuration/107-mcc/index.ts
@@ -2258,6 +2710,48 @@ var VersionConfiguration107MCC = class _VersionConfiguration107MCC extends Versi
     ActionType.set,
     ActionType.for_each,
     ActionType.begin
+  ];
+  /**
+   * MegaloEdit (HREK bin/ManagedMegalo.dll) only accepts these in local
+   * triggers: c_action::read_from rejects any action for which
+   * c_action::executable_on_client returns false.
+   */
+  static LOCAL_TRIGGER_ACTIONS = [
+    ActionType.set,
+    ActionType.hud_post_message,
+    ActionType.print_variable,
+    ActionType.get_player_holding_object,
+    ActionType.for_each,
+    ActionType.random,
+    ActionType.object_get_orientation,
+    ActionType.object_get_velocity,
+    ActionType.player_get_place,
+    ActionType.team_get_place,
+    ActionType.player_get_vehicle,
+    ActionType.hud_widget_set_visibility,
+    ActionType.play_sound,
+    ActionType.object_get_shield,
+    ActionType.object_get_health,
+    ActionType.player_get_fireteam_index,
+    ActionType.object_get_distance,
+    ActionType.device_get_power,
+    ActionType.device_get_position,
+    ActionType.saved_film_insert_marker,
+    ActionType.player_get_equipment,
+    ActionType.debug_force_player_view_count,
+    ActionType.player_pick_up_weapon,
+    ActionType.object_set_orientation,
+    ActionType.object_face_object,
+    ActionType.biped_give_weapon,
+    ActionType.biped_drop_weapon,
+    ActionType.set_scenario_interpolator_state,
+    ActionType.game_grief_record_custom_penalty,
+    ActionType.begin,
+    ActionType.hs_function_call,
+    ActionType.get_button_time,
+    ActionType.set_player_respawn_vehicle,
+    ActionType.set_team_respawn_vehicle,
+    ActionType.hide_object
   ];
   /** Reach MCC object list tables under `object_lists/`. */
   static OBJECT_LIST_NAMES = [
@@ -2315,8 +2809,33 @@ var VersionConfiguration107MCC = class _VersionConfiguration107MCC extends Versi
       objectsUsed: 2048,
       triggers: 320,
       conditions: 512,
+      dynamicStringTokens: 2,
       actions: 1024,
       userDefinedOptions: 16,
+      gameOptions: {
+        // MegaloEdit refuses option values outside [-500, 500]; the field holds 10 bits.
+        optionValueRange: { min: -500, max: 500 },
+        optionValues: 8,
+        // MegaloEdit and the engine refuse durations over 120; the field holds 7 bits.
+        powerupDurationSeconds: 120,
+        // Measured with MegaloEdit (MCC).
+        // The engine's setters reset values outside these ranges to the default.
+        overrideRanges: {
+          round_time_limit: { min: 0, max: 59, default: 8 },
+          round_count: { min: 0, max: 30, default: 1 },
+          early_victory_win_count: { min: 0, max: 4, default: 2 },
+          lives_per_round: { min: 0, max: 49, default: 0 },
+          team_lives_per_round: { min: 0, max: 100, default: 0 },
+          respawn_time: { min: 0, max: 254, default: 5 },
+          suicide_respawn_penalty: { min: 0, max: 239, default: 5 },
+          betrayal_respawn_penalty: { min: 0, max: 239, default: 5 },
+          respawn_time_growth: { min: 0, max: 15, default: 0 },
+          loadout_selection_time: { min: 0, max: 15, default: 10 },
+          respawn_traits_duration: { min: 0, max: 59, default: 5 }
+        }
+      },
+      // Stored as icon + 1 in 5 bits: -1 (none) to 30.
+      engineIcons: 31,
       encodedSize: 20480,
       strings: 112,
       stringBytes: 19456,
@@ -2325,6 +2844,7 @@ var VersionConfiguration107MCC = class _VersionConfiguration107MCC extends Versi
       objectFilters: 16,
       loadouts: 32,
       loadoutPalettes: 16,
+      loadoutsPerPalette: 5,
       // Requisition was cut before Reach shipped; MCC does not use palettes.
       requisitionPalettes: 0,
       playerTraitSets: 16,
@@ -2337,6 +2857,9 @@ var VersionConfiguration107MCC = class _VersionConfiguration107MCC extends Versi
   }
   get pregameActions() {
     return _VersionConfiguration107MCC.PREGAME_ACTIONS;
+  }
+  get localTriggerActions() {
+    return _VersionConfiguration107MCC.LOCAL_TRIGGER_ACTIONS;
   }
 };
 
@@ -2383,9 +2906,13 @@ var DEFAULT_MEGACROW_EXTENSIONS = {
   notBuiltIn: false,
   compileMissingBaseFromSource: false,
   megacrowVersionString: false,
+  nonEnglishStringTokens: false,
   preventShadowing: false,
   reservedKeywords: false,
-  supportLegacySyntax: false
+  strictTeamVariableNetworking: false,
+  strictOverrideRanges: false,
+  supportLegacySyntax: false,
+  timerComparisons: false
 };
 var ALL_MEGACROW_EXTENSIONS = {
   targetTeam: true,
@@ -2394,9 +2921,13 @@ var ALL_MEGACROW_EXTENSIONS = {
   notBuiltIn: true,
   compileMissingBaseFromSource: true,
   megacrowVersionString: true,
+  nonEnglishStringTokens: true,
   preventShadowing: false,
   reservedKeywords: true,
-  supportLegacySyntax: true
+  strictTeamVariableNetworking: true,
+  strictOverrideRanges: true,
+  supportLegacySyntax: true,
+  timerComparisons: true
 };
 var resolveMegacrowExtensions = (partial) => ({
   ...DEFAULT_MEGACROW_EXTENSIONS,
@@ -2594,6 +3125,13 @@ var collectComments = (tokens) => {
 // ../megalo/src/frontend/abstract-syntax-tree/elements/game_options/shared.ts
 var isEndToken = (token) => token?.kind === 1 /* Identifier */ && token.value === "end";
 var locationSpan = spanSourceCodeLocations;
+var takeBlockName = (ctx, keyword) => {
+  const next = ctx.peekToken();
+  if (next !== void 0 && isEndToken(next) && next.location.start.line !== keyword.location.start.line) {
+    return { kind: 0 /* None */, value: "", location: keyword.location };
+  }
+  return ctx.getToken();
+};
 var isGameOptionsEntryBoundary = (token) => {
   if (token === void 0 || token.kind !== 1 /* Identifier */) {
     return false;
@@ -3795,6 +4333,7 @@ function parseUserDefinedOption(ctx, keywordToken, modifiers, ranged) {
   const description = parseStringLiteralOrReference(ctx, consumedName);
   const defaultValue = parseIntegerInitialValue(ctx, consumedName);
   const values = [];
+  let reportedExtraRangedValue = false;
   while (ctx.hasMore()) {
     const peek = ctx.peekToken();
     if (isEndToken(peek)) {
@@ -3802,10 +4341,13 @@ function parseUserDefinedOption(ctx, keywordToken, modifiers, ranged) {
       break;
     }
     if (ranged && values.length >= 2) {
-      ctx.diagnostics.addError(
-        diagnosticMessages.expectedGameOptionElement("end"),
-        peek.location
-      );
+      if (!reportedExtraRangedValue) {
+        ctx.diagnostics.addError(
+          diagnosticMessages.tooManyRangedOptionValues(2),
+          peek.location
+        );
+        reportedExtraRangedValue = true;
+      }
       ctx.getToken();
       continue;
     }
@@ -4855,7 +5397,7 @@ var LoadoutParserRepository = class {
   }
 };
 var loadoutParser = (ctx, elementToken) => {
-  const nameToken = ctx.getToken();
+  const nameToken = takeBlockName(ctx, elementToken);
   let name;
   if (nameToken.kind === 1 /* Identifier */) {
     ctx.symbolParser.addLoadoutToScope(nameToken.value, nameToken.location);
@@ -4960,7 +5502,7 @@ var LoadoutPaletteParserRepository = class {
   }
 };
 var loadoutPaletteParser = (ctx, elementToken) => {
-  const nameToken = ctx.getToken();
+  const nameToken = takeBlockName(ctx, elementToken);
   let name;
   if (nameToken.kind === 1 /* Identifier */) {
     ctx.symbolParser.addLoadoutPaletteToScope(
@@ -5067,6 +5609,22 @@ var localizedIncludeParser = (ctx, elementToken) => {
   };
 };
 
+// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_map_objects.ts
+var objectTeamFilter = megaloEnum([
+  "none",
+  "defenders",
+  "attackers",
+  "third_party",
+  "fourth_party",
+  "fifth_party",
+  "sixth_party",
+  "seventh_party",
+  "eighth_party",
+  "neutral",
+  "each"
+]);
+var ObjectTeamFilter = objectTeamFilter.enum;
+
 // ../megalo/src/frontend/language-configuration/omni/map_object.ts
 var MAP_OBJECT_PROPERTY_KEYS = [
   "label",
@@ -5104,13 +5662,14 @@ var parseFilterName = (ctx, elementToken) => {
   if (isAstErrorNode(filterName)) {
     return filterName;
   }
-  ctx.symbolParser.addObjectFilterToScope(
+  const symbolId = ctx.symbolParser.addObjectFilterToScope(
     filterName.value,
     filterName.location
   );
   return {
     value: filterName.value,
-    location: filterName.location
+    location: filterName.location,
+    symbolId
   };
 };
 var parseTypePropertyValue = (ctx, anchor) => {
@@ -5163,9 +5722,8 @@ var parseTeamPropertyValue = (ctx, anchor) => {
     };
   }
   ctx.diagnostics.addError(
-    diagnosticMessages.expectedTokenKind(
-      1 /* Identifier */,
-      token.kind,
+    diagnosticMessages.expectedOneOf(
+      objectTeamFilter.names.map((name) => `'${name}'`),
       token.value
     ),
     token.location
@@ -5198,6 +5756,21 @@ var parseIntegerPropertyValue = (ctx, anchor) => {
   };
 };
 var parsePropertyValue = (ctx, anchor, key) => {
+  const next = ctx.peekToken();
+  if (key !== "label" && (next === void 0 || isEndToken(next))) {
+    ctx.diagnostics.addError(
+      key === "team" ? diagnosticMessages.expectedOneOf(
+        objectTeamFilter.names.map((name) => `'${name}'`),
+        next?.value ?? ""
+      ) : diagnosticMessages.expectedTokenKind(
+        key === "type" ? 3 /* QuotedString */ : 4 /* Integer */,
+        next?.kind ?? 0 /* None */,
+        next?.value ?? ""
+      ),
+      anchor.location
+    );
+    return { kind: -1 /* INVALID */, location: anchor.location };
+  }
   switch (key) {
     case "label":
       return parseStringLiteralOrReference(ctx, anchor);
@@ -5251,6 +5824,9 @@ var mapObjectParser = (ctx, elementToken) => {
       continue;
     }
     const value = parsePropertyValue(ctx, elementToken, key.value);
+    if (key.value === "label" && value.kind !== -1 /* INVALID */ && !isAstErrorNode(filterName)) {
+      ctx.symbolParser.markObjectFilterLabelled(filterName.symbolId);
+    }
     properties.push({
       key: key.value,
       value,
@@ -5267,7 +5843,10 @@ var mapObjectParser = (ctx, elementToken) => {
     keywordLocation: elementToken.location,
     filterName,
     properties,
-    location: elementToken.location
+    location: locationSpan(
+      elementToken.location,
+      ctx.peekToken(-1)?.location ?? elementToken.location
+    )
   };
 };
 
@@ -5494,7 +6073,26 @@ var parsePaletteName = (ctx, elementToken) => {
     location: name.location
   };
 };
+var isValueMissing = (ctx) => {
+  const next = ctx.peekToken();
+  return next === void 0 || isEndToken(next);
+};
+var missingValue = (ctx, expected, location) => {
+  const next = ctx.peekToken();
+  ctx.diagnostics.addError(
+    diagnosticMessages.expectedTokenKind(
+      expected,
+      next?.kind ?? 0 /* None */,
+      next?.value ?? ""
+    ),
+    location
+  );
+  return { kind: -1 /* INVALID */, location };
+};
 var parseItemName = (ctx, anchor) => {
+  if (isValueMissing(ctx)) {
+    return missingValue(ctx, 3 /* QuotedString */, anchor.location);
+  }
   const objectListNode = tryParseParameterValue(
     ctx,
     ObjectListParameter("objects" /* Objects */)
@@ -5521,6 +6119,9 @@ var parseItemName = (ctx, anchor) => {
   };
 };
 var parseItemState = (ctx, anchor) => {
+  if (isValueMissing(ctx)) {
+    return missingValue(ctx, 1 /* Identifier */, anchor.location);
+  }
   const token = ctx.peekToken();
   if (token?.kind === 4 /* Integer */) {
     const integerToken = ctx.getToken();
@@ -5553,6 +6154,9 @@ var parseItemState = (ctx, anchor) => {
   };
 };
 var parseBaseline = (ctx, anchor) => {
+  if (isValueMissing(ctx)) {
+    return missingValue(ctx, 1 /* Identifier */, anchor.location);
+  }
   const token = ctx.getToken();
   if (token.kind === 1 /* Identifier */) {
     return {
@@ -5578,18 +6182,21 @@ var parseItem = (ctx, elementToken, itemKeyword) => {
   const name = parseItemName(ctx, elementToken);
   const state = parseItemState(ctx, elementToken);
   return {
+    keywordLocation: itemKeyword.location,
     name,
     state,
     location: {
       type: 0 /* SOURCE_CODE */,
       start: itemKeyword.location.start,
-      end: state.location.end
+      // Error nodes sit on the element keyword, before the item.
+      end: ([state, name].find((node) => !isAstErrorNode(node)) ?? itemKeyword).location.end
     }
   };
 };
 var requisitionPaletteParser = (ctx, elementToken) => {
   const name = parsePaletteName(ctx, elementToken);
   let baseline;
+  const baselineKeywords = [];
   const items = [];
   while (ctx.hasMore()) {
     const token = ctx.peekToken();
@@ -5604,6 +6211,7 @@ var requisitionPaletteParser = (ctx, elementToken) => {
         keywordLocation: elementToken.location,
         name,
         baseline,
+        baselineKeywords,
         items,
         location: locationSpan(elementToken.location, endToken.location)
       };
@@ -5613,6 +6221,7 @@ var requisitionPaletteParser = (ctx, elementToken) => {
       continue;
     }
     if (keyword.value === "baseline") {
+      baselineKeywords.push(keyword.location);
       baseline = parseBaseline(ctx, elementToken);
       continue;
     }
@@ -5638,8 +6247,12 @@ var requisitionPaletteParser = (ctx, elementToken) => {
     keywordLocation: elementToken.location,
     name,
     baseline,
+    baselineKeywords,
     items,
-    location: elementToken.location
+    location: locationSpan(
+      elementToken.location,
+      ctx.peekToken(-1)?.location ?? elementToken.location
+    )
   };
 };
 
@@ -7379,7 +7992,7 @@ var parseTriggerStatements = (ctx) => {
       continue;
     }
     ctx.diagnostics.addError(
-      diagnosticMessages.unknownTriggerStatement(token.value),
+      isStatementKeyword(token, "or") ? diagnosticMessages.orMustFollowCondition() : diagnosticMessages.unknownTriggerStatement(token.value),
       token.location
     );
     ctx.getToken();
@@ -7470,10 +8083,6 @@ var parseForEach = (ctx, actionToken, name) => {
 };
 var triggerParser = (ctx, elementToken) => {
   const name = parseTriggerName(ctx, elementToken);
-  const maybeBegin = ctx.peekToken();
-  if (isStatementKeyword(maybeBegin, "begin")) {
-    ctx.getToken();
-  }
   return withScope(
     ctx,
     {
@@ -7512,6 +8121,14 @@ var triggerParser = (ctx, elementToken) => {
     elementToken.location.start
   );
 };
+
+// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_variable_metadata.ts
+var megaloVariableNetworkState = megaloEnum([
+  "local",
+  "networked",
+  "networked_high"
+]);
+var MegaloVariableNetworkState = megaloVariableNetworkState.enum;
 
 // ../megalo/src/frontend/abstract-syntax-tree/elements/variables.ts
 var isMissingInitial2 = (token) => !token || token.kind === 1 /* Identifier */ && token.value === "end";
@@ -7643,6 +8260,7 @@ var parseVariableEntry = (ctx, variableScope) => {
   let network;
   if (networkOmitted) {
     network = {
+      implicit: true,
       value: "local",
       location: first.location
     };
@@ -7710,6 +8328,7 @@ var parseVariableEntry = (ctx, variableScope) => {
           name: nameToken.value,
           type: variableTypeFromName(type.value),
           declaration: nameToken.location,
+          networkState: isAstErrorNode(network) ? void 0 : megaloVariableNetworkState.parse(network.value),
           scope: variableScope
         });
       }
@@ -8177,6 +8796,15 @@ var ParserSymbolContext = class {
           ),
           entry.declaration
         );
+      } else if (
+        // MegaloEdit: a temporary can't reuse the name and type of one in scope.
+        // With preventShadowing on, the error above already covers it.
+        entry.scope === 4 /* Temporary */ && this.findVisibleTemporary(entry.name, entry.type) !== void 0
+      ) {
+        this.diagnostics.addError(
+          diagnosticMessages.duplicateTemporaryVariable(entry.name),
+          entry.declaration
+        );
       }
     }
     if (this.variableNameUsesFindIndex(entry.scope, entry.type)) {
@@ -8319,6 +8947,13 @@ var ParserSymbolContext = class {
   lookupHudWidget(name) {
     return this.declaredHudWidgets.get(name)?.[0];
   }
+  /** Record that a `map_object` filter declares a `label`. */
+  markObjectFilterLabelled(id) {
+    const entry = this.symbolBinder.getSymbolEntry(id);
+    if (entry?.kind === 9 /* ObjectFilter */) {
+      entry.hasLabel = true;
+    }
+  }
   addObjectFilterToScope(name, declaration) {
     const declarations = this.declaredObjectFilters.get(name) ?? [];
     const id = this.symbolBinder.addObjectFilter({
@@ -8440,6 +9075,21 @@ var ParserSymbolContext = class {
     }
     return;
   }
+  /**
+   * A temporary with this name and type in the current or an enclosing scope.
+   * Checks every symbol, since a scope's name map keeps only the last one.
+   */
+  findVisibleTemporary(name, type) {
+    for (const ids of this.scopeSymbolIds) {
+      for (const id of ids) {
+        const symbol = this.symbolBinder.getSymbolEntry(id);
+        if (symbol?.kind === 1 /* Variable */ && symbol.scope === 4 /* Temporary */ && symbol.name === name && symbol.type === type) {
+          return id;
+        }
+      }
+    }
+    return;
+  }
   pushScope(scope = { kind: 0 /* Block */ }, start) {
     this.symbolScopes.push(/* @__PURE__ */ new Map());
     this.scopeSymbolIds.push([]);
@@ -8547,8 +9197,36 @@ var ParserContext = class {
     this.actionParserRepository = new ActionParserRepository(frontend);
     this.conditionParserRepository = new ConditionParserRepository(frontend);
   }
+  /**
+   * Consume the next token. At the end of the input this is an empty
+   * `TokenKind.None` token, so half-typed source is reported as an error
+   * instead of crashing the parser.
+   */
   getToken() {
-    return this.tokens[this.tokenIndex++];
+    const token = this.tokens[this.tokenIndex];
+    if (token === void 0) {
+      return this.endOfInputToken();
+    }
+    this.tokenIndex += 1;
+    return token;
+  }
+  endOfInputToken() {
+    const last = this.tokens.at(-1)?.location;
+    const start = last?.end ?? {
+      localOffset: 0,
+      absoluteOffset: 0,
+      line: 1,
+      column: 1
+    };
+    return {
+      kind: 0 /* None */,
+      value: "",
+      location: {
+        ...last ?? { type: 0 /* SOURCE_CODE */ },
+        start,
+        end: start
+      }
+    };
   }
   peekToken(offset = 0) {
     return this.tokens[this.tokenIndex + offset];
@@ -12359,264 +13037,13 @@ var OPTIONAL_KEYWORDS = [
   ...OPTIONAL_KEYWORDS_FROM_73
 ];
 
-// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_sounds.ts
-var megaloSound = megaloEnum([
-  "none",
-  "slayer",
-  "ctf",
-  "flag_captured",
-  "flag_dropped",
-  "flag_recovered",
-  "flag_reset",
-  "flag_stolen",
-  "flag_taken",
-  "vip",
-  "new_vip",
-  "vip_killed",
-  "juggernaut",
-  "new_juggernaut",
-  "territories",
-  "territory_captured",
-  "territory_lost",
-  "assault",
-  "bomb_armed",
-  "bomb_detonated",
-  "bomb_disarmed",
-  "bomb_dropped",
-  "bomb_reset",
-  "bomb_returned",
-  "bomb_taken",
-  "infection",
-  "infected",
-  "last_man_standing",
-  "new_zombie",
-  "oddball",
-  "ball_spawned",
-  "ball_taken",
-  "ball_dropped",
-  "ball_reset",
-  "king",
-  "hill_controlled",
-  "hill_contested",
-  "hill_moved",
-  "headhunter",
-  "stockpile",
-  "race",
-  "defense",
-  "offense",
-  "destination_moved",
-  "generator_armed",
-  "core_armed",
-  "generator_disarmed",
-  "core_disarmed",
-  "sudden_death",
-  "game_over",
-  "bone_cv_defeat",
-  "bone_cv_ph1_defeat",
-  "bone_cv_ph1_intro",
-  "bone_cv_ph1_victory",
-  "bone_cv_ph2_defeat",
-  "bone_cv_ph2_victory",
-  "bone_cv_ph3_victory",
-  "bone_cv_victory",
-  "bone_sp_defeat",
-  "bone_sp_ph1_intro",
-  "bone_sp_ph1_victory",
-  "bone_sp_ph2_intro",
-  "bone_sp_ph2_victory",
-  "bone_sp_ph3_intro",
-  "bone_sp_ph3_victory",
-  "isle_cv_defeat",
-  "isle_cv_ph1_defeat",
-  "isle_cv_ph1_intro",
-  "isle_cv_ph2_intro",
-  "isle_cv_ph2_victory",
-  "isle_cv_ph3_intro",
-  "isle_cv_ph3_victory",
-  "isle_sp_defeat",
-  "isle_sp_ph1_defeat",
-  "isle_sp_ph1_extra",
-  "isle_sp_ph1_intro",
-  "isle_sp_ph1_victory",
-  "isle_sp_ph2_defeat",
-  "isle_sp_ph2_victory",
-  "isle_sp_ph3_victory",
-  "isle_sp_victory",
-  "bone_sp_ph3_defeat",
-  "isle_cv_ph3_defeat",
-  "covy_big_win",
-  "covy_win1",
-  "covy_win2",
-  "invasion_beginning",
-  "unsc_big_win",
-  "unsc_win1",
-  "unsc_win2",
-  "power_down",
-  "reinforcements",
-  "respawn_tick",
-  "alpha_under_attack",
-  "bravo_under_attack",
-  "charlie_under_attack"
-]);
-var MegaloSound = megaloSound.enum;
-
-// ../megalo/src/language-service/completion/context.ts
-var ELEMENT_KINDS_WITH_END = /* @__PURE__ */ new Set([
-  3 /* STRING_TABLE */,
-  4 /* CONSTANTS */,
-  5 /* VARIABLES */,
-  6 /* GAME_OPTIONS */,
-  7 /* HUD_WIDGETS */,
-  8 /* LOADOUT */,
-  9 /* LOADOUT_PALETTE */,
-  10 /* TEAMS */,
-  11 /* ENGINE_DATA */,
-  12 /* PLAYER_RATING */,
-  13 /* MAP_PERMISSIONS */,
-  14 /* GAME_STATS */,
-  15 /* MAP_OBJECT */,
-  16 /* REQUISITION_PALETTE */
-]);
-
-// ../megalo/src/frontend/intermediate-representation/game/game_engine_player_traits.ts
-var grenadeCountSetting = megaloEnum([
-  "none",
-  "default",
-  "1 frag",
-  "2 frag",
-  "3 frag",
-  "4 frag",
-  "1 plasma",
-  "2 plasma",
-  "3 plasma",
-  "4 plasma",
-  "1 each",
-  "2 each",
-  "3 each",
-  "4 each"
-]);
-var GrenadeCountSetting = grenadeCountSetting.enum;
-var vehicleUsage = megaloEnum([
-  "unchanged",
-  "none",
-  "passenger",
-  "driver",
-  "gunner",
-  "not_passenger",
-  "not_driver",
-  "not_gunner",
-  "full"
-]);
-var VehicleUsage = vehicleUsage.enum;
-var doubleJump = megaloEnum([
-  "disabled",
-  "enabled",
-  "triple"
-]);
-var DoubleJump = doubleJump.enum;
-var activeCamo = megaloEnum([
-  "off",
-  "on",
-  "poor",
-  "good",
-  "excellent",
-  "invisible"
-]);
-var ActiveCamo = activeCamo.enum;
-var waypointVisibility = megaloEnum([
-  "unchanged",
-  "off",
-  "allies",
-  "all"
-]);
-var WaypointVisibility = waypointVisibility.enum;
-var forcedChangeColor = megaloEnum([
-  "unchanged",
-  "off",
-  "red",
-  "blue",
-  "green",
-  "yellow",
-  "purple",
-  "orange",
-  "brown",
-  "pink",
-  "white",
-  "black",
-  "zombie",
-  "extra4"
-]);
-var ForcedChangeColor = forcedChangeColor.enum;
-var motionTrackerMode = megaloEnum([
-  "unchanged",
-  "off",
-  "allies",
-  "normal",
-  "enhanced"
-]);
-var MotionTrackerMode = motionTrackerMode.enum;
-
-// ../megalo/src/language-service/completion/elements/game_options.ts
-var OVERRIDE_NAMES = [
-  ...BUILT_IN_GAME_OPTION_NAMES,
-  ...PLAYER_TRAITS_OVERRIDE_OPTIONS,
-  "loadout_palette"
-];
-
-// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_hud_widgets.ts
-var hudWidgetPosition = megaloEnum([
-  "top_left",
-  "top_center",
-  "top_right",
-  "high_left",
-  "high_center",
-  "high_right",
-  "low_left",
-  "low_center",
-  "low_right",
-  "bottom_left",
-  "bottom_center",
-  "bottom_right"
-]);
-var HudWidgetPosition = hudWidgetPosition.enum;
-var hudMeterInputType = megaloEnum([
-  "none",
-  { name: "off", aliasOf: "none" },
-  "number",
-  "timer"
-]);
-var HUDMeterInputType = hudMeterInputType.enum;
-
-// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_map_objects.ts
-var objectTeamFilter = megaloEnum([
-  "none",
-  "defenders",
-  "attackers",
-  "third_party",
-  "fourth_party",
-  "fifth_party",
-  "sixth_party",
-  "seventh_party",
-  "eighth_party",
-  "neutral",
-  "each"
-]);
-var ObjectTeamFilter = objectTeamFilter.enum;
-
-// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_variable_metadata.ts
-var megaloVariableNetworkState = megaloEnum([
-  "local",
-  "networked",
-  "networked_high"
-]);
-var MegaloVariableNetworkState = megaloVariableNetworkState.enum;
-
 // ../megalo/src/localization/hover.ts
 var import_rosetta2 = __toESM(require_dist());
 
 // ../megalo/src/localization/locales/hover/en.json
 var en_default2 = {
   ui: {
+    docs: "Open docs",
     parameters: "Parameters",
     kind: {
       action: "action",
@@ -14099,16 +14526,10 @@ var en_default2 = {
         summary: "Adds a purchasable item to the palette."
       },
       enabled: {
-        summary: "Baseline state: palette enabled."
+        summary: "Item state: enabled in this palette."
       },
       disabled: {
-        summary: "Baseline / item state: disabled."
-      },
-      available: {
-        summary: "Item state: available for purchase."
-      },
-      unavailable: {
-        summary: "Item state: temporarily unavailable."
+        summary: "Item state: disabled in this palette."
       }
     },
     string_table: {
@@ -14122,6 +14543,7 @@ var en_default2 = {
 // ../megalo/src/localization/locales/hover/ja.json
 var ja_default2 = {
   ui: {
+    docs: "\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\u3092\u958B\u304F",
     parameters: "\u30D1\u30E9\u30E1\u30FC\u30BF",
     kind: {
       action: "\u30A2\u30AF\u30B7\u30E7\u30F3",
@@ -15604,16 +16026,10 @@ var ja_default2 = {
         summary: "\u30D1\u30EC\u30C3\u30C8\u306B\u8CFC\u5165\u53EF\u80FD\u30A2\u30A4\u30C6\u30E0\u3092\u8FFD\u52A0\u3057\u307E\u3059\u3002"
       },
       enabled: {
-        summary: "\u30D9\u30FC\u30B9\u30E9\u30A4\u30F3\u72B6\u614B: \u30D1\u30EC\u30C3\u30C8\u6709\u52B9\u3002"
+        summary: "\u30A2\u30A4\u30C6\u30E0\u72B6\u614B: \u6709\u52B9\u3002"
       },
       disabled: {
-        summary: "\u30D9\u30FC\u30B9\u30E9\u30A4\u30F3\uFF0F\u30A2\u30A4\u30C6\u30E0\u72B6\u614B: \u7121\u52B9\u3002"
-      },
-      available: {
-        summary: "\u30A2\u30A4\u30C6\u30E0\u72B6\u614B: \u8CFC\u5165\u53EF\u80FD\u3002"
-      },
-      unavailable: {
-        summary: "\u30A2\u30A4\u30C6\u30E0\u72B6\u614B: \u4E00\u6642\u7684\u306B\u5229\u7528\u4E0D\u53EF\u3002"
+        summary: "\u30A2\u30A4\u30C6\u30E0\u72B6\u614B: \u7121\u52B9\u3002"
       }
     },
     string_table: {
@@ -16861,16 +17277,14 @@ var elementParamHovers = [
   p("map_object", "team"),
   p("map_object", "user_data"),
   p("map_object", "min"),
-  p("requisition_palette", "baseline", "baseline {enabled|disabled}"),
+  p("requisition_palette", "baseline", "baseline {empty|spartan|elite|full}"),
   p(
     "requisition_palette",
     "item",
-    "item <name> {available|unavailable|disabled}"
+    "item <name> {enabled|disabled|full|<cost>}"
   ),
   p("requisition_palette", "enabled"),
-  p("requisition_palette", "disabled"),
-  p("requisition_palette", "available"),
-  p("requisition_palette", "unavailable")
+  p("requisition_palette", "disabled")
 ];
 
 // ../megalo/src/language-service/hover/elements/trigger.ts
@@ -16916,6 +17330,312 @@ registerHovers([
   gameOptionsHover,
   variablesHover,
   triggerHover
+]);
+
+// ../megalo/src/version.ts
+function version(v, flavour) {
+  return { version: v, flavour };
+}
+var MEGALO_VERSIONS = {
+  // Halo: Reach
+  "107-mcc": version(107, "mcc"),
+  // December 3rd 2019 - MCC
+  "107": version(107),
+  // August 24th 2011 - 360 TU1
+  "106": version(106),
+  // July 24th 2010 - 360 Release
+  "73": version(73),
+  // May 2010 - 360 Beta
+  //"69": version(69),                // March 9th 2010 - Digsite Leak - rover.mglo
+  "49": version(49)
+  // February 2010 - 360 Alpha
+  //"41": version(41),                // January/February 2010 - Digsite Leak - ctf_pro.mglo
+  //"32": version(32),                // December 2009 - Digsite Leak - ctf-2flag.mglo
+};
+
+// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_sounds.ts
+var megaloSound = megaloEnum([
+  "none",
+  "slayer",
+  "ctf",
+  "flag_captured",
+  "flag_dropped",
+  "flag_recovered",
+  "flag_reset",
+  "flag_stolen",
+  "flag_taken",
+  "vip",
+  "new_vip",
+  "vip_killed",
+  "juggernaut",
+  "new_juggernaut",
+  "territories",
+  "territory_captured",
+  "territory_lost",
+  "assault",
+  "bomb_armed",
+  "bomb_detonated",
+  "bomb_disarmed",
+  "bomb_dropped",
+  "bomb_reset",
+  "bomb_returned",
+  "bomb_taken",
+  "infection",
+  "infected",
+  "last_man_standing",
+  "new_zombie",
+  "oddball",
+  "ball_spawned",
+  "ball_taken",
+  "ball_dropped",
+  "ball_reset",
+  "king",
+  "hill_controlled",
+  "hill_contested",
+  "hill_moved",
+  "headhunter",
+  "stockpile",
+  "race",
+  "defense",
+  "offense",
+  "destination_moved",
+  "generator_armed",
+  "core_armed",
+  "generator_disarmed",
+  "core_disarmed",
+  "sudden_death",
+  "game_over",
+  "bone_cv_defeat",
+  "bone_cv_ph1_defeat",
+  "bone_cv_ph1_intro",
+  "bone_cv_ph1_victory",
+  "bone_cv_ph2_defeat",
+  "bone_cv_ph2_victory",
+  "bone_cv_ph3_victory",
+  "bone_cv_victory",
+  "bone_sp_defeat",
+  "bone_sp_ph1_intro",
+  "bone_sp_ph1_victory",
+  "bone_sp_ph2_intro",
+  "bone_sp_ph2_victory",
+  "bone_sp_ph3_intro",
+  "bone_sp_ph3_victory",
+  "isle_cv_defeat",
+  "isle_cv_ph1_defeat",
+  "isle_cv_ph1_intro",
+  "isle_cv_ph2_intro",
+  "isle_cv_ph2_victory",
+  "isle_cv_ph3_intro",
+  "isle_cv_ph3_victory",
+  "isle_sp_defeat",
+  "isle_sp_ph1_defeat",
+  "isle_sp_ph1_extra",
+  "isle_sp_ph1_intro",
+  "isle_sp_ph1_victory",
+  "isle_sp_ph2_defeat",
+  "isle_sp_ph2_victory",
+  "isle_sp_ph3_victory",
+  "isle_sp_victory",
+  "bone_sp_ph3_defeat",
+  "isle_cv_ph3_defeat",
+  "covy_big_win",
+  "covy_win1",
+  "covy_win2",
+  "invasion_beginning",
+  "unsc_big_win",
+  "unsc_win1",
+  "unsc_win2",
+  "power_down",
+  "reinforcements",
+  "respawn_tick",
+  "alpha_under_attack",
+  "bravo_under_attack",
+  "charlie_under_attack"
+]);
+var MegaloSound = megaloSound.enum;
+
+// ../megalo/src/language-service/completion/suggest/top-level.ts
+var TOP_LEVEL_KEYWORDS = [
+  "base",
+  "include",
+  "localized_include",
+  "string_table",
+  "constants",
+  "variables",
+  "game_options",
+  "hud_widgets",
+  "loadout",
+  "loadout_palette",
+  "teams",
+  "engine_data",
+  "player_rating",
+  "map_permissions",
+  "game_stats",
+  "map_object",
+  "requisition_palette",
+  "trigger"
+];
+var TOP_LEVEL_NAMED_HEADER = {
+  trigger: snippetTabstop(1),
+  // Empty slot: the scope is chosen from suggest, not a `global` default.
+  variables: snippetTabstop(1),
+  loadout: snippetTabstop(1, "name"),
+  loadout_palette: snippetTabstop(1, "name"),
+  map_object: snippetTabstop(1, "name"),
+  requisition_palette: snippetTabstop(1, "name"),
+  // Empty slot too: an `english` default would filter out the other languages.
+  string_table: snippetTabstop(1)
+};
+
+// ../megalo/src/language-service/completion/block-closed.ts
+var TOP_LEVEL = new Set(TOP_LEVEL_KEYWORDS);
+
+// ../megalo/src/language-service/completion/context.ts
+var ELEMENT_KINDS_WITH_END = /* @__PURE__ */ new Set([
+  3 /* STRING_TABLE */,
+  4 /* CONSTANTS */,
+  5 /* VARIABLES */,
+  6 /* GAME_OPTIONS */,
+  7 /* HUD_WIDGETS */,
+  8 /* LOADOUT */,
+  9 /* LOADOUT_PALETTE */,
+  10 /* TEAMS */,
+  11 /* ENGINE_DATA */,
+  12 /* PLAYER_RATING */,
+  13 /* MAP_PERMISSIONS */,
+  14 /* GAME_STATS */,
+  15 /* MAP_OBJECT */,
+  16 /* REQUISITION_PALETTE */
+]);
+
+// ../megalo/src/frontend/intermediate-representation/game/game_engine_player_traits.ts
+var grenadeCountSetting = megaloEnum([
+  "none",
+  "default",
+  "1 frag",
+  "2 frag",
+  "3 frag",
+  "4 frag",
+  "1 plasma",
+  "2 plasma",
+  "3 plasma",
+  "4 plasma",
+  "1 each",
+  "2 each",
+  "3 each",
+  "4 each"
+]);
+var GrenadeCountSetting = grenadeCountSetting.enum;
+var vehicleUsage = megaloEnum([
+  "unchanged",
+  "none",
+  "passenger",
+  "driver",
+  "gunner",
+  "not_passenger",
+  "not_driver",
+  "not_gunner",
+  "full"
+]);
+var VehicleUsage = vehicleUsage.enum;
+var doubleJump = megaloEnum([
+  "disabled",
+  "enabled",
+  "triple"
+]);
+var DoubleJump = doubleJump.enum;
+var activeCamo = megaloEnum([
+  "off",
+  "on",
+  "poor",
+  "good",
+  "excellent",
+  "invisible"
+]);
+var ActiveCamo = activeCamo.enum;
+var waypointVisibility = megaloEnum([
+  "unchanged",
+  "off",
+  "allies",
+  "all"
+]);
+var WaypointVisibility = waypointVisibility.enum;
+var forcedChangeColor = megaloEnum([
+  "unchanged",
+  "off",
+  "red",
+  "blue",
+  "green",
+  "yellow",
+  "purple",
+  "orange",
+  "brown",
+  "pink",
+  "white",
+  "black",
+  "zombie",
+  "extra4"
+]);
+var ForcedChangeColor = forcedChangeColor.enum;
+var motionTrackerMode = megaloEnum([
+  "unchanged",
+  "off",
+  "allies",
+  "normal",
+  "enhanced"
+]);
+var MotionTrackerMode = motionTrackerMode.enum;
+
+// ../megalo/src/language-service/completion/elements/game_options.ts
+var OVERRIDE_NAMES = [
+  ...BUILT_IN_GAME_OPTION_NAMES,
+  ...PLAYER_TRAITS_OVERRIDE_OPTIONS,
+  "loadout_palette"
+];
+
+// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_hud_widgets.ts
+var hudWidgetPosition = megaloEnum([
+  "top_left",
+  "top_center",
+  "top_right",
+  "high_left",
+  "high_center",
+  "high_right",
+  "low_left",
+  "low_center",
+  "low_right",
+  "bottom_left",
+  "bottom_center",
+  "bottom_right"
+]);
+var HudWidgetPosition = hudWidgetPosition.enum;
+var hudMeterInputType = megaloEnum([
+  "none",
+  { name: "off", aliasOf: "none" },
+  "number",
+  "timer"
+]);
+var HUDMeterInputType = hudMeterInputType.enum;
+
+// ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_requisitions.ts
+var REQUISITION_PALETTE_BASELINES = [
+  "empty",
+  "spartan",
+  "elite",
+  "full"
+];
+var REQUISITION_ITEM_STATES = ["enabled", "disabled", "full"];
+
+// ../megalo/src/language-service/completion/elements/index.ts
+var NAMED_ELEMENTS = /* @__PURE__ */ new Set([
+  8 /* LOADOUT */,
+  9 /* LOADOUT_PALETTE */,
+  15 /* MAP_OBJECT */,
+  16 /* REQUISITION_PALETTE */
+]);
+var ELEMENTS_WITH_NESTED_BLOCKS = /* @__PURE__ */ new Set([
+  6 /* GAME_OPTIONS */,
+  10 /* TEAMS */
 ]);
 
 // ../megalo/src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_conditions.ts
@@ -16996,18 +17716,6 @@ var disposition = megaloEnum([
   "enemy"
 ]);
 var Disposition = disposition.enum;
-
-// ../megalo/src/language-service/completion/suggest/top-level.ts
-var TOP_LEVEL_NAMED_HEADER = {
-  trigger: snippetTabstop(1),
-  // Trailing space + `end`; scope is chosen from suggest, not a `global` default.
-  variables: " ",
-  loadout: snippetTabstop(1, "name"),
-  loadout_palette: snippetTabstop(1, "name"),
-  map_object: snippetTabstop(1, "name"),
-  requisition_palette: snippetTabstop(1, "name"),
-  string_table: snippetTabstop(1, "english")
-};
 
 // ../megalo/src/language-service/highlighting/emit.ts
 var emitLocation = (out, location, type, modifiers = []) => {
@@ -17497,19 +18205,17 @@ var highlightPlayerRating = (out, element) => {
 };
 
 // ../megalo/src/language-service/highlighting/elements/requisition_palette.ts
-var REQUISITION_BASELINE_KEYWORDS = ["enabled", "disabled"];
-var REQUISITION_ITEM_STATE_KEYWORDS = [
-  "available",
-  "unavailable",
-  "disabled"
-];
 var highlightRequisitionPalette = (out, element) => {
   emitElementKeyword(out, element.keywordLocation);
+  for (const location of element.baselineKeywords) {
+    emitLocation(out, location, "parameter");
+  }
   if (element.baseline !== void 0) {
-    highlightEnumKeyword(out, element.baseline, REQUISITION_BASELINE_KEYWORDS);
+    highlightEnumKeyword(out, element.baseline, REQUISITION_PALETTE_BASELINES);
   }
   for (const item of element.items) {
-    highlightEnumKeyword(out, item.state, REQUISITION_ITEM_STATE_KEYWORDS);
+    emitLocation(out, item.keywordLocation, "parameter");
+    highlightEnumKeyword(out, item.state, REQUISITION_ITEM_STATES);
   }
 };
 
@@ -18998,27 +19704,6 @@ var getSemanticTokens = (snapshot) => runWithHighlightContext(snapshot.version, 
   }
   return clipTokensToSource(snapshot.source, mergeTokens(out));
 });
-
-// ../megalo/src/version.ts
-function version(v, flavour) {
-  return { version: v, flavour };
-}
-var MEGALO_VERSIONS = {
-  // Halo: Reach
-  "107-mcc": version(107, "mcc"),
-  // December 3rd 2019 - MCC
-  "107": version(107),
-  // August 24th 2011 - 360 TU1
-  "106": version(106),
-  // July 24th 2010 - 360 Release
-  "73": version(73),
-  // May 2010 - 360 Beta
-  //"69": version(69),                // March 9th 2010 - Digsite Leak - rover.mglo
-  "49": version(49)
-  // February 2010 - 360 Alpha
-  //"41": version(41),                // January/February 2010 - Digsite Leak - ctf_pro.mglo
-  //"32": version(32),                // December 2009 - Digsite Leak - ctf-2flag.mglo
-};
 
 // .vitepress/megalo-code-html.ts
 var MEGALO_DEFAULT_CLASS = "megalo-text";

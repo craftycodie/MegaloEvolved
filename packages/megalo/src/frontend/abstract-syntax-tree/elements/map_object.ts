@@ -209,6 +209,24 @@ const parsePropertyValue = (
   anchor: Token,
   key: MapObjectPropertyKey
 ): MapObjectPropertyValueNode => {
+  const next = ctx.peekToken();
+  if (key !== "label" && (next === undefined || isEndToken(next))) {
+    // Leave `end` to close the block; `label` does this itself.
+    ctx.diagnostics.addError(
+      key === "team"
+        ? diagnosticMessages.expectedOneOf(
+            objectTeamFilter.names.map((name) => `'${name}'`),
+            next?.value ?? ""
+          )
+        : diagnosticMessages.expectedTokenKind(
+            key === "type" ? TokenKind.QuotedString : TokenKind.Integer,
+            next?.kind ?? TokenKind.None,
+            next?.value ?? ""
+          ),
+      anchor.location
+    );
+    return { kind: SyntaxKind.INVALID, location: anchor.location };
+  }
   switch (key) {
     case "label":
       return parseStringLiteralOrReference(ctx, anchor);
@@ -296,6 +314,9 @@ export const mapObjectParser = (
     keywordLocation: elementToken.location,
     filterName,
     properties,
-    location: elementToken.location,
+    location: locationSpan(
+      elementToken.location,
+      ctx.peekToken(-1)?.location ?? elementToken.location
+    ),
   };
 };

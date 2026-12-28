@@ -1,6 +1,16 @@
-export type RequisitionPaletteBaseline = "empty" | "spartan" | "elite" | "full";
+export const REQUISITION_PALETTE_BASELINES = [
+  "empty",
+  "spartan",
+  "elite",
+  "full",
+] as const;
 
-export type RequisitionItemState = "enabled" | "disabled" | "full";
+export type RequisitionPaletteBaseline =
+  (typeof REQUISITION_PALETTE_BASELINES)[number];
+
+export const REQUISITION_ITEM_STATES = ["enabled", "disabled", "full"] as const;
+
+export type RequisitionItemState = (typeof REQUISITION_ITEM_STATES)[number];
 
 export interface RequisitionPaletteItem {
   /** Numeric cost when present (`item "needler" 100`). */

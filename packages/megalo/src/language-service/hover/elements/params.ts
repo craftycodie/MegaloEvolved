@@ -156,14 +156,12 @@ export const elementParamHovers: readonly HoverContribution[] = [
   p("map_object", "user_data"),
   p("map_object", "min"),
 
-  p("requisition_palette", "baseline", "baseline {enabled|disabled}"),
+  p("requisition_palette", "baseline", "baseline {empty|spartan|elite|full}"),
   p(
     "requisition_palette",
     "item",
-    "item <name> {available|unavailable|disabled}"
+    "item <name> {enabled|disabled|full|<cost>}"
   ),
   p("requisition_palette", "enabled"),
   p("requisition_palette", "disabled"),
-  p("requisition_palette", "available"),
-  p("requisition_palette", "unavailable"),
 ];

@@ -569,6 +569,13 @@ export const suggestKeywords = (
   return items;
 };
 
+/** Show items in the given order; editors otherwise sort by label. */
+export const inListedOrder = (items: CompletionItem[]): CompletionItem[] =>
+  items.map((entry, index) => ({
+    ...entry,
+    sortText: String(index).padStart(3, "0"),
+  }));
+
 /**
  * Accepting this item should hop into the blank body of an already-inserted
  * `header / indent / end` block (and reopen suggest there).
@@ -620,24 +627,6 @@ export const withBlockEndSnippet = (
 /** Build a snippet tabstop like ` ${1:name}` without tripping curly-in-string lint. */
 export const snippetTabstop = (index: number, placeholder = ""): string =>
   placeholder === "" ? ` $${""}{${index}}` : ` $${""}{${index}:${placeholder}}`;
-
-/** True when the next non-empty line after `offset` is a block `end`. */
-export const followingLineClosesBlock = (
-  source: string,
-  offset: number
-): boolean => {
-  const newline = source.indexOf("\n", offset);
-  if (newline === -1) {
-    return false;
-  }
-  for (const line of source.slice(newline + 1).split("\n")) {
-    if (line.trim() === "") {
-      continue;
-    }
-    return line.trim() === "end";
-  }
-  return false;
-};
 
 export const suggestEnum = (
   ctx: SuggestCtx,

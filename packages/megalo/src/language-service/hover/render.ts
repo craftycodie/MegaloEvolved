@@ -5,6 +5,7 @@ import {
   VariableScope,
   VariableType,
 } from "src/frontend/symbol-table";
+import { docsUrlForContribution } from "src/language-service/hover/docs";
 import type { HoverContribution } from "src/language-service/hover/types";
 import { hoverMessageKey, translateHover } from "src/localization/hover";
 
@@ -33,6 +34,10 @@ export const renderContributionMarkdown = (
       );
       lines.push(`- \`${name}\` — ${detail}`);
     }
+  }
+  const docsUrl = docsUrlForContribution(contribution);
+  if (docsUrl !== undefined) {
+    lines.push("", `[${translateHover("ui.docs")}](${docsUrl})`);
   }
   return lines.join("\n");
 };

@@ -6,6 +6,7 @@ import {
   isSameLineAs,
 } from "src/language-service/completion/elements/property";
 import {
+  inListedOrder,
   ObjectListType,
   ParameterType,
   suggestEnum,
@@ -29,9 +30,7 @@ const completeValue = (
       return suggestObjectList(ctx, ObjectListType.Objects, { quoted: true });
     case "team":
       return suggestEnum(ctx, objectTeamFilter);
-    case "user_data":
-    case "min":
-      return suggestTyped(ctx, ParameterType.Integer);
+    // `user_data` and `min` only take a literal integer.
     default:
       return [];
   }
@@ -50,8 +49,18 @@ export const completeMapObject = (
   if (focus?.kind === "value") {
     return completeValue(ctx, focus.key);
   }
-  return [
+  const used = new Set<string>(
+    element.properties.map((property) => property.key)
+  );
+  if (focus?.kind === "key") {
+    used.delete(focus.key);
+  }
+  return inListedOrder([
+    ...suggestKeywords(
+      ctx,
+      MAP_OBJECT_PROPERTY_KEYS.filter((key) => !used.has(key)),
+      "property"
+    ),
     ...suggestKeywords(ctx, ["end"], "keyword"),
-    ...suggestKeywords(ctx, MAP_OBJECT_PROPERTY_KEYS, "property"),
-  ];
+  ]);
 };

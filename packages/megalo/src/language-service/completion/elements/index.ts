@@ -2,6 +2,7 @@ import {
   type ASTElementNode,
   ElementKind,
 } from "src/frontend/abstract-syntax-tree/elements";
+import { enclosingBlocksAreClosed } from "src/language-service/completion/block-closed";
 import { completeBase } from "src/language-service/completion/elements/base";
 import { completeConstants } from "src/language-service/completion/elements/constants";
 import { completeEngineData } from "src/language-service/completion/elements/engine_data";
@@ -15,6 +16,7 @@ import { completeLocalizedInclude } from "src/language-service/completion/elemen
 import { completeMapObject } from "src/language-service/completion/elements/map_object";
 import { completeMapPermissions } from "src/language-service/completion/elements/map_permissions";
 import { completePlayerRating } from "src/language-service/completion/elements/player_rating";
+import { isSameLineAs } from "src/language-service/completion/elements/property";
 import { completeRequisitionPalette } from "src/language-service/completion/elements/requisition_palette";
 import { completeStringTable } from "src/language-service/completion/elements/string_table";
 import { completeTeams } from "src/language-service/completion/elements/teams";
@@ -42,10 +44,41 @@ const withElementParamDocs = (
   });
 };
 
-/** Dispatch element-body completions for a top-level AST element. */
+/** Blocks whose header line takes a new name, so there is nothing to suggest. */
+const NAMED_ELEMENTS = new Set<ElementKind>([
+  ElementKind.LOADOUT,
+  ElementKind.LOADOUT_PALETTE,
+  ElementKind.MAP_OBJECT,
+  ElementKind.REQUISITION_PALETTE,
+]);
+
+/** Elements whose body holds further `end`-closed blocks. */
+const ELEMENTS_WITH_NESTED_BLOCKS = new Set<ElementKind>([
+  ElementKind.GAME_OPTIONS,
+  ElementKind.TEAMS,
+]);
+
+/** Element-body completions for a top-level AST element. */
 export const completeElement = (
   ctx: ElementCompletionContext
 ): CompletionItem[] => {
+  const { element, offset, snapshot } = ctx;
+  if (
+    NAMED_ELEMENTS.has(element.elementKind) &&
+    isSameLineAs(snapshot, offset, element.keywordLocation)
+  ) {
+    return [];
+  }
+  const items = dispatchElement(ctx);
+  // Don't offer a second `end`: with an empty body it is easy to accept.
+  return !ELEMENTS_WITH_NESTED_BLOCKS.has(element.elementKind) &&
+    items.some((entry) => entry.label === "end") &&
+    enclosingBlocksAreClosed(snapshot, offset)
+    ? items.filter((entry) => entry.label !== "end")
+    : items;
+};
+
+const dispatchElement = (ctx: ElementCompletionContext): CompletionItem[] => {
   const element: ASTElementNode = ctx.element;
   let items: CompletionItem[];
   switch (element.elementKind) {

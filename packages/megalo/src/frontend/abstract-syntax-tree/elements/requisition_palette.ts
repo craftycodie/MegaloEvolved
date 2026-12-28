@@ -51,6 +51,7 @@ export type RequisitionPaletteItemStateNode =
   | ASTErrorNode;
 
 export interface RequisitionPaletteItemNode {
+  keywordLocation: SourceCodeLocation;
   location: SourceCodeLocation;
   name: RequisitionPaletteItemNameNode;
   state: RequisitionPaletteItemStateNode;
@@ -60,6 +61,8 @@ export type RequisitionPaletteElementNode =
   ASTElementBase<ElementKind.REQUISITION_PALETTE> & {
     name: RequisitionPaletteNameNode;
     baseline?: RequisitionPaletteBaselineNode;
+    /** Every `baseline` keyword; the last one's value is used. */
+    baselineKeywords: SourceCodeLocation[];
     items: RequisitionPaletteItemNode[];
   };
 
@@ -99,10 +102,36 @@ const parsePaletteName = (
   };
 };
 
+/** The block's `end` (or the end of the file) comes where a value should be. */
+const isValueMissing = (ctx: ParserContext): boolean => {
+  const next = ctx.peekToken();
+  return next === undefined || isEndToken(next);
+};
+
+const missingValue = (
+  ctx: ParserContext,
+  expected: TokenKind,
+  location: SourceCodeLocation
+): ASTErrorNode => {
+  const next = ctx.peekToken();
+  ctx.diagnostics.addError(
+    diagnosticMessages.expectedTokenKind(
+      expected,
+      next?.kind ?? TokenKind.None,
+      next?.value ?? ""
+    ),
+    location
+  );
+  return { kind: SyntaxKind.INVALID, location };
+};
+
 const parseItemName = (
   ctx: ParserContext,
   anchor: Token
 ): RequisitionPaletteItemNameNode => {
+  if (isValueMissing(ctx)) {
+    return missingValue(ctx, TokenKind.QuotedString, anchor.location);
+  }
   const objectListNode = tryParseParameterValue(
     ctx,
     ObjectListParameter(ObjectListType.Objects)
@@ -138,6 +167,9 @@ const parseItemState = (
   ctx: ParserContext,
   anchor: Token
 ): RequisitionPaletteItemStateNode => {
+  if (isValueMissing(ctx)) {
+    return missingValue(ctx, TokenKind.Identifier, anchor.location);
+  }
   const token = ctx.peekToken();
   if (token?.kind === TokenKind.Integer) {
     const integerToken = ctx.getToken();
@@ -175,6 +207,9 @@ const parseBaseline = (
   ctx: ParserContext,
   anchor: Token
 ): RequisitionPaletteBaselineNode => {
+  if (isValueMissing(ctx)) {
+    return missingValue(ctx, TokenKind.Identifier, anchor.location);
+  }
   const token = ctx.getToken();
   if (token.kind === TokenKind.Identifier) {
     return {
@@ -207,12 +242,15 @@ const parseItem = (
   const state = parseItemState(ctx, elementToken);
 
   return {
+    keywordLocation: itemKeyword.location,
     name,
     state,
     location: {
       type: SourceLocationType.SOURCE_CODE,
       start: itemKeyword.location.start,
-      end: state.location.end,
+      // Error nodes sit on the element keyword, before the item.
+      end: ([state, name].find((node) => !isAstErrorNode(node)) ?? itemKeyword)
+        .location.end,
     },
   };
 };
@@ -223,6 +261,7 @@ export const requisitionPaletteParser = (
 ): RequisitionPaletteElementNode => {
   const name = parsePaletteName(ctx, elementToken);
   let baseline: RequisitionPaletteBaselineNode | undefined;
+  const baselineKeywords: SourceCodeLocation[] = [];
   const items: RequisitionPaletteItemNode[] = [];
 
   while (ctx.hasMore()) {
@@ -239,6 +278,7 @@ export const requisitionPaletteParser = (
         keywordLocation: elementToken.location,
         name,
         baseline,
+        baselineKeywords,
         items,
         location: locationSpan(elementToken.location, endToken.location),
       };
@@ -250,6 +290,7 @@ export const requisitionPaletteParser = (
     }
 
     if (keyword.value === "baseline") {
+      baselineKeywords.push(keyword.location);
       baseline = parseBaseline(ctx, elementToken);
       continue;
     }
@@ -278,7 +319,11 @@ export const requisitionPaletteParser = (
     keywordLocation: elementToken.location,
     name,
     baseline,
+    baselineKeywords,
     items,
-    location: elementToken.location,
+    location: locationSpan(
+      elementToken.location,
+      ctx.peekToken(-1)?.location ?? elementToken.location
+    ),
   };
 };

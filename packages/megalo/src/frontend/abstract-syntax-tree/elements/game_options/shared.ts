@@ -17,6 +17,23 @@ export const isEndToken = (token: Token | undefined): boolean =>
 export const locationSpan = spanSourceCodeLocations;
 
 /**
+ * Consume the name after a block keyword. An `end` on a later line closes the
+ * block rather than naming it, so it is left in place and an empty token is
+ * returned. (`loadout end` on one line does name the loadout `end`.)
+ */
+export const takeBlockName = (ctx: ParserContext, keyword: Token): Token => {
+  const next = ctx.peekToken();
+  if (
+    next !== undefined &&
+    isEndToken(next) &&
+    next.location.start.line !== keyword.location.start.line
+  ) {
+    return { kind: TokenKind.None, value: "", location: keyword.location };
+  }
+  return ctx.getToken();
+};
+
+/**
  * Tokens that start (or close) the next `game_options` entry in the parent
  * production — FOLLOW set for entry operands. Not a claim that these names
  * are reserved globally; they just belong to the parent here.

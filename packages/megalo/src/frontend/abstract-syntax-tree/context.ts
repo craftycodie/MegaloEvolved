@@ -3,6 +3,7 @@ import {
   type Diagnostics,
   type SourceCodeLocation,
   SourceLocationType,
+  type SourcePosition,
 } from "src/diagnostics";
 import { diagnosticMessages } from "src/diagnostics/messages";
 import { EngineDataParserRepository } from "src/frontend/abstract-syntax-tree/elements/engine_data";
@@ -73,8 +74,37 @@ export class ParserContext {
     this.conditionParserRepository = new ConditionParserRepository(frontend);
   }
 
+  /**
+   * Consume the next token. At the end of the input this is an empty
+   * `TokenKind.None` token, so half-typed source is reported as an error
+   * instead of crashing the parser.
+   */
   public getToken(): Token {
-    return this.tokens[this.tokenIndex++];
+    const token = this.tokens[this.tokenIndex];
+    if (token === undefined) {
+      return this.endOfInputToken();
+    }
+    this.tokenIndex += 1;
+    return token;
+  }
+
+  private endOfInputToken(): Token {
+    const last = this.tokens.at(-1)?.location;
+    const start: SourcePosition = last?.end ?? {
+      localOffset: 0,
+      absoluteOffset: 0,
+      line: 1,
+      column: 1,
+    };
+    return {
+      kind: TokenKind.None,
+      value: "",
+      location: {
+        ...(last ?? { type: SourceLocationType.SOURCE_CODE }),
+        start,
+        end: start,
+      },
+    };
   }
 
   public peekToken(offset = 0): Token | undefined {
