@@ -26,6 +26,7 @@ import { applyMetadata } from "src/frontend/intermediate-representation/postproc
 import { applyVariableMetadata } from "src/frontend/intermediate-representation/postprocessing/applyVariableMetadata";
 import { assertMccTeamColorOverrides } from "src/frontend/intermediate-representation/postprocessing/assertMccTeamColorOverrides";
 import { assertDynamicStringTokens } from "src/frontend/intermediate-representation/preprocessing/assertDynamicStringTokens";
+import { assertStringReplacementTokens } from "src/frontend/intermediate-representation/preprocessing/assertStringReplacementTokens";
 import { buildVariableSlotMap } from "src/frontend/intermediate-representation/preprocessing/symbols";
 import type { ObjectLists } from "src/frontend/object-lists";
 
@@ -103,6 +104,7 @@ export class Lowerer {
     };
 
     assertDynamicStringTokens(this.frontend, ast, diagnostics);
+    assertStringReplacementTokens(ast.symbolTable, diagnostics);
 
     // Base element always goes first.
     for (const element of ast.elements) {

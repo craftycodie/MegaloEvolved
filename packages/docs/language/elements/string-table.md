@@ -51,6 +51,14 @@ String table for language english already has a string for token foo defined
 
 Shipped Reach scripts avoid this by defining each symbol once across their include tree. Re-defining a symbol in a later block or include is a compile error, not a silent override.
 
+## Replacement tokens across languages
+
+When a string is defined in more than one language, every translation must use the same replacement tokens (`%n`, `%p`, `%t`, `%o`, `%s`) in the same order. Other `%` letters and `%%` don't count. The check only covers strings the script uses, and each translation is compared with english (or the first declared language when there is no english).
+
+```text
+String (kills) has different replacement tokens for language japanese than for other languages
+```
+
 ## Base-derived scripts
 
 `string_table` and string [`include`](/language/elements/include) directives can appear in [base-derived scripts](/language/base-files) to add localized strings.

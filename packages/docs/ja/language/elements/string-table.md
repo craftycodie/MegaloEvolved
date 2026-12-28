@@ -51,6 +51,14 @@ String table for language english already has a string for token foo defined
 
 出荷 Reach スクリプトは、include ツリー全体で各記号を一度だけ定義してこれを避けます。後続ブロックや include での記号の再定義は、黙っての上書きではなくコンパイルエラーです。
 
+## 言語間の置換トークン
+
+文字列を複数の言語で定義する場合、すべての翻訳で同じ置換トークン（`%n`、`%p`、`%t`、`%o`、`%s`）を同じ順序で使う必要があります。それ以外の `%` の文字と `%%` は数えません。チェックはスクリプトで使われる文字列のみが対象で、各翻訳は english（english がなければ最初に宣言した言語）と比較されます。
+
+```text
+String (kills) has different replacement tokens for language japanese than for other languages
+```
+
 ## ベース派生スクリプト
 
 `string_table` と文字列の [`include`](/ja/language/elements/include) ディレクティブは、[ベース派生スクリプト](/ja/language/base-files) に現れてローカライズ文字列を追加できます。

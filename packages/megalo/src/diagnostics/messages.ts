@@ -521,6 +521,11 @@ export const diagnosticMessages = {
     });
   },
 
+  // MegaloEdit.exe: String ({0}) has different replacement tokens for language {1} than for other languages
+  stringReplacementTokensDiffer(name: string, language: string): string {
+    return translate("string_replacement_tokens_differ", { name, language });
+  },
+
   objectSetScaleFloatNotSupported(versionLabel: string): string {
     return translate("object_set_scale_float_not_supported", { versionLabel });
   },

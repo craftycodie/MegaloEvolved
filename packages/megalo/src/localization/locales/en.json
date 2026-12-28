@@ -71,6 +71,7 @@
   "timer_variables_must_be_networked": "Timer variables must be networked",
   "option_default_out_of_range": "Default value '{{value}}' is not in the range [{{min}}, {{max}}]",
   "ranged_option_min_greater_than_max": "Minimum value '{{min}}' is greater than maximum value '{{max}}'",
+  "string_replacement_tokens_differ": "String ({{name}}) has different replacement tokens for language {{language}} than for other languages",
   "option_default_not_in_values": "Default value was not found in the list of values.",
   "too_many_option_values": "Too many values for user-defined option {{name}}; max is {{max}}",
   "option_value_out_of_range": "Option value {{value}} was outside the valid range[{{min}}, {{max}}]",
