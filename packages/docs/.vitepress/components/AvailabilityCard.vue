@@ -17,6 +17,12 @@ const thinkImage = `${base}images/icons/mega-think.png`;
 
 type GameKey = "reach" | "halo4" | "h2a";
 
+/**
+ * Games MegaloEvolved supports. Pages may still state Halo 4 / H2A
+ * availability; add the key here to show it again.
+ */
+const SUPPORTED_GAMES: ReadonlySet<GameKey> = new Set<GameKey>(["reach"]);
+
 const GAME_ICONS: Record<GameKey, string> = {
   reach: `${base}images/icons/game-reach.png`,
   halo4: `${base}images/icons/game-h4.png`,
@@ -71,7 +77,7 @@ const gameRows = computed(() => {
     });
   }
 
-  return rows;
+  return rows.filter((row) => SUPPORTED_GAMES.has(row.key));
 });
 
 const resolvedVariant = computed((): ChipVariant => {

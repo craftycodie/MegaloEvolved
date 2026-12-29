@@ -12,13 +12,12 @@ Compile-time limits including trigger count are listed under **Limits** on each 
 ## Syntax
 
 ```
-trigger <kind> [<name>]
+trigger <kind>
 	[<conditions and actions>]
 end
 ```
 
 - **kind** — determines the execution context (see [Trigger kinds](#trigger-kinds))
-- **name** — optional; unique within the script. When omitted, the trigger is anonymous.
 
 ```megalo
 trigger initialization
@@ -35,24 +34,39 @@ trigger bro_spawn_location
 end
 ```
 
-## Trigger kinds
+## Trigger kinds {#trigger-kinds}
 
-The kind controls which implicit context variables are available and how often the trigger runs.
+The kind controls which context variables are available, how often the trigger runs, and how many a script may have.
 
-| Kind | Context variable | Runs… |
-|------|-----------------|-------|
-| `general` | (none) | Once per tick, globally |
-| `player` | `current_player` | Once per player, per tick |
-| `random_player` | `current_player` | Once per tick, for a random player |
-| `team` | `current_team` | Once per team, per tick |
-| `object` | `current_object` | Once per object, per tick |
-| `initialization` | (none) | Once when the variant loads |
-| `local_initialization` | (none) | Once per machine at load |
-| `host_migration` | (none) | After host migration |
-| `double_migration` | (none) | After double host migration |
-| `object_death` | `current_object` | When a bound object is destroyed |
-| `local` | (none) | Local-only scope |
-| `pregame` | (none) | During lobby / pre-game phase |
+| Kind | Context variables | Runs… | Per script |
+|------|-----------------|-------|-------|
+| `general` | (none) | Once per tick, globally | Any number |
+| `player` | `current_player` | Once per player, per tick | Any number |
+| `random_player` | `current_player` | Once per tick, for a random player | Any number |
+| `team` | `current_team` | Once per team, per tick | Any number |
+| `object` | `current_object` | Once per object, per tick | Any number |
+| [`<map_object name>`](#object-filter-triggers) | `current_object` | Once per matching object, per tick | Any number |
+| `initialization` | (none) | Once when the variant loads | **One** |
+| `local_initialization` | (none) | Once per machine at load | **One** |
+| `host_migration` | (none) | After host migration | **One** |
+| `double_migration` | (none) | After double host migration ([106](/versions/106/) and later) | **One** |
+| `object_death` | `object_death_*` | When an object is destroyed | **One** |
+| `local` | (none) | On every machine, including clients ([restricted](#local-triggers)) | **One** |
+| `pregame` | (none) | During lobby / pre-game phase ([restricted](#pregame-triggers)) | **One** |
+
+In an `object_death` trigger, `object_death_*` stands for `object_death_dead_object`, `object_death_killing_object`, `object_death_killing_player` and `object_death_damage_type`.
+
+Using a context variable outside its kind of trigger is a compile error. `for_each player`, `for_each team` and `for_each object` provide the same variables as the matching trigger kind.
+
+### One per script {#one-per-script}
+
+A script can have at most one each of `initialization`, `local_initialization`, `host_migration`, `double_migration`, `object_death`, `local` and `pregame`. The engine stores a single index for each of these kinds, so a second one would never run. The compiler reports it instead:
+
+```
+Limit of 1 local trigger per game engine
+```
+
+Put everything for that event in the one trigger, using [`begin`](/language/elements/begin) blocks (MCC) or `for_each general` to keep conditions separate.
 
 ### Object-filter triggers
 
@@ -96,13 +110,7 @@ end
 
 **Capacity** — A script may contain at most **512** conditions and **1024** actions across all triggers.
 
-**`temporary` in pregame** — `temporary` declarations are not allowed inside `pregame` triggers.
-
-**Numbers in pregame** — a `pregame` trigger can only use literals, `constants`, script options, built-in game options (such as `teams_enabled` or `score_to_win_round`) and `symmetric_gametype` as numbers. Number variables (even `local` ones), member numbers such as `score`, and `round_index` are not allowed.
-
-**`for_each` in pregame** — inside a `pregame` trigger, only `for_each general` is allowed; iterating players, teams, objects or an object filter is an error.
-
-**Writes in `local` and `pregame`** — inside a `local` or `pregame` trigger (including nested `begin` / `for_each`), only variables declared `local` and temporaries can be written. Networked variables, built-ins such as `score`, and timers can only be read. Team variables count as networked unless declared `temporary` ([Megalo Headache #4](/language/megalo-headaches#4-local-has-no-effect-on-team-variables)).
+**Restricted triggers** — `local` and `pregame` triggers only allow some actions and variables. See [Local triggers](#local-triggers) and [Pregame triggers](#pregame-triggers).
 
 **`begin` / `end`** — Explicit sub-blocks implement if/elseif-style branching. See [begin](/language/elements/begin).
 
@@ -130,18 +138,7 @@ trigger player
 end
 ```
 
-## Interval
-
-By default, triggers run every tick. An `interval` line limits execution frequency:
-
-```megalo
-trigger general
-	interval 5
-	; runs once every 5 seconds instead of every tick
-end
-```
-
-## for_each sub-triggers
+## for_each sub-triggers {#for_each-sub-triggers}
 
 The `action for_each` statement embeds a nested trigger body that runs once per target:
 
@@ -195,13 +192,56 @@ end
 
 See [Variable model — Temporary variables](/language/variable-model#temporary-variables).
 
-## Special triggers
+## Local triggers {#local-triggers}
+
+A `local` trigger runs on every machine, not just the host. It can read any game state, but it can't change anything the host is responsible for. These rules also apply inside nested `begin` and `for_each` blocks.
+
+**Actions** — only the actions below are allowed. Anything else, such as `set_score`, `create_object` or `timer_reset`, is a compile error.
+
+| Megalo version | Allowed actions |
+|------|------|
+| All versions | [`device_get_position`](/language/actions/device-get-position), [`device_get_power`](/language/actions/device-get-power), [`for_each`](/language/actions/for-each), [`get_player_holding_object`](/language/actions/get-player-holding-object), [`hud_post_message`](/language/actions/hud-post-message), [`hud_widget_set_visibility`](/language/actions/hud-widget-set-visibility), [`object_get_distance`](/language/actions/object-get-distance), [`object_get_orientation`](/language/actions/object-get-orientation), [`object_get_shield`](/language/actions/object-get-shield), [`object_get_velocity`](/language/actions/object-get-velocity), [`play_sound`](/language/actions/play-sound), [`player_get_fireteam_index`](/language/actions/player-get-fireteam-index), [`player_get_place`](/language/actions/player-get-place), [`player_get_vehicle`](/language/actions/player-get-vehicle), [`print_variable`](/language/actions/print-variable), [`random`](/language/actions/random), [`saved_film_insert_marker`](/language/actions/saved-film-insert-marker), [`set`](/language/actions/set), [`team_get_place`](/language/actions/team-get-place) |
+| [73](/versions/73/) and later | [`debug_force_player_view_count`](/language/actions/debug-force-player-view-count), [`object_get_health`](/language/actions/object-get-health), [`player_get_equipment`](/language/actions/player-get-equipment), [`player_pick_up_weapon`](/language/actions/player-pick-up-weapon) |
+| [106](/versions/106/) and later | [`biped_drop_weapon`](/language/actions/biped-drop-weapon), [`biped_give_weapon`](/language/actions/biped-give-weapon), [`game_grief_record_custom_penalty`](/language/actions/game-grief-record-custom-penalty), [`object_face_object`](/language/actions/object-face-object), [`object_set_orientation`](/language/actions/object-set-orientation), [`set_scenario_interpolator_state`](/language/actions/set-scenario-interpolator-state) |
+| [107 (MCC)](/versions/107-mcc/) only | [`begin`](/language/elements/begin), [`get_button_time`](/language/actions/get-button-time), [`hide_object`](/language/actions/hide-object), [`hs_function_call`](/language/actions/hs-function-call), [`set_player_respawn_vehicle`](/language/actions/set-player-respawn-vehicle), [`set_team_respawn_vehicle`](/language/actions/set-team-respawn-vehicle) |
+
+The compiler doesn't check actions that only exist in pre-release builds, such as `give_weapon`.
+
+**Writes** — only variables declared `local` and temporaries can be written, whether by `set` or as the output of another action. Networked variables, built-ins such as `score`, and timers can only be read. Team variables always count as networked unless declared `temporary` ([Megalo Headache #4](/language/megalo-headaches#4-local-has-no-effect-on-team-variables)).
+
+```megalo
+variables player
+	local number shield 0
+end
+
+trigger local
+	action for_each player
+		action object_get_shield current_player current_player.shield
+	end
+end
+```
+
+## Pregame triggers {#pregame-triggers}
+
+A `pregame` trigger runs during the lobby phase, before the game starts. These rules also apply inside nested blocks.
+
+- **Actions** — only [`set`](/language/actions/set), [`for_each`](/language/actions/for-each) and, on [107 (MCC)](/versions/107-mcc/), [`begin`](/language/elements/begin).
+- **`for_each`** — only `for_each general`. Iterating players, teams, objects or an object filter is an error.
+- **Numbers** — only literals, `constants`, script options, built-in game options (such as `teams_enabled` or `score_to_win_round`) and `symmetric_gametype`. Number variables (even `local` ones), member numbers such as `score`, and `round_index` are not allowed.
+- **`temporary`** — not allowed.
+- **Writes** — the [local trigger rules](#local-triggers) apply here too. In practice the number to set is `symmetric_gametype`, which can only be written in a `pregame` trigger.
+
+```megalo
+trigger pregame
+	condition if teams_enabled == 0
+	action set symmetric_gametype set_to 1
+end
+```
+
+## Setup and migration triggers
 
 - **`initialization`** — runs once when the gametype loads. Used for setup before gameplay (objectives, timers, intro sounds).
 - **`host_migration`** — runs after the host changes mid-game. Used to restore state lost during migration.
-- **`pregame`** — runs during the lobby phase. Only a whitelisted subset of conditions and actions is valid; `temporary` is not allowed.
-
-A script can have at most one each of `local`, `pregame`, `initialization`, `local_initialization`, `host_migration`, `double_migration` and `object_death`. The engine stores a single index per kind, so a second one would never run.
 
 ```megalo
 trigger initialization

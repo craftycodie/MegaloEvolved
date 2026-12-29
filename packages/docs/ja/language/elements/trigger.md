@@ -12,13 +12,14 @@
 ## 構文
 
 ```
-trigger <kind> [<name>]
+trigger <kind>
 	[<conditions and actions>]
 end
 ```
 
 - **kind** — 実行コンテキストを決める（[トリガーの種類](#trigger-kinds) を参照）
-- **name** — 任意。スクリプト内で一意。省略すると匿名トリガー。
+
+トリガーに固有の名前はありません。ヘッダー行で種類の後に他のものは書けません。
 
 ```megalo
 trigger initialization
@@ -35,26 +36,41 @@ trigger bro_spawn_location
 end
 ```
 
-## トリガーの種類
+## トリガーの種類 {#trigger-kinds}
 
-種類は、どの暗黙コンテキスト変数が使えるかと、トリガーの実行頻度を制御します。
+種類は、どのコンテキスト変数が使えるか、トリガーの実行頻度、スクリプトに置ける数を決めます。
 
-| 種類 | コンテキスト変数 | 実行タイミング |
-|------|-----------------|-------|
-| `general` | （なし） | 毎ティック 1 回、グローバル |
-| `player` | `current_player` | プレイヤーごと、毎ティック |
-| `random_player` | `current_player` | 毎ティック 1 回、ランダムなプレイヤー |
-| `team` | `current_team` | チームごと、毎ティック |
-| `object` | `current_object` | オブジェクトごと、毎ティック |
-| `initialization` | （なし） | バリアント読み込み時に 1 回 |
-| `local_initialization` | （なし） | 読み込み時にマシンごと 1 回 |
-| `host_migration` | （なし） | ホスト移行の後 |
-| `double_migration` | （なし） | 二重ホスト移行の後 |
-| `object_death` | `current_object` | 束縛されたオブジェクトが破壊されたとき |
-| `local` | （なし） | ローカル専用スコープ |
-| `pregame` | （なし） | ロビー／試合前フェーズ中 |
+| 種類 | コンテキスト変数 | 実行タイミング | スクリプトごとの数 |
+|------|-----------------|-------|-------|
+| `general` | （なし） | 毎ティック 1 回、グローバル | 制限なし |
+| `player` | `current_player` | プレイヤーごと、毎ティック | 制限なし |
+| `random_player` | `current_player` | 毎ティック 1 回、ランダムなプレイヤー | 制限なし |
+| `team` | `current_team` | チームごと、毎ティック | 制限なし |
+| `object` | `current_object` | オブジェクトごと、毎ティック | 制限なし |
+| [`<map_object 名>`](#object-filter-triggers) | `current_object` | 一致するオブジェクトごと、毎ティック | 制限なし |
+| `initialization` | （なし） | バリアント読み込み時に 1 回 | **1 つ** |
+| `local_initialization` | （なし） | 読み込み時にマシンごと 1 回 | **1 つ** |
+| `host_migration` | （なし） | ホスト移行の後 | **1 つ** |
+| `double_migration` | （なし） | 二重ホスト移行の後（[106](/ja/versions/106/) 以降） | **1 つ** |
+| `object_death` | `object_death_*` | オブジェクトが破壊されたとき | **1 つ** |
+| `local` | （なし） | クライアントを含むすべてのマシンで（[制限あり](#local-triggers)） | **1 つ** |
+| `pregame` | （なし） | ロビー／試合前フェーズ中（[制限あり](#pregame-triggers)） | **1 つ** |
 
-### オブジェクトフィルタトリガー
+`object_death` トリガーの `object_death_*` は、`object_death_dead_object`、`object_death_killing_object`、`object_death_killing_player`、`object_death_damage_type` を指します。
+
+コンテキスト変数を対応する種類のトリガー以外で使うとコンパイルエラーです。`for_each player`、`for_each team`、`for_each object` では、同じ種類のトリガーと同じ変数が使えます。
+
+### スクリプトに 1 つまで {#one-per-script}
+
+`initialization`、`local_initialization`、`host_migration`、`double_migration`、`object_death`、`local`、`pregame` は、それぞれスクリプトに 1 つまでです。エンジンは種類ごとに 1 つのインデックスしか保持しないため、2 つ目は実行されません。コンパイラは次のエラーを報告します。
+
+```
+Limit of 1 local trigger per game engine
+```
+
+そのイベントの処理は 1 つのトリガーにまとめ、条件を分けるには [`begin`](/ja/language/elements/begin) ブロック（MCC）または `for_each general` を使います。
+
+### オブジェクトフィルタトリガー {#object-filter-triggers}
 
 トリガーの種類が [`map_object`](/ja/language/elements/map-object) のラベル名のとき、トリガーはマップ上の一致するオブジェクトごとに 1 回実行され、`current_object` がそのオブジェクトに設定されます。
 
@@ -71,7 +87,7 @@ end
 
 これは、そのラベルまたは型に一致するオブジェクトにフィルタした `object` 種トリガーと等価です。
 
-## アクションスコープ
+## アクションスコープ {#action-scope}
 
 `trigger` ブロックと `action for_each` サブトリガー内では、本体は **アクションスコープ** です。有効なキーワードは次だけです。
 
@@ -96,13 +112,7 @@ end
 
 **容量** — スクリプト全体で条件は最大 **512**、アクションは最大 **1024** です。
 
-**`pregame` 内の `temporary`** — `pregame` トリガー内では `temporary` 宣言は許可されません。
-
-**`pregame` 内の数値** — `pregame` トリガーで数値として使えるのは、リテラル、`constants`、スクリプトのオプション、組み込みのゲームオプション（`teams_enabled` や `score_to_win_round` など）、`symmetric_gametype` だけです。数値変数（`local` も含む）、`score` などのメンバー数値、`round_index` は使えません。
-
-**`pregame` 内の `for_each`** — `pregame` トリガー内では `for_each general` しか使えません。プレイヤー、チーム、オブジェクト、オブジェクトフィルターの反復はエラーです。
-
-**`local` / `pregame` 内での書き込み** — `local` または `pregame` トリガー内（ネストした `begin` / `for_each` を含む）では、`local` と宣言された変数と temporary にしか書き込めません。ネットワーク変数、`score` などの組み込み変数、タイマーは読み取りのみです。チーム変数は `temporary` でない限りネットワーク変数として扱われます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。
+**制限のあるトリガー** — `local` と `pregame` トリガーでは、一部のアクションと変数しか使えません。[ローカルトリガー](#local-triggers) と [pregame トリガー](#pregame-triggers) を参照。
 
 **`begin` / `end`** — 明示的なサブブロックは if/elseif 風の分岐を実装します。[begin](/ja/language/elements/begin) を参照。
 
@@ -130,18 +140,7 @@ trigger player
 end
 ```
 
-## インターバル
-
-既定ではトリガーは毎ティック実行されます。`interval` 行で実行頻度を制限できます。
-
-```megalo
-trigger general
-	interval 5
-	; runs once every 5 seconds instead of every tick
-end
-```
-
-## for_each サブトリガー
+## for_each サブトリガー {#for_each-sub-triggers}
 
 `action for_each` 文は、ターゲットごとに 1 回走る入れ子のトリガー本体を埋め込みます。
 
@@ -178,7 +177,7 @@ action for_each invasion_objective
 end
 ```
 
-## 一時変数
+## 一時変数 {#temporary-variables}
 
 一時変数はトリガーの先頭、または `for_each` や `begin` ブロック内で宣言できます。
 
@@ -195,13 +194,56 @@ end
 
 [変数モデル — 一時変数](/ja/language/variable-model#temporary-variables) を参照。
 
-## 特殊なトリガー
+## ローカルトリガー {#local-triggers}
+
+`local` トリガーはホストだけでなく、すべてのマシンで実行されます。ゲームの状態は何でも読み取れますが、ホストが管理するものは変更できません。以下の規則は、ネストした `begin` と `for_each` ブロック内にも適用されます。
+
+**アクション** — 使えるのは次のアクションだけです。`set_score`、`create_object`、`timer_reset` など、それ以外はコンパイルエラーです。
+
+| Megalo バージョン | 使えるアクション |
+|------|------|
+| すべてのバージョン | [`device_get_position`](/ja/language/actions/device-get-position), [`device_get_power`](/ja/language/actions/device-get-power), [`for_each`](/ja/language/actions/for-each), [`get_player_holding_object`](/ja/language/actions/get-player-holding-object), [`hud_post_message`](/ja/language/actions/hud-post-message), [`hud_widget_set_visibility`](/ja/language/actions/hud-widget-set-visibility), [`object_get_distance`](/ja/language/actions/object-get-distance), [`object_get_orientation`](/ja/language/actions/object-get-orientation), [`object_get_shield`](/ja/language/actions/object-get-shield), [`object_get_velocity`](/ja/language/actions/object-get-velocity), [`play_sound`](/ja/language/actions/play-sound), [`player_get_fireteam_index`](/ja/language/actions/player-get-fireteam-index), [`player_get_place`](/ja/language/actions/player-get-place), [`player_get_vehicle`](/ja/language/actions/player-get-vehicle), [`print_variable`](/ja/language/actions/print-variable), [`random`](/ja/language/actions/random), [`saved_film_insert_marker`](/ja/language/actions/saved-film-insert-marker), [`set`](/ja/language/actions/set), [`team_get_place`](/ja/language/actions/team-get-place) |
+| [73](/ja/versions/73/) 以降 | [`debug_force_player_view_count`](/ja/language/actions/debug-force-player-view-count), [`object_get_health`](/ja/language/actions/object-get-health), [`player_get_equipment`](/ja/language/actions/player-get-equipment), [`player_pick_up_weapon`](/ja/language/actions/player-pick-up-weapon) |
+| [106](/ja/versions/106/) 以降 | [`biped_drop_weapon`](/ja/language/actions/biped-drop-weapon), [`biped_give_weapon`](/ja/language/actions/biped-give-weapon), [`game_grief_record_custom_penalty`](/ja/language/actions/game-grief-record-custom-penalty), [`object_face_object`](/ja/language/actions/object-face-object), [`object_set_orientation`](/ja/language/actions/object-set-orientation), [`set_scenario_interpolator_state`](/ja/language/actions/set-scenario-interpolator-state) |
+| [107 (MCC)](/ja/versions/107-mcc/) のみ | [`begin`](/ja/language/elements/begin), [`get_button_time`](/ja/language/actions/get-button-time), [`hide_object`](/ja/language/actions/hide-object), [`hs_function_call`](/ja/language/actions/hs-function-call), [`set_player_respawn_vehicle`](/ja/language/actions/set-player-respawn-vehicle), [`set_team_respawn_vehicle`](/ja/language/actions/set-team-respawn-vehicle) |
+
+`give_weapon` など、プリリリースビルドにしかないアクションはコンパイラの検査対象外です。
+
+**書き込み** — `set` でも他のアクションの出力でも、書き込めるのは `local` と宣言された変数と temporary だけです。ネットワーク変数、`score` などの組み込み変数、タイマーは読み取りのみです。チーム変数は `temporary` でない限り常にネットワーク変数として扱われます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。
+
+```megalo
+variables player
+	local number shield 0
+end
+
+trigger local
+	action for_each player
+		action object_get_shield current_player current_player.shield
+	end
+end
+```
+
+## pregame トリガー {#pregame-triggers}
+
+`pregame` トリガーは、試合開始前のロビーフェーズ中に実行されます。以下の規則は、ネストしたブロック内にも適用されます。
+
+- **アクション** — [`set`](/ja/language/actions/set)、[`for_each`](/ja/language/actions/for-each)、および [107 (MCC)](/ja/versions/107-mcc/) では [`begin`](/ja/language/elements/begin) だけです。
+- **`for_each`** — `for_each general` だけです。プレイヤー、チーム、オブジェクト、オブジェクトフィルターの反復はエラーです。
+- **数値** — リテラル、`constants`、スクリプトのオプション、組み込みのゲームオプション（`teams_enabled` や `score_to_win_round` など）、`symmetric_gametype` だけです。数値変数（`local` も含む）、`score` などのメンバー数値、`round_index` は使えません。
+- **`temporary`** — 使えません。
+- **書き込み** — [ローカルトリガーの規則](#local-triggers) がここにも適用されます。実際に設定する数値は `symmetric_gametype` で、これは `pregame` トリガーでしか書き込めません。
+
+```megalo
+trigger pregame
+	condition if teams_enabled == 0
+	action set symmetric_gametype set_to 1
+end
+```
+
+## セットアップと移行のトリガー
 
 - **`initialization`** — ゲームタイプ読み込み時に 1 回実行。プレイ前のセットアップ（目標、タイマー、イントロサウンド）に使う。
 - **`host_migration`** — 試合中にホストが変わった後に実行。移行で失われた状態の復元に使う。
-- **`pregame`** — ロビーフェーズ中に実行。許可リストに載った条件とアクションの部分集合だけが有効。`temporary` は不可。
-
-`local`、`pregame`、`initialization`、`local_initialization`、`host_migration`、`double_migration`、`object_death` はそれぞれスクリプトに 1 つまでです。エンジンは種類ごとに 1 つのインデックスしか保持しないため、2 つ目は実行されません。
 
 ```megalo
 trigger initialization

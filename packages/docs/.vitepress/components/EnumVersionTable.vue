@@ -26,11 +26,8 @@ const props = defineProps<{
     | "condition-types";
 }>();
 
-const GAME_COLUMNS: { key: GameKey }[] = [
-  { key: "reach" },
-  { key: "halo4" },
-  { key: "h2a" },
-];
+/** Supported games only; the data also has `halo4` and `h2a`. */
+const GAME_COLUMNS: { key: GameKey }[] = [{ key: "reach" }];
 
 const DATA: Record<typeof props.enum, EnumVersionEntry[]> = {
   sounds: soundsVersions.entries as EnumVersionEntry[],
