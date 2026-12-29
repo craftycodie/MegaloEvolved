@@ -81,6 +81,8 @@
   "or_must_follow_condition": "'or' keyword must come immediately after condition",
   "only_condition_after_or": "Only a condition can follow 'or' keyword",
   "override_out_of_range": "{{name}} must be in [{{min}}, {{max}}], got {{value}}. The engine resets it to {{fallback}}.",
+  "expected_object_timer_member": "Expected a timer member variable of object, got '{{got}}'",
+  "no_one_filter_takes_no_timer": "The 'no_one' filter takes no timer, got '{{got}}'",
   "engine_icon_out_of_range": "icon index {{value}} out of range [-1, {{count}})",
   "too_many_ranged_option_values": "Too many values for user-defined ranged option; max is {{max}}",
   "ranged_option_missing_min_max": "Error reading user-defined ranged option: must define minimum and maximum values",

@@ -81,6 +81,8 @@
   "or_must_follow_condition": "'or' キーワードは condition の直後に置く必要があります",
   "only_condition_after_or": "'or' キーワードの後には condition しか置けません",
   "override_out_of_range": "{{name}} は [{{min}}, {{max}}] の範囲内である必要がありますが {{value}} でした。エンジンは {{fallback}} に戻します。",
+  "expected_object_timer_member": "オブジェクトのタイマーメンバー変数が必要ですが '{{got}}' でした",
+  "no_one_filter_takes_no_timer": "'no_one' フィルターはタイマーを取りませんが '{{got}}' がありました",
   "engine_icon_out_of_range": "アイコンのインデックス {{value}} が範囲 [-1, {{count}}) 外です",
   "too_many_ranged_option_values": "ユーザー定義の ranged option の値が多すぎます。最大は {{max}} です",
   "ranged_option_missing_min_max": "ユーザー定義の ranged option を読み取れません: 最小値と最大値を指定する必要があります",

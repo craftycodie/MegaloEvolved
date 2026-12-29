@@ -1,5 +1,7 @@
 import {
+  ObjectListType,
   ParameterType,
+  suggestObjectList,
   suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
@@ -17,7 +19,7 @@ export const completeCreateTunnel = (
     case 1:
       return suggestTyped(ctx, ParameterType.Object);
     case 2:
-      return [];
+      return suggestObjectList(ctx, ObjectListType.Objects);
     case 3:
       return suggestTyped(ctx, ParameterType.Integer);
     case 4:

@@ -102,6 +102,13 @@ export const lowerSetBoundary = (
   const shape = parseBoundaryShape(parameters[1]!, location);
 
   if (shape === BoundaryShape.none) {
+    // MegaloEdit reads nothing after `none`.
+    if (parameters.length > 2) {
+      throw new LowerError(
+        diagnosticMessages.invalidParameterCount(2, parameters.length),
+        parameters[2]!.location
+      );
+    }
     return {
       type: ActionType.set_boundary,
       parameters: {
@@ -141,7 +148,8 @@ export const lowerSetBoundary = (
         byKeyword.get("pos_height") ??
         byKeyword.get("height") ??
         positional[3] ??
-        negHeight;
+        // Keyword forms may give one `height`; positional forms list both.
+        (byKeyword.size > 0 ? negHeight : undefined);
       if (
         width === undefined ||
         depth === undefined ||
@@ -175,7 +183,8 @@ export const lowerSetBoundary = (
         byKeyword.get("pos_height") ??
         byKeyword.get("height") ??
         positional[2] ??
-        negHeight;
+        // Keyword forms may give one `height`; positional forms list both.
+        (byKeyword.size > 0 ? negHeight : undefined);
       if (
         radius === undefined ||
         negHeight === undefined ||

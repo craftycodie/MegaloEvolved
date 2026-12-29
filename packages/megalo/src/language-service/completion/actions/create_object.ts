@@ -135,5 +135,16 @@ export const completeCreateObject = (
             !(OPTIONAL_KEYWORDS_FROM_73 as readonly string[]).includes(keyword)
         )
       : OPTIONAL_KEYWORDS;
-  return [...suggestKeywords(ctx, keywords)];
+  // Each keyword can be given once.
+  const used = new Set(
+    p.flatMap((node, index) =>
+      index !== ctx.slotIndex && node.kind === SyntaxKind.KEYWORD
+        ? [node.value]
+        : []
+    )
+  );
+  return suggestKeywords(
+    ctx,
+    keywords.filter((keyword) => !used.has(keyword))
+  );
 };

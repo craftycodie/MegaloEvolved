@@ -260,6 +260,16 @@ export const diagnosticMessages = {
     });
   },
 
+  // MegaloEdit.exe: Expected a timer member variable of object, got '{0}'
+  expectedObjectTimerMember(got: string): string {
+    return translate("expected_object_timer_member", { got });
+  },
+
+  // MegaloEdit.exe stops reading the action after 'no_one'.
+  noOneFilterTakesNoTimer(got: string): string {
+    return translate("no_one_filter_takes_no_timer", { got });
+  },
+
   // MegaloEdit.exe: icon index {0} out of range [-1, {1})
   engineIconOutOfRange(value: number, count: number): string {
     return translate("engine_icon_out_of_range", { value, count });

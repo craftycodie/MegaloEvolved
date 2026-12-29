@@ -930,7 +930,16 @@ export const suggestPlayerFilter = (
   return [];
 };
 
-export const suggestBoolean = (ctx: SuggestCtx): CompletionItem[] =>
-  suggestKeywords(ctx, ["true", "false"], "enumMember");
+/** `true` / `false` first, then numbers (the operand is a number). */
+export const suggestBoolean = (ctx: SuggestCtx): CompletionItem[] => {
+  const keywords = suggestKeywords(ctx, ["true", "false"], "enumMember");
+  const seen = new Set(keywords.map((item) => item.label));
+  return [
+    ...keywords,
+    ...suggestTyped(ctx, ParameterType.Integer).filter(
+      (item) => !seen.has(item.label)
+    ),
+  ];
+};
 
 export { ObjectListType, ParameterType, SymbolKind };

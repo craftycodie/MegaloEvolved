@@ -176,12 +176,17 @@ const keywordUnion = (...values: readonly string[]) =>
 
 export class ConditionParserRepository {
   private readonly parsers = new Map<string, ConditionOperandParser>();
+  private readonly signatures = new Map<
+    string,
+    readonly ParameterSignature[]
+  >();
 
   private registerParser(name: string, parser: ConditionOperandParser) {
     this.parsers.set(name, parser);
   }
 
   private registerSignature(name: string, ...signatures: ParameterSignature[]) {
+    this.signatures.set(name, signatures);
     this.registerParser(
       name,
       asConditionParser(parameterParserBuilder(...signatures))
@@ -236,7 +241,7 @@ export class ConditionParserRepository {
     this.registerSignature("player_is_spartan", [ParameterType.Player]);
     this.registerSignature("player_is_elite", [ParameterType.Player]);
     this.registerSignature("player_is_editor", [ParameterType.Player]);
-    this.registerParser("game_is_forge", () => []);
+    this.registerSignature("game_is_forge", []);
   }
 
   public constructor(frontend: MegaloCompilerContext) {
@@ -245,5 +250,12 @@ export class ConditionParserRepository {
 
   public getParser(name: string): ConditionOperandParser | undefined {
     return this.parsers.get(name);
+  }
+
+  /** Operand signatures, for conditions parsed from signatures alone. */
+  public getSignatures(
+    name: string
+  ): readonly ParameterSignature[] | undefined {
+    return this.signatures.get(name);
   }
 }

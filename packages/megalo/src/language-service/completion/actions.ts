@@ -84,7 +84,6 @@ import { completeRandom } from "src/language-service/completion/actions/random";
 import { completeRespawnZoneEnable } from "src/language-service/completion/actions/respawn_zone_enable";
 import { completeSavedFilmInsertMarker } from "src/language-service/completion/actions/saved_film_insert_marker";
 import { completeSet } from "src/language-service/completion/actions/set";
-import { completeSetBoundary } from "src/language-service/completion/actions/set_boundary";
 import { completeSetFireteamRespawnFilter } from "src/language-service/completion/actions/set_fireteam_respawn_filter";
 import { completeSetLoadoutPalette } from "src/language-service/completion/actions/set_loadout_palette";
 import { completeSetPickupFilter } from "src/language-service/completion/actions/set_pickup_filter";
@@ -103,6 +102,11 @@ import { completeTeamSetVehicleSpawning } from "src/language-service/completion/
 import { completeTimerReset } from "src/language-service/completion/actions/timer_reset";
 import { completeTimerSetRate } from "src/language-service/completion/actions/timer_set_rate";
 import { completeWeaponSetPickupPriority } from "src/language-service/completion/actions/weapon_set_pickup_priority";
+import {
+  actionSignatures,
+  planSlot,
+  suggestPlan,
+} from "src/language-service/completion/signatures";
 import type {
   ActionCompleter,
   ActionCompletionContext,
@@ -197,14 +201,13 @@ export const ACTION_COMPLETERS: Record<string, ActionCompleter> = {
   respawn_zone_enable: completeRespawnZoneEnable,
   saved_film_insert_marker: completeSavedFilmInsertMarker,
   set: completeSet,
-  set_boundary: completeSetBoundary,
   set_fireteam_respawn_filter: completeSetFireteamRespawnFilter,
   set_loadout_palette: completeSetLoadoutPalette,
   set_pickup_filter: completeSetPickupFilter,
   set_player_respawn_vehicle: completeSetPlayerRespawnVehicle,
-  set_progress_bar: completeSetProgressBar,
   set_respawn_filter: completeSetRespawnFilter,
   set_scenario_interpolator_state: completeSetScenarioInterpolatorState,
+  set_progress_bar: completeSetProgressBar,
   set_score: completeSetScore,
   set_team_respawn_vehicle: completeSetTeamRespawnVehicle,
   submit_incident: completeSubmitIncident,
@@ -222,9 +225,28 @@ export const ACTION_COMPLETERS: Record<string, ActionCompleter> = {
 export const completeActionOperands = (
   ctx: ActionCompletionContext
 ): CompletionItem[] => {
-  const completer = ACTION_COMPLETERS[ctx.statement.name.value];
-  if (completer === undefined) {
+  const name = ctx.statement.name.value;
+  const signatures = actionSignatures(ctx.snapshot, name);
+  const plan =
+    signatures === undefined
+      ? undefined
+      : planSlot(
+          signatures,
+          ctx.statement.parameters,
+          ctx.slotIndex,
+          ctx.snapshot,
+          ctx.offset
+        );
+  // Past the last operand of every form the parser accepts: nothing to offer.
+  if (plan?.kind === "end") {
     return [];
   }
-  return completer(ctx);
+  // Hand-written completers know more (writable out-operands, context), so
+  // they go first; the signatures fill in where they have nothing.
+  const completer = ACTION_COMPLETERS[name];
+  const items = completer?.(ctx) ?? [];
+  if (items.length > 0 || plan === undefined) {
+    return items;
+  }
+  return suggestPlan(ctx, plan);
 };

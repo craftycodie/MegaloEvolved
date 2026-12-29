@@ -1,5 +1,7 @@
 import {
   ParameterType,
+  SymbolKind,
+  suggestSymbolKind,
   suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
@@ -15,7 +17,8 @@ export const completeTimerSetRate = (
     case 0:
       return suggestTyped(ctx, ParameterType.Timer, { writable: true });
     case 1:
-      return suggestTyped(ctx, ParameterType.Float);
+      // The rate is a literal or a constant, not a variable.
+      return suggestSymbolKind(ctx, SymbolKind.Constant);
     default:
       return [];
   }

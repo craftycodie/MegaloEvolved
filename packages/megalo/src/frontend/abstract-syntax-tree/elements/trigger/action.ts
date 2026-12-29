@@ -28,6 +28,7 @@ import {
   type ParameterSlot,
   ParameterType,
   parseParameterValue,
+  signaturesOfParser,
 } from "src/frontend/abstract-syntax-tree/parameters";
 import { loadoutPaletteType } from "src/frontend/intermediate-representation/game/megalogamengine/loadoutPaletteType";
 import {
@@ -467,9 +468,17 @@ const parseNavpointSetIcon =
 
 export class ActionParserRepository {
   private readonly parsers = new Map<string, ParameterParser>();
+  private readonly signatures = new Map<
+    string,
+    readonly ParameterSignature[]
+  >();
 
   private registerParser(name: string, parser: ParameterParser) {
     this.parsers.set(name, parser);
+    const signatures = signaturesOfParser(parser);
+    if (signatures !== undefined) {
+      this.signatures.set(name, signatures);
+    }
   }
 
   private registerParsers(
@@ -1272,5 +1281,12 @@ export class ActionParserRepository {
 
   public getParser(name: string): ParameterParser | undefined {
     return this.parsers.get(name);
+  }
+
+  /** Operand signatures, for actions parsed from signatures alone. */
+  public getSignatures(
+    name: string
+  ): readonly ParameterSignature[] | undefined {
+    return this.signatures.get(name);
   }
 }

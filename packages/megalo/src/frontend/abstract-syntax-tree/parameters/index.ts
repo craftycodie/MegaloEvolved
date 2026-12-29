@@ -851,8 +851,26 @@ const parseSignature = (
   return parameters;
 };
 
+const parserSignatures = new WeakMap<
+  ParameterParser,
+  readonly ParameterSignature[]
+>();
+
+/** Signatures a parser was built from, when it came from `parameterParserBuilder`. */
+export const signaturesOfParser = (
+  parser: ParameterParser
+): readonly ParameterSignature[] | undefined => parserSignatures.get(parser);
+
 export const parameterParserBuilder = (
   ...signatures: ParameterSignature[]
+): ParameterParser => {
+  const parser = buildSignatureParser(signatures);
+  parserSignatures.set(parser, signatures);
+  return parser;
+};
+
+const buildSignatureParser = (
+  signatures: readonly ParameterSignature[]
 ): ParameterParser => {
   if (signatures.length === 0) {
     return () => [];
@@ -863,12 +881,27 @@ export const parameterParserBuilder = (
     anchor: SourceCodeLocation
   ): ASTParameterNode[] => {
     const parseAnchor = anchor;
+    const start = ctx.checkpoint();
+
+    // A form that fits but leaves operands before the next statement (a
+    // trailing-optional form taking a prefix of a longer one, like
+    // set_boundary's keyword form taking `<object> box` of
+    // `<object> box 1 2 3`).
+    let leftover:
+      | { signature: ParameterSignature; consumed: number }
+      | undefined;
 
     for (const signature of signatures) {
       const checkpoint = ctx.checkpoint();
       const parameters = tryParseSignature(ctx, signature);
       if (parameters !== undefined) {
-        return parameters;
+        if (isTriggerStatementBoundary(ctx.peekToken())) {
+          return parameters;
+        }
+        leftover ??= {
+          signature,
+          consumed: ctx.checkpoint().tokenIndex - start.tokenIndex,
+        };
       }
 
       ctx.rollback(checkpoint);
@@ -880,10 +913,14 @@ export const parameterParserBuilder = (
     // play_sound's everyone|player|team targets.
     let bestSignature = signatures[0]!;
     let bestScore = -1;
+    // Tokens taken by the leading slots that parse, per form.
+    let longestSignature = signatures[0]!;
+    let longestPrefix = -1;
 
     for (const signature of signatures) {
       const checkpoint = ctx.checkpoint();
       let score = 0;
+      let prefix: number | undefined;
 
       for (const slot of signature) {
         const parsed = tryParseSlot(ctx, slot);
@@ -891,10 +928,12 @@ export const parameterParserBuilder = (
           score += 1;
           continue;
         }
+        prefix ??= ctx.checkpoint().tokenIndex - start.tokenIndex;
         if (!skipOperandTokens(ctx)) {
           break;
         }
       }
+      prefix ??= ctx.checkpoint().tokenIndex - start.tokenIndex;
 
       ctx.rollback(checkpoint);
 
@@ -902,6 +941,19 @@ export const parameterParserBuilder = (
         bestScore = score;
         bestSignature = signature;
       }
+      if (prefix > longestPrefix) {
+        longestPrefix = prefix;
+        longestSignature = signature;
+      }
+    }
+
+    if (leftover !== undefined) {
+      // An unfinished longer form reads more of the statement: report its
+      // missing operands instead of leaving the rest as stray tokens.
+      if (longestPrefix > leftover.consumed) {
+        return parseSignature(ctx, longestSignature, parseAnchor);
+      }
+      return tryParseSignature(ctx, leftover.signature) ?? [];
     }
 
     return parseSignature(ctx, bestSignature, parseAnchor);

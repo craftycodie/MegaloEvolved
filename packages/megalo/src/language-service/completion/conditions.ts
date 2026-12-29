@@ -2,6 +2,11 @@ import { completeConditionDefault } from "src/language-service/completion/condit
 import { completeIf } from "src/language-service/completion/conditions/if";
 import { completeObjectIsType } from "src/language-service/completion/conditions/object_is_type";
 import { completePlayerDied } from "src/language-service/completion/conditions/player_died";
+import {
+  conditionSignatures,
+  planSlot,
+  suggestPlan,
+} from "src/language-service/completion/signatures";
 import type {
   CompletionItem,
   ConditionCompleter,
@@ -20,9 +25,24 @@ const CONDITION_COMPLETERS: Record<string, ConditionCompleter> = {
 export const completeConditionOperands = (
   ctx: ConditionCompletionContext
 ): CompletionItem[] => {
-  const completer = CONDITION_COMPLETERS[ctx.statement.name.value];
+  const name = ctx.statement.name.value;
+  const completer = CONDITION_COMPLETERS[name];
   if (completer !== undefined) {
     return completer(ctx);
   }
-  return completeConditionDefault(ctx);
+  const signatures = conditionSignatures(ctx.snapshot, name);
+  const plan =
+    signatures === undefined
+      ? undefined
+      : planSlot(
+          signatures,
+          ctx.statement.operands,
+          ctx.slotIndex,
+          ctx.snapshot,
+          ctx.offset
+        );
+  if (plan === undefined) {
+    return completeConditionDefault(ctx);
+  }
+  return suggestPlan(ctx, plan);
 };
