@@ -198,6 +198,12 @@ end
 
 `local` トリガーはホストだけでなく、すべてのマシンで実行されます。ゲームの状態は何でも読み取れますが、ホストが管理するものは変更できません。以下の規則は、ネストした `begin` と `for_each` ブロック内にも適用されます。
 
+<DocsBlock type="warning" title="ローカルトリガーではネットワーク変数を更新できません">
+
+`local` トリガーは `networked` と `networked_high` の変数を読み取れますが、書き込むとコンパイルエラーになります。更新できるのは `local` と宣言された変数と temporary だけです。
+
+</DocsBlock>
+
 **アクション** — 使えるのは次のアクションだけです。`set_score`、`create_object`、`timer_reset` など、それ以外はコンパイルエラーです。
 
 | Megalo バージョン | 使えるアクション |
@@ -209,7 +215,7 @@ end
 
 `give_weapon` など、プリリリースビルドにしかないアクションはコンパイラの検査対象外です。
 
-**書き込み** — `set` でも他のアクションの出力でも、書き込めるのは `local` と宣言された変数と temporary だけです。ネットワーク変数、`score` などの組み込み変数、タイマーは読み取りのみです。チーム変数は `temporary` でない限り常にネットワーク変数として扱われます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。
+**書き込み** — この規則は `set` と、変数に出力するアクションの両方に適用されます。タイマーは [常にネットワーク同期される](/ja/language/variable-model#network-state) ため、`score` などの組み込み変数と同じく読み取りのみです。チーム変数も `temporary` でない限りネットワーク変数として扱われます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。
 
 ```megalo
 variables player
@@ -227,11 +233,17 @@ end
 
 `pregame` トリガーは、試合開始前のロビーフェーズ中に実行されます。以下の規則は、ネストしたブロック内にも適用されます。
 
+<DocsBlock type="warning" title="pregame トリガーでは数値変数を使えません">
+
+数値 [変数](/ja/language/elements/variables) を使うと、`local` であってもコンパイルエラーになります。代わりにリテラル、[`constants`](/ja/language/elements/constants)、スクリプトのオプション、組み込みのゲームオプション、`symmetric_gametype` を使います。また [ローカルトリガー](#local-triggers) と同じく、どの型のネットワーク変数にも書き込めません。
+
+</DocsBlock>
+
 - **アクション** — [`set`](/ja/language/actions/set)、[`for_each`](/ja/language/actions/for-each)、および [107 (MCC)](/ja/versions/107-mcc/) では [`begin`](/ja/language/elements/begin) だけです。
 - **`for_each`** — `for_each general` だけです。プレイヤー、チーム、オブジェクト、オブジェクトフィルターの反復はエラーです。
-- **数値** — リテラル、`constants`、スクリプトのオプション、組み込みのゲームオプション（`teams_enabled` や `score_to_win_round` など）、`symmetric_gametype` だけです。数値変数（`local` も含む）、`score` などのメンバー数値、`round_index` は使えません。
+- **数値** — リテラル、`constants`、スクリプトのオプション、組み込みのゲームオプション（`teams_enabled` や `score_to_win_round` など）、`symmetric_gametype` だけです。`score` などのメンバー数値と `round_index` は使えません。
 - **`temporary`** — 使えません。
-- **書き込み** — [ローカルトリガーの規則](#local-triggers) がここにも適用されます。実際に設定する数値は `symmetric_gametype` で、これは `pregame` トリガーでしか書き込めません。
+- **書き込み** — 設定する数値は `symmetric_gametype` で、これは `pregame` トリガーでしか書き込めません。
 
 ```megalo
 trigger pregame

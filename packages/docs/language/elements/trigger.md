@@ -196,6 +196,12 @@ See [Variable model — Temporary variables](/language/variable-model#temporary-
 
 A `local` trigger runs on every machine, not just the host. It can read any game state, but it can't change anything the host is responsible for. These rules also apply inside nested `begin` and `for_each` blocks.
 
+<DocsBlock type="warning" title="Networked variables can't be updated in local triggers">
+
+A `local` trigger can read `networked` and `networked_high` variables, but writing to one is a compile error. Only variables declared `local` and temporaries can be updated.
+
+</DocsBlock>
+
 **Actions** — only the actions below are allowed. Anything else, such as `set_score`, `create_object` or `timer_reset`, is a compile error.
 
 | Megalo version | Allowed actions |
@@ -207,7 +213,7 @@ A `local` trigger runs on every machine, not just the host. It can read any game
 
 The compiler doesn't check actions that only exist in pre-release builds, such as `give_weapon`.
 
-**Writes** — only variables declared `local` and temporaries can be written, whether by `set` or as the output of another action. Networked variables, built-ins such as `score`, and timers can only be read. Team variables always count as networked unless declared `temporary` ([Megalo Headache #4](/language/megalo-headaches#4-local-has-no-effect-on-team-variables)).
+**Writes** — the rule covers `set` and actions that output to a variable. Timers are [always networked](/language/variable-model#network-state), so they can only be read, as can built-ins such as `score`. Team variables also count as networked unless declared `temporary` ([Megalo Headache #4](/language/megalo-headaches#4-local-has-no-effect-on-team-variables)).
 
 ```megalo
 variables player
@@ -225,11 +231,17 @@ end
 
 A `pregame` trigger runs during the lobby phase, before the game starts. These rules also apply inside nested blocks.
 
+<DocsBlock type="warning" title="Number variables can't be used in pregame triggers">
+
+Using a number [variable](/language/elements/variables) here is a compile error, even a `local` one. Use literals, [`constants`](/language/elements/constants), script options, built-in game options or `symmetric_gametype` instead. Networked variables of any type can't be written either, as in [local triggers](#local-triggers).
+
+</DocsBlock>
+
 - **Actions** — only [`set`](/language/actions/set), [`for_each`](/language/actions/for-each) and, on [107 (MCC)](/versions/107-mcc/), [`begin`](/language/elements/begin).
 - **`for_each`** — only `for_each general`. Iterating players, teams, objects or an object filter is an error.
-- **Numbers** — only literals, `constants`, script options, built-in game options (such as `teams_enabled` or `score_to_win_round`) and `symmetric_gametype`. Number variables (even `local` ones), member numbers such as `score`, and `round_index` are not allowed.
+- **Numbers** — only literals, `constants`, script options, built-in game options (such as `teams_enabled` or `score_to_win_round`) and `symmetric_gametype`. Member numbers such as `score`, and `round_index`, are not allowed.
 - **`temporary`** — not allowed.
-- **Writes** — the [local trigger rules](#local-triggers) apply here too. In practice the number to set is `symmetric_gametype`, which can only be written in a `pregame` trigger.
+- **Writes** — the number to set is `symmetric_gametype`, which can only be written in a `pregame` trigger.
 
 ```megalo
 trigger pregame

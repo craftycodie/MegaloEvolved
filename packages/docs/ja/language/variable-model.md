@@ -59,14 +59,14 @@ MCC Reach では、オーバーフローが有効なとき [`temporary`](/ja/lan
 | 型 | 保持するもの | 初期値の例 |
 |------|-------|----------------------|
 | `number` | 整数 | `0`、`25`、`k_hidden_slayer` |
-| `timer` | カウントダウンタイマー | `5`、`flag_return_time` |
+| `timer` | カウントダウンタイマー（[`networked` 必須](#network-state)） | `5`、`flag_return_time` |
 | `object` | マップオブジェクト参照 | `none` |
 | `team` | チーム参照 | `none`、`attackers` |
 | `player` | プレイヤー参照 | `none` |
 
 Megalo は型安全です。変数の宣言型は引数として使われるときに検査され、不一致はコンパイル時エラーになります。
 
-### ネットワーク状態
+### ネットワーク状態 {#network-state}
 
 | 状態 | 挙動 |
 |-------|----------|
@@ -76,7 +76,7 @@ Megalo は型安全です。変数の宣言型は引数として使われると�
 
 すべての宣言にこのいずれかのキーワードが必要です。省略するとコンパイル時エラーになります。
 
-タイマーは常にネットワーク同期です — `local` または `networked_high` のタイマーの宣言はコンパイル時エラーです。
+**タイマー変数は `networked` で宣言する必要があります。** エンジンはタイマーを常にネットワーク同期するため、`local` または `networked_high` のタイマーはコンパイル時エラーになります（`Timer variables must be networked`）。
 
 チーム変数も、エンジンのバグにより宣言にかかわらず常にネットワーク同期されます（[Megalo Headache #4](/ja/language/megalo-headaches#4-local-has-no-effect-on-team-variables)）。`networked` で宣言してください。
 

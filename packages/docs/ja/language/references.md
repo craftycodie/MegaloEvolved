@@ -137,7 +137,7 @@ action boundary_set_visible capture_zone everyone
 | `sudden_death_timer` | サドンデスのカウントダウン |
 | `grace_period_timer` | ラウンド時間終了後の猶予期間 |
 
-カスタムタイマーは `networked timer` 変数として宣言し、名前またはメンバーアクセスで参照します。
+カスタムタイマーは [`variables`](/ja/language/elements/variables) で [必ず `networked` として宣言](/ja/language/variable-model#network-state) し、名前またはメンバーアクセスで参照します。
 
 ## オブジェクト型参照
 

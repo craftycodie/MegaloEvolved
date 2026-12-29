@@ -59,7 +59,7 @@ On MCC Reach, [`temporary`](/language/elements/trigger#action-scope) variables m
 | Type | Holds | Example initial value |
 |------|-------|----------------------|
 | `number` | Integer | `0`, `25`, `k_hidden_slayer` |
-| `timer` | Countdown timer | `5`, `flag_return_time` |
+| `timer` | Countdown timer ([must be `networked`](#network-state)) | `5`, `flag_return_time` |
 | `object` | Map object reference | `none` |
 | `team` | Team reference | `none`, `attackers` |
 | `player` | Player reference | `none` |
@@ -76,7 +76,7 @@ Megalo is type-safe: a variable's declared type is checked when it is used as an
 
 Every declaration needs one of these keywords; leaving it out is a compile-time error.
 
-Timers are always networked — declaring a `local` or `networked_high` timer is a compile-time error.
+**Timer variables must be declared `networked`.** The engine always networks timers, so a `local` or `networked_high` timer is a compile-time error (`Timer variables must be networked`).
 
 Team variables are always networked as well, whatever they are declared as, because of an engine bug ([Megalo Headache #4](/language/megalo-headaches#4-local-has-no-effect-on-team-variables)). Declare them `networked`.
 

@@ -19,6 +19,18 @@ end
 
 Scopes include `global`, `team`, `player`, and `object`. See [Variable model](/language/variable-model) for types, built-ins, and usage.
 
+<DocsBlock type="warning" title="Timers must be networked">
+
+Timer variables must be declared `networked` in every scope. `local` and `networked_high` timers are compile errors. See [Network state](/language/variable-model#network-state).
+
+</DocsBlock>
+
+```megalo
+variables player
+	networked timer respawn_delay 5
+end
+```
+
 <DocsBlock type="tip" title="Bitfield booleans">
 
 Megalo has no dedicated boolean type — truthy values are `number`s (`0` = false, non-zero = true). When the [variable quota](/language/variable-model#limits) is tight, some authors pack multiple on/off flags into one `number` variable using a **bitfield**: each bit stores one boolean. Use [bitwise math operations](/language/enums/math-operations) (`or` to set a bit, `not` to clear one) and named constants for each mask.

@@ -137,7 +137,7 @@ The engine provides built-in timers that are not declared in `variables` blocks:
 | `sudden_death_timer` | Sudden death countdown |
 | `grace_period_timer` | Grace period after round time expires |
 
-Custom timers are declared as `networked timer` variables and referenced by name or through member access.
+Custom timers are [`variables`](/language/elements/variables) that [must be declared `networked`](/language/variable-model#network-state), and are referenced by name or through member access.
 
 ## Object type references
 
