@@ -1,5 +1,6 @@
+import { actionType } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_actions";
+import { suggestEntryKeywords } from "src/language-service/completion/elements/words";
 import {
-  suggestKeywords,
   withBlockEndSnippet,
   withContinueCompletion,
 } from "src/language-service/completion/helpers";
@@ -23,7 +24,15 @@ const TRIGGER_BODY_CONTINUE = new Set(["action", "condition", "temporary"]);
 export const suggestTriggerBody = (
   ctx: TriggerBodyCompletionContext
 ): CompletionItem[] =>
-  suggestKeywords(ctx, TRIGGER_BODY_KEYWORDS).map((entry) => {
+  suggestEntryKeywords(
+    ctx,
+    // `begin` is an action, which older versions lack.
+    TRIGGER_BODY_KEYWORDS.filter(
+      (name) =>
+        name !== "begin" ||
+        actionType.supportedMembers(ctx.snapshot.version).has(name)
+    )
+  ).map((entry) => {
     const documentation = hoverDocumentationForId("keyword", entry.label);
     const withDocs =
       documentation === undefined ? entry : { ...entry, documentation };

@@ -6,6 +6,11 @@ import {
   type NamedPropertyLike,
 } from "src/language-service/completion/elements/property";
 import {
+  suggestEntryKeywords,
+  suggestGrenadeCount,
+  wordsBefore,
+} from "src/language-service/completion/elements/words";
+import {
   inListedOrder,
   ObjectListType,
   suggestKeywords,
@@ -26,7 +31,6 @@ const LOADOUT_KEYS = [
 ] as const;
 
 const OBJECT_LIST_SENTINELS = ["none", "default", "random"] as const;
-const GRENADE_KEYWORDS = ["none", "default"] as const;
 
 const sameLineAfter = (
   ctx: ElementCompletionContext,
@@ -52,7 +56,7 @@ const completeValue = (
         ...suggestObjectList(ctx, ObjectListType.Equipment),
       ];
     case "grenades":
-      return suggestKeywords(ctx, GRENADE_KEYWORDS, "enumMember");
+      return suggestGrenadeCount(ctx);
     default:
       return [];
   }
@@ -62,6 +66,10 @@ export const completeLoadout = (
   ctx: ElementCompletionContext
 ): CompletionItem[] => {
   const element = ctx.element as LoadoutElementNode;
+
+  if (wordsBefore(ctx)[0] === "grenades") {
+    return suggestGrenadeCount(ctx);
+  }
 
   const focus = focusNamedPropertyAllowingEmptyValue(
     element.items,
@@ -83,7 +91,7 @@ export const completeLoadout = (
     used.delete(focus.key);
   }
   return inListedOrder(
-    suggestKeywords(
+    suggestEntryKeywords(
       ctx,
       LOADOUT_KEYS.filter((key) => !used.has(key)),
       "property"

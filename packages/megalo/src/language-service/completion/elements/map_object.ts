@@ -5,12 +5,12 @@ import {
   focusKeyValueProperty,
   isSameLineAs,
 } from "src/language-service/completion/elements/property";
+import { suggestEntryKeywords } from "src/language-service/completion/elements/words";
 import {
   inListedOrder,
   ObjectListType,
   ParameterType,
   suggestEnum,
-  suggestKeywords,
   suggestObjectList,
   suggestTyped,
 } from "src/language-service/completion/helpers";
@@ -56,11 +56,11 @@ export const completeMapObject = (
     used.delete(focus.key);
   }
   return inListedOrder([
-    ...suggestKeywords(
+    ...suggestEntryKeywords(
       ctx,
       MAP_OBJECT_PROPERTY_KEYS.filter((key) => !used.has(key)),
       "property"
     ),
-    ...suggestKeywords(ctx, ["end"], "keyword"),
+    ...suggestEntryKeywords(ctx, ["end"], "keyword"),
   ]);
 };

@@ -1,6 +1,6 @@
 import {
   ParameterType,
-  suggestBoolean,
+  suggestConstantFlag,
   suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
@@ -17,7 +17,7 @@ export const completeHudWidgetSetVisibility = (
     case 1:
       return suggestTyped(ctx, ParameterType.Player);
     case 2:
-      return suggestBoolean(ctx);
+      return suggestConstantFlag(ctx);
     default:
       return [];
   }

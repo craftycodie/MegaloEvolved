@@ -31,6 +31,18 @@ const containsOffset = (
 ): boolean =>
   offset >= location.start.localOffset && offset <= location.end.localOffset;
 
+/**
+ * A missing value is recorded as an invalid parameter sitting on the property's
+ * own name, which must not count as a value the cursor is past.
+ */
+const hasValue = (property: NamedPropertyLike): boolean => {
+  const last = property.parameters.at(-1);
+  return (
+    last !== undefined &&
+    last.location.end.localOffset > property.location.end.localOffset
+  );
+};
+
 /** Quoted values keep an exclusive end so a caret after `"` is past the token. */
 const isQuotedValueParameter = (param: ASTParameterNode): boolean =>
   param.kind === SyntaxKind.QUOTED_STRING ||
@@ -108,7 +120,7 @@ export const focusNamedPropertyAllowingEmptyValue = (
     ) {
       // Finished value(s) already occupy the line — don't reopen value suggest
       // when the caret sits after them (e.g. after a closing `"`).
-      if (property.parameters.length > 0) {
+      if (hasValue(property)) {
         const last = property.parameters.at(-1)!;
         if (isQuotedValueParameter(last)) {
           if (offset >= last.location.end.localOffset) {
@@ -135,7 +147,7 @@ export const isPastCompletedPropertyValue = (
   sameLineAfterKey: (property: NamedPropertyLike) => boolean
 ): boolean => {
   for (const property of properties) {
-    if (property.parameters.length === 0) {
+    if (!hasValue(property)) {
       continue;
     }
     if (

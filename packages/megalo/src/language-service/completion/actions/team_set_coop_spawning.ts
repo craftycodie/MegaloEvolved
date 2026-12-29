@@ -1,6 +1,6 @@
 import {
   ParameterType,
-  suggestBoolean,
+  suggestConstantFlag,
   suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
@@ -15,7 +15,7 @@ export const completeTeamSetCoopSpawning = (
     case 0:
       return suggestTyped(ctx, ParameterType.Team);
     case 1:
-      return suggestBoolean(ctx);
+      return suggestConstantFlag(ctx);
     default:
       return [];
   }

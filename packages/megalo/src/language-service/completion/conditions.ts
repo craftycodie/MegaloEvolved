@@ -2,6 +2,7 @@ import { completeConditionDefault } from "src/language-service/completion/condit
 import { completeIf } from "src/language-service/completion/conditions/if";
 import { completeObjectIsType } from "src/language-service/completion/conditions/object_is_type";
 import { completePlayerDied } from "src/language-service/completion/conditions/player_died";
+import { suggestKeywords } from "src/language-service/completion/helpers";
 import {
   conditionSignatures,
   continueBySignatures,
@@ -22,32 +23,38 @@ const CONDITION_COMPLETERS: Record<string, ConditionCompleter> = {
   player_died: completePlayerDied,
 };
 
+/** `if` takes `<left> <comparison> <right>`, outside the signatures. */
+const IF_OPERANDS = 3;
+
 /** Dispatch operand completion for a condition statement. */
 export const completeConditionOperands = (
   ctx: ConditionCompletionContext
 ): CompletionItem[] => {
-  const name = ctx.statement.name.value;
-  const completer = CONDITION_COMPLETERS[name];
-  const signatures = conditionSignatures(ctx.snapshot, name);
-  const continued = (items: CompletionItem[]): CompletionItem[] =>
-    signatures === undefined
-      ? items
-      : continueBySignatures(ctx, items, signatures, ctx.statement.operands);
-  if (completer !== undefined) {
-    return continued(completer(ctx));
-  }
+  const { name, operands, orLocation } = ctx.statement;
+  const completer = CONDITION_COMPLETERS[name.value];
+  const signatures = conditionSignatures(ctx.snapshot, name.value);
   const plan =
     signatures === undefined
       ? undefined
-      : planSlot(
-          signatures,
-          ctx.statement.operands,
-          ctx.slotIndex,
-          ctx.snapshot,
-          ctx.offset
-        );
-  if (plan === undefined) {
-    return completeConditionDefault(ctx);
+      : planSlot(signatures, operands, ctx.slotIndex, ctx.snapshot, ctx.offset);
+  const isComplete =
+    plan === undefined
+      ? name.value === "if" && ctx.slotIndex >= IF_OPERANDS
+      : plan.kind === "end";
+  if (isComplete) {
+    // Only `or` can follow, joining this condition to the next one.
+    return orLocation === undefined || ctx.offset <= orLocation.end.localOffset
+      ? suggestKeywords(ctx, ["or"])
+      : [];
   }
-  return continued(suggestPlan(ctx, plan));
+  const continued = (items: CompletionItem[]): CompletionItem[] =>
+    signatures === undefined
+      ? items
+      : continueBySignatures(ctx, items, signatures, operands);
+  if (completer !== undefined) {
+    return continued(completer(ctx));
+  }
+  return plan === undefined
+    ? completeConditionDefault(ctx)
+    : continued(suggestPlan(ctx, plan));
 };

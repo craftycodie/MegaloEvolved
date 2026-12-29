@@ -2,10 +2,8 @@ import { isAstErrorNode } from "src/frontend/abstract-syntax-tree";
 import type { HudWidgetsElementNode } from "src/frontend/abstract-syntax-tree/elements/hud_widgets";
 import { hudWidgetPosition } from "src/frontend/intermediate-representation/game/megalogamengine/megalogamengine_hud_widgets";
 import { isSameLineAs } from "src/language-service/completion/elements/property";
-import {
-  suggestEnum,
-  suggestKeywords,
-} from "src/language-service/completion/helpers";
+import { suggestEntryKeywords } from "src/language-service/completion/elements/words";
+import { suggestEnum } from "src/language-service/completion/helpers";
 import type {
   CompletionItem,
   ElementCompletionContext,
@@ -41,5 +39,5 @@ export const completeHudWidgets = (
     }
   }
 
-  return suggestKeywords(ctx, ["end"], "keyword");
+  return suggestEntryKeywords(ctx, ["end"], "keyword");
 };

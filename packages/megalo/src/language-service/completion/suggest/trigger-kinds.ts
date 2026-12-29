@@ -16,6 +16,15 @@ export const suggestableTriggerExecutionKinds = (
   return kinds;
 };
 
+/** Kinds that run once per iteration target; `for_each` takes only these. */
+export const LOOP_KINDS: ReadonlySet<TriggerExecutionKind> = new Set([
+  "general",
+  "player",
+  "random_player",
+  "team",
+  "object",
+] as const);
+
 /** Pregame triggers can only iterate `general` (see assertPregameForEach). */
 export const isForEachKindAllowedInPregame = (
   kind: TriggerExecutionKind

@@ -25,6 +25,7 @@ import {
   tryParseExplicitTeam,
 } from "src/frontend/intermediate-representation/parameters/explicit";
 import { GAME_OPTION_CUSTOM_VARIABLE_TYPE } from "src/frontend/intermediate-representation/parameters/gameOptionTypes";
+import { BUILT_IN_GAME_OPTION_NAMES } from "src/frontend/language-configuration/omni/game_options";
 import { ObjectListType } from "src/frontend/object-lists";
 import {
   isBuiltInVariable,
@@ -363,6 +364,15 @@ const NON_WRITABLE_BUILTIN_MEMBERS = new Set([
   "rating",
   "user_data",
 ]);
+
+/**
+ * Built-in options that can be overridden but not read: the engine has no
+ * custom variable for them (`weapon_set`, `tu1_*`, ...).
+ */
+const isUnreadableGameOption = (entry: SymbolTableEntry): boolean =>
+  entry.kind === SymbolKind.GameOption &&
+  (BUILT_IN_GAME_OPTION_NAMES as readonly string[]).includes(entry.name) &&
+  GAME_OPTION_CUSTOM_VARIABLE_TYPE[entry.name] === undefined;
 
 const isWritableBuiltInNumberName = (name: string): boolean => {
   // Use the non-pregame mapping so `symmetric_gametype` is not offered as a
@@ -777,6 +787,9 @@ export const suggestTyped = (
     if (inPregame && !isNumberUsableInPregame(entry)) {
       continue;
     }
+    if (isUnreadableGameOption(entry)) {
+      continue;
+    }
     if (requireWritable) {
       // The pregame form of symmetric_gametype is writable.
       const pregameSymmetric =
@@ -921,6 +934,15 @@ export const suggestPlayerFilter = (
   }
   return [];
 };
+
+/**
+ * What a completer returns when it knows the slot but has nothing to offer.
+ * A plain empty list means it doesn't know the slot, and the signatures decide.
+ */
+export const NOTHING: CompletionItem[] = [];
+
+export const orNothing = (items: CompletionItem[]): CompletionItem[] =>
+  items.length > 0 ? items : NOTHING;
 
 /** `true` / `false` first, then numbers (the operand is a number). */
 export const suggestBoolean = (ctx: SuggestCtx): CompletionItem[] => {

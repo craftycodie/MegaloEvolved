@@ -1,6 +1,6 @@
 import {
   ParameterType,
-  suggestBoolean,
+  suggestConstantFlag,
   suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
@@ -15,7 +15,7 @@ export const completePlayerSetVehicleSpawning = (
     case 0:
       return suggestTyped(ctx, ParameterType.Player);
     case 1:
-      return suggestBoolean(ctx);
+      return suggestConstantFlag(ctx);
     default:
       return [];
   }

@@ -8,6 +8,12 @@ import type {
   CompletionItem,
 } from "src/language-service/completion/types";
 
+const BUILT_IN_TIMERS = new Set([
+  "round_timer",
+  "sudden_death_timer",
+  "grace_period_timer",
+]);
+
 /** `navpoint_set_timer <object> none|timer` */
 export const completeNavpointSetTimer = (
   ctx: ActionCompletionContext
@@ -18,7 +24,10 @@ export const completeNavpointSetTimer = (
     case 1:
       return [
         ...suggestKeywords(ctx, ["none"], "enumMember"),
-        ...suggestTyped(ctx, ParameterType.Timer),
+        // The game's own timers have no index for a navpoint to use.
+        ...suggestTyped(ctx, ParameterType.Timer).filter(
+          (entry) => !BUILT_IN_TIMERS.has(entry.label)
+        ),
       ];
     default:
       return [];

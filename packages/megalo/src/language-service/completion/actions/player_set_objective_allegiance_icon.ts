@@ -1,5 +1,7 @@
 import {
+  orNothing,
   ParameterType,
+  suggestConstants,
   suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
@@ -14,7 +16,7 @@ export const completePlayerSetObjectiveAllegianceIcon = (
     case 0:
       return suggestTyped(ctx, ParameterType.Player);
     case 1:
-      return suggestTyped(ctx, ParameterType.Integer);
+      return orNothing(suggestConstants(ctx));
     default:
       return [];
   }

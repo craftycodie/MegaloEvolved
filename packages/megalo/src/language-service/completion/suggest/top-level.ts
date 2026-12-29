@@ -8,6 +8,10 @@ import type {
   CompletionItem,
   TopLevelCompletionContext,
 } from "src/language-service/completion/types";
+import {
+  ELEMENT_VERSIONS,
+  supportedNames,
+} from "src/language-service/completion/version-support";
 import { hoverDocumentationForId } from "src/language-service/hover";
 
 /** Top-level element keywords (parser registry names). */
@@ -51,7 +55,10 @@ const TOP_LEVEL_NAMED_HEADER: Record<string, string> = {
 export const suggestTopLevel = (
   ctx: TopLevelCompletionContext
 ): CompletionItem[] =>
-  suggestKeywords(ctx, TOP_LEVEL_KEYWORDS).map((entry) => {
+  suggestKeywords(
+    ctx,
+    supportedNames(TOP_LEVEL_KEYWORDS, ELEMENT_VERSIONS, ctx.snapshot.version)
+  ).map((entry) => {
     const documentation =
       hoverDocumentationForId("element", entry.label) ??
       hoverDocumentationForId("keyword", entry.label);

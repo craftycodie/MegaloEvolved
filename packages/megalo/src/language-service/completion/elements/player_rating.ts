@@ -3,10 +3,10 @@ import {
   focusKeyValueProperty,
   isSameLineAs,
 } from "src/language-service/completion/elements/property";
+import { suggestEntryKeywords } from "src/language-service/completion/elements/words";
 import {
   suggestConstantFlag,
   suggestConstants,
-  suggestKeywords,
 } from "src/language-service/completion/helpers";
 import type {
   CompletionItem,
@@ -46,5 +46,5 @@ export const completePlayerRating = (
       ? suggestConstantFlag(ctx)
       : suggestConstants(ctx);
   }
-  return suggestKeywords(ctx, PLAYER_RATING_KEYS, "property");
+  return suggestEntryKeywords(ctx, PLAYER_RATING_KEYS, "property");
 };

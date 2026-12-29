@@ -6,7 +6,8 @@ import {
 import { DEFAULT_MEGACROW_EXTENSIONS } from "../src/megacrow-extensions";
 import { MEGALO_VERSIONS } from "../src/version";
 
-const version = MEGALO_VERSIONS["107-mcc"];
+// The last version with requisition palettes; it has the other blocks too.
+const version = MEGALO_VERSIONS["73"];
 
 /** Completion labels at the `|` marker. */
 const labelsAt = async (marked: string): Promise<string[]> => {
