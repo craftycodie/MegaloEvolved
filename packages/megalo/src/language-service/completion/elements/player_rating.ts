@@ -4,9 +4,9 @@ import {
   isSameLineAs,
 } from "src/language-service/completion/elements/property";
 import {
-  ParameterType,
+  suggestConstantFlag,
+  suggestConstants,
   suggestKeywords,
-  suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
   CompletionItem,
@@ -42,7 +42,9 @@ export const completePlayerRating = (
     isSameLineAs(ctx.snapshot, ctx.offset, field.location)
   );
   if (focus?.kind === "value") {
-    return suggestTyped(ctx, ParameterType.Integer);
+    return focus.key === "show_in_scoreboard"
+      ? suggestConstantFlag(ctx)
+      : suggestConstants(ctx);
   }
   return suggestKeywords(ctx, PLAYER_RATING_KEYS, "property");
 };

@@ -4,10 +4,9 @@ import {
   isSameLineAs,
 } from "src/language-service/completion/elements/property";
 import {
-  ParameterType,
-  suggestBoolean,
+  suggestConstantFlag,
+  suggestConstants,
   suggestKeywords,
-  suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
   CompletionItem,
@@ -21,13 +20,10 @@ const completeValue = (
   key: string
 ): CompletionItem[] => {
   if (key === "default") {
-    return [
-      ...suggestBoolean(ctx),
-      ...suggestTyped(ctx, ParameterType.Integer),
-    ];
+    return suggestConstantFlag(ctx);
   }
   if (key === "exception") {
-    return suggestTyped(ctx, ParameterType.Integer);
+    return suggestConstants(ctx);
   }
   return [];
 };

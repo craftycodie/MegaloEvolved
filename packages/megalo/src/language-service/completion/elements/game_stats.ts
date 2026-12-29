@@ -45,7 +45,8 @@ export const completeGameStats = (
       return suggestKeywords(ctx, GROUPING_KINDS, "enumMember");
     }
     if (containsInclusive(entry.sort.location, ctx.offset)) {
-      return suggestTyped(ctx, ParameterType.Integer);
+      // The sort order only takes a literal integer.
+      return [];
     }
   }
 

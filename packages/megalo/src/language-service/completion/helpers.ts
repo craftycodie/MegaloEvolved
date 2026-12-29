@@ -942,4 +942,24 @@ export const suggestBoolean = (ctx: SuggestCtx): CompletionItem[] => {
   ];
 };
 
+const BOOLEAN_NAMES = ["true", "false"] as const;
+
+/**
+ * Constants, for values the compiler reads with `lowerConstantNumber`: unlike
+ * an action's number operands, these reject variables and game options.
+ */
+export const suggestConstants = (
+  ctx: SuggestCtx,
+  options?: SuggestOptions
+): CompletionItem[] =>
+  suggestSymbolKind(ctx, SymbolKind.Constant, options).filter(
+    (entry) => !(BOOLEAN_NAMES as readonly string[]).includes(entry.label)
+  );
+
+/** {@link suggestConstants} for a flag: `true` / `false` come first. */
+export const suggestConstantFlag = (ctx: SuggestCtx): CompletionItem[] => [
+  ...suggestKeywords(ctx, BOOLEAN_NAMES, "enumMember"),
+  ...suggestConstants(ctx),
+];
+
 export { ObjectListType, ParameterType, SymbolKind };

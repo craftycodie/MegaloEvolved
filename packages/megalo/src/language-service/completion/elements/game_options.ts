@@ -27,14 +27,13 @@ import {
 } from "src/language-service/completion/elements/property";
 import {
   ObjectListType,
-  ParameterType,
   SymbolKind,
-  suggestBoolean,
+  suggestConstantFlag,
+  suggestConstants,
   suggestEnum,
   suggestKeywords,
   suggestObjectList,
   suggestSymbolKind,
-  suggestTyped,
   withBlockEndSnippet,
   withContinueCompletion,
 } from "src/language-service/completion/helpers";
@@ -112,6 +111,18 @@ const PLAYER_TRAIT_VALUE_BY_OPTION: Record<string, readonly string[]> = {
   equipment_usage: EQUIPMENT_USAGE_KEYWORDS,
 };
 
+/** Traits lowered with `lowerBooleanParam`. */
+const BOOLEAN_TRAITS = new Set([
+  "headshot_immunity",
+  "assassination_immunity",
+  "recharging_grenades",
+  "infinite_ammo",
+  "bottomless_clip",
+  "weapon_pickup",
+  "drop_equipment",
+  "infinite_equipment",
+]);
+
 const OVERRIDE_NAMES = [
   ...BUILT_IN_GAME_OPTION_NAMES,
   ...PLAYER_TRAITS_OVERRIDE_OPTIONS,
@@ -143,7 +154,7 @@ const completeSimpleOverrideValue = (
       ...suggestObjectList(ctx, ObjectListType.VehicleSets),
     ];
   }
-  return [...suggestBoolean(ctx), ...suggestTyped(ctx, ParameterType.Integer)];
+  return suggestConstantFlag(ctx);
 };
 
 const sameLineAfter = (
@@ -170,7 +181,7 @@ const completeTraitValue = (
     case "initial_grenades":
       return suggestKeywords(ctx, GRENADE_KEYWORDS, "enumMember");
     case "sprinting":
-      return suggestBoolean(ctx);
+      return suggestKeywords(ctx, ["true", "false"], "enumMember");
     case "double_jump":
       return suggestEnum(ctx, doubleJump);
     case "vehicle_usage":
@@ -189,7 +200,9 @@ const completeTraitValue = (
       if (closed !== undefined) {
         return suggestKeywords(ctx, closed, "enumMember");
       }
-      return suggestTyped(ctx, ParameterType.Integer);
+      return BOOLEAN_TRAITS.has(key)
+        ? suggestConstantFlag(ctx)
+        : suggestConstants(ctx);
     }
   }
 };

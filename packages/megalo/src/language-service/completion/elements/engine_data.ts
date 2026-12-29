@@ -10,6 +10,7 @@ import {
   forReplacingToken,
   ParameterType,
   SymbolKind,
+  suggestConstants,
   suggestKeywords,
   suggestTyped,
 } from "src/language-service/completion/helpers";
@@ -57,7 +58,7 @@ const completeValue = (
     case "description":
       return suggestTyped(ctx, ParameterType.String, { replacingToken: true });
     case "icon":
-      return suggestTyped(ctx, ParameterType.Integer, { replacingToken: true });
+      return suggestConstants(ctx, { replacingToken: true });
     case "category":
       return suggestEngineCategories(ctx);
     default:

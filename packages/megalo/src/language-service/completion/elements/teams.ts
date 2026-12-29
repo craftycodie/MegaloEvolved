@@ -13,6 +13,7 @@ import {
 } from "src/language-service/completion/elements/property";
 import {
   ParameterType,
+  suggestConstants,
   suggestEnum,
   suggestKeywords,
   suggestTyped,
@@ -64,7 +65,7 @@ const completeTeamValue = (
       return suggestEnum(ctx, playerModelChoice);
     case "color":
     case "fireteam_count":
-      return suggestTyped(ctx, ParameterType.Integer);
+      return suggestConstants(ctx);
     default:
       return [];
   }
