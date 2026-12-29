@@ -455,7 +455,7 @@ function supportedVersionsSidebar(
  */
 const BLAM_NETWORK_WORDMARK = `<span class="bnet-wordmark" aria-label="Blam Network"><span class="bnet-wordmark__blam">blam</span><img class="bnet-wordmark__mark" src="${docsBase}images/blam-network-mark.png" alt="" aria-hidden="true" /><span class="bnet-wordmark__network">network</span></span>`;
 
-/** Top bar: only the Blam Network link; npm and GitHub are social icons. */
+/** Top bar: only the Blam Network link; GitHub and Discord are social icons. */
 function buildNav(): DefaultTheme.NavItem[] {
   return [{ text: BLAM_NETWORK_WORDMARK, link: "https://blam.network" }];
 }
@@ -607,11 +607,6 @@ export default defineConfig(async () => {
       siteTitle:
         `<span class="megalo-site-title"><span class="megalo-site-title-row"><span class="megalo-scope">Megalo</span><span class="megalo-name">Evolved</span></span><span class="megalo-site-build">${MEGACROW_BUILD_STRING}</span></span>`,
       socialLinks: [
-        {
-          icon: "npm",
-          link: "https://www.npmjs.com/package/@blamnetwork/megalo",
-          ariaLabel: "npm",
-        },
         {
           icon: "github",
           link: "https://github.com/Blam-Network/megalo",
