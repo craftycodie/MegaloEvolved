@@ -15,6 +15,7 @@ import {
   suggestKeywords,
   suggestObjectList,
   suggestTyped,
+  withContinueCompletion,
 } from "src/language-service/completion/helpers";
 import type {
   ActionCompletionContext,
@@ -362,6 +363,127 @@ export const suggestPlan = (
     }
     seen.add(item.label);
     return true;
+  });
+};
+
+/**
+ * The operands already written before the cursor, with a dynamic string's
+ * finished `%` replacements as operands of their own.
+ */
+const operandsBefore = (
+  parameters: readonly ASTParameterNode[],
+  slotIndex: number,
+  offset: number
+): ASTParameterNode[] => {
+  const operands: ASTParameterNode[] = [];
+  for (const [index, node] of parameters.entries()) {
+    if (index > slotIndex) {
+      break;
+    }
+    if (node.kind !== SyntaxKind.DYNAMIC_STRING) {
+      if (index < slotIndex) {
+        operands.push(node);
+      }
+      continue;
+    }
+    if (node.string.location.end.localOffset < offset) {
+      operands.push(
+        node.string,
+        ...node.replacements.filter(
+          (replacement) =>
+            replacement.kind !== SyntaxKind.INVALID &&
+            replacement.location.end.localOffset < offset
+        )
+      );
+    }
+  }
+  return operands;
+};
+
+/** The operand an item becomes once accepted, as the parser would read it. */
+const nodeForItem = (
+  ctx: ActionCompletionContext | ConditionCompletionContext,
+  entry: CompletionItem
+): ASTParameterNode => {
+  const { location } = ctx.statement.name;
+  if (ctx.prefix.memberOf === undefined) {
+    if (entry.kind === "enumMember" || entry.kind === "keyword") {
+      return { kind: SyntaxKind.KEYWORD, value: entry.label, location };
+    }
+    const symbol = ctx.snapshot.ast.symbolTable
+      .toArray()
+      .find((candidate) => candidate.name === entry.label);
+    if (symbol !== undefined) {
+      return {
+        kind: SyntaxKind.REFERENCE,
+        identifier: entry.label,
+        symbolId: symbol.id,
+        location,
+      };
+    }
+  }
+  return { kind: SyntaxKind.INVALID, location };
+};
+
+/** Whether anything but a comment follows the token at the cursor. */
+const hasOperandsAfterCursor = (
+  ctx: ActionCompletionContext | ConditionCompletionContext
+): boolean => {
+  const { source } = ctx.snapshot;
+  const lineEnd = source.indexOf("\n", ctx.offset);
+  const rest = source.slice(ctx.offset, lineEnd === -1 ? undefined : lineEnd);
+  return REST_OF_LINE_OPERANDS.test(rest);
+};
+
+/** Skips the rest of the token being replaced, then wants a non-comment. */
+const REST_OF_LINE_OPERANDS = /^[\w.]*\s*[^\s;]/;
+
+/**
+ * Reopen suggestions after accepting an item the statement needs more operands
+ * after. `needsMore` decides per item: `everyone` may finish a statement that
+ * `player` does not.
+ */
+export const continueToNextOperand = (
+  ctx: ActionCompletionContext | ConditionCompletionContext,
+  items: CompletionItem[],
+  needsMore: (entry: CompletionItem) => boolean
+): CompletionItem[] => {
+  // A space inside quotes would become part of the string.
+  if (ctx.prefix.quoted || hasOperandsAfterCursor(ctx)) {
+    return items;
+  }
+  return items.map((entry) =>
+    needsMore(entry) ? withContinueCompletion(entry) : entry
+  );
+};
+
+/** {@link continueToNextOperand}, going by the parser's signatures. */
+export const continueBySignatures = (
+  ctx: ActionCompletionContext | ConditionCompletionContext,
+  items: CompletionItem[],
+  signatures: readonly ParameterSignature[],
+  parameters: readonly ASTParameterNode[]
+): CompletionItem[] => {
+  const before = operandsBefore(parameters, ctx.slotIndex, ctx.offset);
+  const keywords = keywordLiterals(signatures);
+  return continueToNextOperand(ctx, items, (entry) => {
+    const operands = [...before, nodeForItem(ctx, entry)];
+    // The parser takes the first form that fits. Stop where that form is
+    // complete, or has only optional operands left.
+    for (const signature of signatures) {
+      const plans = planSignature(
+        signature,
+        operands,
+        operands.length,
+        ctx.snapshot,
+        keywords,
+        ctx.offset
+      );
+      if (plans !== undefined) {
+        return !plans.some((plan) => plan.kind === "end");
+      }
+    }
+    return false;
   });
 };
 

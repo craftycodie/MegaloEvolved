@@ -12,9 +12,7 @@ export const completePlayerSetObjectiveAllegiance = (
 ): CompletionItem[] => {
   switch (ctx.slotIndex) {
     case 0:
-      return suggestTyped(ctx, ParameterType.Player, {
-        continueCompletion: true,
-      });
+      return suggestTyped(ctx, ParameterType.Player);
     case 1:
       return suggestTyped(ctx, ParameterType.DynamicString);
     default:

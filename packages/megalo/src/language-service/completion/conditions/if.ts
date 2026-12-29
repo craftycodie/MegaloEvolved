@@ -4,15 +4,13 @@ import {
   suggestEnum,
   suggestTyped,
 } from "src/language-service/completion/helpers";
+import { continueToNextOperand } from "src/language-service/completion/signatures";
 import type {
   CompletionItem,
   ConditionCompletionContext,
 } from "src/language-service/completion/types";
 
-/** `if <operand> <comparison> <operand>` */
-export const completeIf = (
-  ctx: ConditionCompletionContext
-): CompletionItem[] => {
+const suggestOperands = (ctx: ConditionCompletionContext): CompletionItem[] => {
   switch (ctx.slotIndex) {
     case 0:
     case 2:
@@ -29,3 +27,7 @@ export const completeIf = (
       return [];
   }
 };
+
+/** `if <operand> <comparison> <operand>` */
+export const completeIf = (ctx: ConditionCompletionContext): CompletionItem[] =>
+  continueToNextOperand(ctx, suggestOperands(ctx), () => ctx.slotIndex < 2);

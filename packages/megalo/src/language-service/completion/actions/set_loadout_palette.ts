@@ -2,6 +2,7 @@ import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
 import { loadoutPaletteType } from "src/frontend/intermediate-representation/game/megalogamengine/loadoutPaletteType";
 import {
   suggestEnum,
+  suggestKeywords,
   suggestTeamOrPlayerTarget,
 } from "src/language-service/completion/helpers";
 import type {
@@ -16,7 +17,8 @@ export const completeSetLoadoutPalette = (
   const first = ctx.statement.parameters[0];
 
   if (ctx.slotIndex === 0) {
-    return suggestTeamOrPlayerTarget(ctx, 0);
+    // Unlike other targets, the parser does not take `everyone` here.
+    return suggestKeywords(ctx, ["player", "team"], "enumMember");
   }
   if (
     first?.kind === SyntaxKind.KEYWORD &&

@@ -105,7 +105,7 @@ end
     const items = completionsAtPosition(snapshot, { line: 1, character });
     const warthog = items.find((item) => item.label === "warthog");
     expect(warthog).toBeDefined();
-    expect(warthog?.insertText).toBe('"warthog"');
+    expect(warthog?.insertText).toBe('"warthog" ');
     expect(warthog?.kind).toBe("enumMember");
   });
 

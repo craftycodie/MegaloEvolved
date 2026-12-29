@@ -12,9 +12,7 @@ export const completeHudWidgetSetText = (
 ): CompletionItem[] => {
   switch (ctx.slotIndex) {
     case 0:
-      return suggestTyped(ctx, ParameterType.HudWidget, {
-        continueCompletion: true,
-      });
+      return suggestTyped(ctx, ParameterType.HudWidget);
     case 1:
       return suggestTyped(ctx, ParameterType.DynamicString);
     default:

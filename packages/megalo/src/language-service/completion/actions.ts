@@ -104,6 +104,7 @@ import { completeTimerSetRate } from "src/language-service/completion/actions/ti
 import { completeWeaponSetPickupPriority } from "src/language-service/completion/actions/weapon_set_pickup_priority";
 import {
   actionSignatures,
+  continueBySignatures,
   planSlot,
   suggestPlan,
 } from "src/language-service/completion/signatures";
@@ -245,8 +246,14 @@ export const completeActionOperands = (
   // they go first; the signatures fill in where they have nothing.
   const completer = ACTION_COMPLETERS[name];
   const items = completer?.(ctx) ?? [];
-  if (items.length > 0 || plan === undefined) {
-    return items;
-  }
-  return suggestPlan(ctx, plan);
+  const suggested =
+    items.length > 0 || plan === undefined ? items : suggestPlan(ctx, plan);
+  return signatures === undefined
+    ? suggested
+    : continueBySignatures(
+        ctx,
+        suggested,
+        signatures,
+        ctx.statement.parameters
+      );
 };

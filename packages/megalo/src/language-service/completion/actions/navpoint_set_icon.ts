@@ -4,15 +4,13 @@ import {
   suggestKeywords,
   suggestTyped,
 } from "src/language-service/completion/helpers";
+import { continueToNextOperand } from "src/language-service/completion/signatures";
 import type {
   ActionCompletionContext,
   CompletionItem,
 } from "src/language-service/completion/types";
 
-/** `navpoint_set_icon <object> <icon>` / `num <number>` / `coop spawning` */
-export const completeNavpointSetIcon = (
-  ctx: ActionCompletionContext
-): CompletionItem[] => {
+const suggestOperands = (ctx: ActionCompletionContext): CompletionItem[] => {
   const NAVPOINT_ICON_KEYWORDS = [
     "none",
     "speaker",
@@ -53,3 +51,14 @@ export const completeNavpointSetIcon = (
       return [];
   }
 };
+
+/** `navpoint_set_icon <object> <icon>` / `num <number>` / `coop spawning` */
+export const completeNavpointSetIcon = (
+  ctx: ActionCompletionContext
+): CompletionItem[] =>
+  continueToNextOperand(
+    ctx,
+    suggestOperands(ctx),
+    (entry) =>
+      ctx.slotIndex === 0 || (ctx.slotIndex === 1 && entry.label === "num")
+  );

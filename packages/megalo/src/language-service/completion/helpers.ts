@@ -346,11 +346,6 @@ export const forReplacingToken = (
 };
 
 export interface SuggestOptions {
-  /**
-   * More operands follow on this statement: append a trailing space and reopen
-   * suggest after accept.
-   */
-  continueCompletion?: boolean;
   /** Include symbols declared later in the file (forward references). */
   ignoreVisibility?: boolean;
   /** Offer all candidates while the cursor is inside/replacing a value token. */
@@ -534,9 +529,6 @@ const finalizeSuggestions = (
     options?.replacingToken === true
       ? forReplacingToken(ctx, items)
       : filterByPrefix(items, ctx.prefix.text);
-  if (options?.continueCompletion === true) {
-    return filtered.map(withContinueCompletion);
-  }
   return filtered;
 };
 

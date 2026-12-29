@@ -12,9 +12,7 @@ export const completeNavpointSetText = (
 ): CompletionItem[] => {
   switch (ctx.slotIndex) {
     case 0:
-      return suggestTyped(ctx, ParameterType.Object, {
-        continueCompletion: true,
-      });
+      return suggestTyped(ctx, ParameterType.Object);
     case 1:
       return suggestTyped(ctx, ParameterType.DynamicString);
     default:

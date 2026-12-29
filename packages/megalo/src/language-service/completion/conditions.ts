@@ -4,6 +4,7 @@ import { completeObjectIsType } from "src/language-service/completion/conditions
 import { completePlayerDied } from "src/language-service/completion/conditions/player_died";
 import {
   conditionSignatures,
+  continueBySignatures,
   planSlot,
   suggestPlan,
 } from "src/language-service/completion/signatures";
@@ -27,10 +28,14 @@ export const completeConditionOperands = (
 ): CompletionItem[] => {
   const name = ctx.statement.name.value;
   const completer = CONDITION_COMPLETERS[name];
-  if (completer !== undefined) {
-    return completer(ctx);
-  }
   const signatures = conditionSignatures(ctx.snapshot, name);
+  const continued = (items: CompletionItem[]): CompletionItem[] =>
+    signatures === undefined
+      ? items
+      : continueBySignatures(ctx, items, signatures, ctx.statement.operands);
+  if (completer !== undefined) {
+    return continued(completer(ctx));
+  }
   const plan =
     signatures === undefined
       ? undefined
@@ -44,5 +49,5 @@ export const completeConditionOperands = (
   if (plan === undefined) {
     return completeConditionDefault(ctx);
   }
-  return suggestPlan(ctx, plan);
+  return continued(suggestPlan(ctx, plan));
 };

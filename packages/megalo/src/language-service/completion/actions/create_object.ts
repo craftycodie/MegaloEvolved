@@ -8,6 +8,7 @@ import {
   suggestObjectList,
   suggestTyped,
 } from "src/language-service/completion/helpers";
+import { continueToNextOperand } from "src/language-service/completion/signatures";
 import type {
   ActionCompletionContext,
   CompletionItem,
@@ -41,6 +42,17 @@ const previousSignificant = (
   }
 };
 
+/** Whether the cursor is on one of the first `count` numbers of `offset`. */
+const isInOffset = (ctx: ActionCompletionContext, count = 3): boolean => {
+  const before = ctx.statement.parameters
+    .slice(0, ctx.slotIndex)
+    .filter((node) => node.kind !== SyntaxKind.INVALID);
+  const offset = before.findIndex(
+    (node) => node.kind === SyntaxKind.KEYWORD && node.value === "offset"
+  );
+  return offset !== -1 && before.length - offset - 1 < count;
+};
+
 /** `label` only takes filters that declare a `label` (MegaloEdit refuses others). */
 const suggestLabelFilters = (
   ctx: ActionCompletionContext
@@ -58,10 +70,7 @@ const suggestLabelFilters = (
   );
 };
 
-/** `create_object <type> [at …] [set …] …` or Alpha `<type> <out> <place_at>`. */
-export const completeCreateObject = (
-  ctx: ActionCompletionContext
-): CompletionItem[] => {
+const suggestOperands = (ctx: ActionCompletionContext): CompletionItem[] => {
   const p = ctx.statement.parameters;
   if (ctx.slotIndex === 0) {
     return suggestObjectList(ctx, ObjectListType.Objects, { quoted: true });
@@ -85,22 +94,8 @@ export const completeCreateObject = (
       return suggestTyped(ctx, ParameterType.Integer);
     }
   }
-  // offset takes 3 ints
-  if (ctx.slotIndex >= 2) {
-    const maybeOffset = p[ctx.slotIndex - 2];
-    const maybeOffset3 = p[ctx.slotIndex - 3];
-    if (
-      maybeOffset?.kind === SyntaxKind.KEYWORD &&
-      maybeOffset.value === "offset"
-    ) {
-      return suggestTyped(ctx, ParameterType.Integer);
-    }
-    if (
-      maybeOffset3?.kind === SyntaxKind.KEYWORD &&
-      maybeOffset3.value === "offset"
-    ) {
-      return suggestTyped(ctx, ParameterType.Integer);
-    }
+  if (isInOffset(ctx)) {
+    return suggestTyped(ctx, ParameterType.Integer);
   }
 
   // Alpha positional operands after the type: <out> then <place_at>.
@@ -146,5 +141,37 @@ export const completeCreateObject = (
   return suggestKeywords(
     ctx,
     keywords.filter((keyword) => !used.has(keyword))
+  );
+};
+
+/** Optional keywords that take a value. */
+const KEYWORDS_WITH_VALUE = new Set([
+  "at",
+  "set",
+  "label",
+  "offset",
+  "variant",
+]);
+
+/** `create_object <type> [at …] [set …] …` or Alpha `<type> <out> <place_at>`. */
+export const completeCreateObject = (
+  ctx: ActionCompletionContext
+): CompletionItem[] => {
+  const { parameters } = ctx.statement;
+  // Every form needs a place: `at <object>`, or Alpha's third operand.
+  const needsPlace = !(
+    parameters.some(
+      (node) => node.kind === SyntaxKind.KEYWORD && node.value === "at"
+    ) ||
+    (ctx.snapshot.version.version < 73 && ctx.slotIndex >= 2)
+  );
+  return continueToNextOperand(
+    ctx,
+    suggestOperands(ctx),
+    (entry) =>
+      // The first two of `offset`'s numbers leave more to type.
+      isInOffset(ctx, 2) ||
+      needsPlace ||
+      (entry.kind === "keyword" && KEYWORDS_WITH_VALUE.has(entry.label))
   );
 };
