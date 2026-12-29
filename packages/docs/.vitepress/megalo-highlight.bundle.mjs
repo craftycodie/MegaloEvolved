@@ -984,6 +984,8 @@ var en_default = {
   or_must_follow_condition: "'or' keyword must come immediately after condition",
   only_condition_after_or: "Only a condition can follow 'or' keyword",
   override_out_of_range: "{{name}} must be in [{{min}}, {{max}}], got {{value}}. The engine resets it to {{fallback}}.",
+  expected_object_timer_member: "Expected a timer member variable of object, got '{{got}}'",
+  no_one_filter_takes_no_timer: "The 'no_one' filter takes no timer, got '{{got}}'",
   engine_icon_out_of_range: "icon index {{value}} out of range [-1, {{count}})",
   too_many_ranged_option_values: "Too many values for user-defined ranged option; max is {{max}}",
   ranged_option_missing_min_max: "Error reading user-defined ranged option: must define minimum and maximum values",
@@ -1106,6 +1108,8 @@ var ja_default = {
   or_must_follow_condition: "'or' \u30AD\u30FC\u30EF\u30FC\u30C9\u306F condition \u306E\u76F4\u5F8C\u306B\u7F6E\u304F\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
   only_condition_after_or: "'or' \u30AD\u30FC\u30EF\u30FC\u30C9\u306E\u5F8C\u306B\u306F condition \u3057\u304B\u7F6E\u3051\u307E\u305B\u3093",
   override_out_of_range: "{{name}} \u306F [{{min}}, {{max}}] \u306E\u7BC4\u56F2\u5185\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059\u304C {{value}} \u3067\u3057\u305F\u3002\u30A8\u30F3\u30B8\u30F3\u306F {{fallback}} \u306B\u623B\u3057\u307E\u3059\u3002",
+  expected_object_timer_member: "\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306E\u30BF\u30A4\u30DE\u30FC\u30E1\u30F3\u30D0\u30FC\u5909\u6570\u304C\u5FC5\u8981\u3067\u3059\u304C '{{got}}' \u3067\u3057\u305F",
+  no_one_filter_takes_no_timer: "'no_one' \u30D5\u30A3\u30EB\u30BF\u30FC\u306F\u30BF\u30A4\u30DE\u30FC\u3092\u53D6\u308A\u307E\u305B\u3093\u304C '{{got}}' \u304C\u3042\u308A\u307E\u3057\u305F",
   engine_icon_out_of_range: "\u30A2\u30A4\u30B3\u30F3\u306E\u30A4\u30F3\u30C7\u30C3\u30AF\u30B9 {{value}} \u304C\u7BC4\u56F2 [-1, {{count}}) \u5916\u3067\u3059",
   too_many_ranged_option_values: "\u30E6\u30FC\u30B6\u30FC\u5B9A\u7FA9\u306E ranged option \u306E\u5024\u304C\u591A\u3059\u304E\u307E\u3059\u3002\u6700\u5927\u306F {{max}} \u3067\u3059",
   ranged_option_missing_min_max: "\u30E6\u30FC\u30B6\u30FC\u5B9A\u7FA9\u306E ranged option \u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093: \u6700\u5C0F\u5024\u3068\u6700\u5927\u5024\u3092\u6307\u5B9A\u3059\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059",
@@ -1378,6 +1382,14 @@ var diagnosticMessages = {
       max,
       fallback
     });
+  },
+  // MegaloEdit.exe: Expected a timer member variable of object, got '{0}'
+  expectedObjectTimerMember(got) {
+    return translate("expected_object_timer_member", { got });
+  },
+  // MegaloEdit.exe stops reading the action after 'no_one'.
+  noOneFilterTakesNoTimer(got) {
+    return translate("no_one_filter_takes_no_timer", { got });
   },
   // MegaloEdit.exe: icon index {0} out of range [-1, {1})
   engineIconOutOfRange(value, count) {
@@ -3941,40 +3953,70 @@ var parseSignature = (ctx, signature, anchor) => {
   }
   return parameters;
 };
+var parserSignatures = /* @__PURE__ */ new WeakMap();
+var signaturesOfParser = (parser) => parserSignatures.get(parser);
 var parameterParserBuilder = (...signatures) => {
+  const parser = buildSignatureParser(signatures);
+  parserSignatures.set(parser, signatures);
+  return parser;
+};
+var buildSignatureParser = (signatures) => {
   if (signatures.length === 0) {
     return () => [];
   }
   return (ctx, anchor) => {
     const parseAnchor = anchor;
+    const start = ctx.checkpoint();
+    let leftover;
     for (const signature of signatures) {
       const checkpoint = ctx.checkpoint();
       const parameters = tryParseSignature(ctx, signature);
       if (parameters !== void 0) {
-        return parameters;
+        if (isTriggerStatementBoundary(ctx.peekToken())) {
+          return parameters;
+        }
+        leftover ??= {
+          signature,
+          consumed: ctx.checkpoint().tokenIndex - start.tokenIndex
+        };
       }
       ctx.rollback(checkpoint);
     }
     let bestSignature = signatures[0];
     let bestScore = -1;
+    let longestSignature = signatures[0];
+    let longestPrefix = -1;
     for (const signature of signatures) {
       const checkpoint = ctx.checkpoint();
       let score = 0;
+      let prefix;
       for (const slot of signature) {
         const parsed = tryParseSlot(ctx, slot);
         if (parsed !== void 0) {
           score += 1;
           continue;
         }
+        prefix ??= ctx.checkpoint().tokenIndex - start.tokenIndex;
         if (!skipOperandTokens(ctx)) {
           break;
         }
       }
+      prefix ??= ctx.checkpoint().tokenIndex - start.tokenIndex;
       ctx.rollback(checkpoint);
       if (score > bestScore) {
         bestScore = score;
         bestSignature = signature;
       }
+      if (prefix > longestPrefix) {
+        longestPrefix = prefix;
+        longestSignature = signature;
+      }
+    }
+    if (leftover !== void 0) {
+      if (longestPrefix > leftover.consumed) {
+        return parseSignature(ctx, longestSignature, parseAnchor);
+      }
+      return tryParseSignature(ctx, leftover.signature) ?? [];
     }
     return parseSignature(ctx, bestSignature, parseAnchor);
   };
@@ -6818,8 +6860,13 @@ var parseNavpointSetIcon = (allowCoopSpawning) => (ctx, anchor) => {
 };
 var ActionParserRepository = class {
   parsers = /* @__PURE__ */ new Map();
+  signatures = /* @__PURE__ */ new Map();
   registerParser(name, parser) {
     this.parsers.set(name, parser);
+    const signatures = signaturesOfParser(parser);
+    if (signatures !== void 0) {
+      this.signatures.set(name, signatures);
+    }
   }
   registerParsers(megaloVersion, megacrowExtensions) {
     this.registerParser(
@@ -7499,6 +7546,10 @@ var ActionParserRepository = class {
   getParser(name) {
     return this.parsers.get(name);
   }
+  /** Operand signatures, for actions parsed from signatures alone. */
+  getSignatures(name) {
+    return this.signatures.get(name);
+  }
 };
 
 // ../megalo/src/frontend/abstract-syntax-tree/elements/trigger/operand.ts
@@ -7665,10 +7716,12 @@ var asConditionParser = (parser) => (ctx, anchor) => parser(ctx, anchor);
 var keywordUnion = (...values) => values.map((value) => KeywordParameter(value));
 var ConditionParserRepository = class {
   parsers = /* @__PURE__ */ new Map();
+  signatures = /* @__PURE__ */ new Map();
   registerParser(name, parser) {
     this.parsers.set(name, parser);
   }
   registerSignature(name, ...signatures) {
+    this.signatures.set(name, signatures);
     this.registerParser(
       name,
       asConditionParser(parameterParserBuilder(...signatures))
@@ -7716,13 +7769,17 @@ var ConditionParserRepository = class {
     this.registerSignature("player_is_spartan", [7 /* Player */]);
     this.registerSignature("player_is_elite", [7 /* Player */]);
     this.registerSignature("player_is_editor", [7 /* Player */]);
-    this.registerParser("game_is_forge", () => []);
+    this.registerSignature("game_is_forge", []);
   }
   constructor(frontend) {
     this.registerParsers(frontend.megaloVersion);
   }
   getParser(name) {
     return this.parsers.get(name);
+  }
+  /** Operand signatures, for conditions parsed from signatures alone. */
+  getSignatures(name) {
+    return this.signatures.get(name);
   }
 };
 
@@ -13022,6 +13079,17 @@ var GAME_OPTION_CUSTOM_VARIABLE_TYPE = {
 // ../megalo/src/language-service/completion/helpers.ts
 var snippetTabstop = (index, placeholder = "") => placeholder === "" ? ` $${""}{${index}}` : ` $${""}{${index}:${placeholder}}`;
 
+// ../megalo/src/language-service/completion/signatures.ts
+var NUMERIC = /* @__PURE__ */ new Set([1 /* Integer */, 16 /* Float */]);
+var VARIABLE_SPECS = /* @__PURE__ */ new Set([
+  1 /* Integer */,
+  16 /* Float */,
+  5 /* Timer */,
+  6 /* Team */,
+  7 /* Player */,
+  8 /* Object */
+]);
+
 // ../megalo/src/language-service/completion/actions/create_object.ts
 var OPTIONAL_KEYWORDS_FROM_73 = [
   "offset",
@@ -17454,6 +17522,22 @@ var megaloSound = megaloEnum([
 ]);
 var MegaloSound = megaloSound.enum;
 
+// ../megalo/src/language-service/completion/operand-type.ts
+var MEMBER_SCOPE = {
+  [3 /* Player */]: 2 /* Player */,
+  [2 /* Team */]: 1 /* Team */,
+  [4 /* Object */]: 3 /* Object */
+};
+
+// ../megalo/src/language-service/completion/actions/set.ts
+var ANY_TYPE = [
+  1 /* Integer */,
+  5 /* Timer */,
+  6 /* Team */,
+  7 /* Player */,
+  8 /* Object */
+];
+
 // ../megalo/src/language-service/completion/suggest/top-level.ts
 var TOP_LEVEL_KEYWORDS = [
   "base",
@@ -17507,6 +17591,19 @@ var ELEMENT_KINDS_WITH_END = /* @__PURE__ */ new Set([
   15 /* MAP_OBJECT */,
   16 /* REQUISITION_PALETTE */
 ]);
+var NESTED_OPENERS = {
+  [10 /* TEAMS */]: /* @__PURE__ */ new Set(["team"]),
+  [6 /* GAME_OPTIONS */]: /* @__PURE__ */ new Set([
+    "option",
+    "ranged_option",
+    "player_traits",
+    ...PLAYER_TRAITS_OVERRIDE_OPTIONS
+  ])
+};
+
+// ../megalo/src/language-service/completion/conditions/if.ts
+var NUMERIC_TYPES = [1 /* Integer */, 5 /* Timer */];
+var REFERENCE_TYPES = [7 /* Player */, 8 /* Object */];
 
 // ../megalo/src/frontend/intermediate-representation/game/game_engine_player_traits.ts
 var grenadeCountSetting = megaloEnum([
