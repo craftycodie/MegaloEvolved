@@ -2,6 +2,7 @@ import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
 import { VariableScope, VariableType } from "src/frontend/symbol-table";
 import {
   filterByPrefix,
+  orNothing,
   SymbolKind,
 } from "src/language-service/completion/helpers";
 import type {
@@ -39,5 +40,5 @@ export const completeSetProgressBar = (
       });
     }
   }
-  return filterByPrefix(items, ctx.prefix.text);
+  return orNothing(filterByPrefix(items, ctx.prefix.text));
 };

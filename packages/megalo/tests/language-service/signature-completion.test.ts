@@ -58,7 +58,7 @@ describe("condition operand completions", () => {
     );
   });
 
-  it("offers nothing past the last operand", async () => {
+  it("offers only `or` past the last operand", async () => {
     for (const line of [
       "condition equipment_is_active current_player ",
       "condition equipment_is_active go ",
@@ -67,7 +67,7 @@ describe("condition operand completions", () => {
       "condition team_disposition gt neutral gt ",
       "condition game_is_forge ",
     ]) {
-      expect(await labelsAfter(line, "player"), line).toEqual([]);
+      expect(await labelsAfter(line, "player"), line).toEqual(["or"]);
     }
   });
 });

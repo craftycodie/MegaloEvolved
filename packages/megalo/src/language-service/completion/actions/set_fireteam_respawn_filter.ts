@@ -16,10 +16,8 @@ export const completeSetFireteamRespawnFilter = (
     case 0:
       return suggestTyped(ctx, ParameterType.Object);
     case 1:
-      return [
-        ...suggestEnum(ctx, fireteamFilterPreset),
-        ...suggestTyped(ctx, ParameterType.Integer),
-      ];
+      // Or a literal 0-3; the compiler takes no constant or variable.
+      return suggestEnum(ctx, fireteamFilterPreset);
     default:
       return [];
   }

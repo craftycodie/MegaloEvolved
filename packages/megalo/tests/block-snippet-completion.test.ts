@@ -120,7 +120,10 @@ end
     const items = completionsAtPosition(snapshot, { line: 1, character: 1 });
     const option = items.find((entry) => entry.label === "option");
     expect(option).toBeDefined();
-    expectBlockSnippet(option!, "option");
+    // The entry's name goes on the header line.
+    expect(option!.insertAsSnippet).toBe(true);
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: snippet tabstop
+    expect(option!.insertText).toBe("option ${1:name}\n\t$2\nend");
     const lock = items.find((entry) => entry.label === "lock");
     expect(lock?.insertAsSnippet).toBeFalsy();
   });

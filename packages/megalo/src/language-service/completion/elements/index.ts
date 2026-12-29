@@ -21,6 +21,7 @@ import { completeRequisitionPalette } from "src/language-service/completion/elem
 import { completeStringTable } from "src/language-service/completion/elements/string_table";
 import { completeTeams } from "src/language-service/completion/elements/teams";
 import { completeVariables } from "src/language-service/completion/elements/variables";
+import { wordsBefore } from "src/language-service/completion/elements/words";
 import type {
   CompletionItem,
   ElementCompletionContext,
@@ -67,6 +68,10 @@ export const completeElement = (
     NAMED_ELEMENTS.has(element.elementKind) &&
     isSameLineAs(snapshot, offset, element.keywordLocation)
   ) {
+    return [];
+  }
+  // Nothing follows the `end` that closes a block.
+  if (wordsBefore(ctx)[0] === "end") {
     return [];
   }
   const items = dispatchElement(ctx);

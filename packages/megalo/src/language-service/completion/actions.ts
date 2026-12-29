@@ -84,6 +84,7 @@ import { completeRandom } from "src/language-service/completion/actions/random";
 import { completeRespawnZoneEnable } from "src/language-service/completion/actions/respawn_zone_enable";
 import { completeSavedFilmInsertMarker } from "src/language-service/completion/actions/saved_film_insert_marker";
 import { completeSet } from "src/language-service/completion/actions/set";
+import { completeSetBoundary } from "src/language-service/completion/actions/set_boundary";
 import { completeSetFireteamRespawnFilter } from "src/language-service/completion/actions/set_fireteam_respawn_filter";
 import { completeSetLoadoutPalette } from "src/language-service/completion/actions/set_loadout_palette";
 import { completeSetPickupFilter } from "src/language-service/completion/actions/set_pickup_filter";
@@ -102,6 +103,7 @@ import { completeTeamSetVehicleSpawning } from "src/language-service/completion/
 import { completeTimerReset } from "src/language-service/completion/actions/timer_reset";
 import { completeTimerSetRate } from "src/language-service/completion/actions/timer_set_rate";
 import { completeWeaponSetPickupPriority } from "src/language-service/completion/actions/weapon_set_pickup_priority";
+import { NOTHING } from "src/language-service/completion/helpers";
 import {
   actionSignatures,
   continueBySignatures,
@@ -202,6 +204,7 @@ export const ACTION_COMPLETERS: Record<string, ActionCompleter> = {
   respawn_zone_enable: completeRespawnZoneEnable,
   saved_film_insert_marker: completeSavedFilmInsertMarker,
   set: completeSet,
+  set_boundary: completeSetBoundary,
   set_fireteam_respawn_filter: completeSetFireteamRespawnFilter,
   set_loadout_palette: completeSetLoadoutPalette,
   set_pickup_filter: completeSetPickupFilter,
@@ -246,8 +249,16 @@ export const completeActionOperands = (
   // they go first; the signatures fill in where they have nothing.
   const completer = ACTION_COMPLETERS[name];
   const items = completer?.(ctx) ?? [];
+  // Judge that without the typed prefix: a slot whose items don't match it is
+  // still theirs, and the signatures would offer names the compiler rejects.
+  const knowsSlot =
+    items.length > 0 ||
+    items === NOTHING ||
+    (completer !== undefined &&
+      ctx.prefix.text !== "" &&
+      completer({ ...ctx, prefix: { ...ctx.prefix, text: "" } }).length > 0);
   const suggested =
-    items.length > 0 || plan === undefined ? items : suggestPlan(ctx, plan);
+    knowsSlot || plan === undefined ? items : suggestPlan(ctx, plan);
   return signatures === undefined
     ? suggested
     : continueBySignatures(

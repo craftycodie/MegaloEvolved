@@ -7,6 +7,7 @@ import {
 import { isInsidePregameTrigger } from "src/language-service/completion/suggest/action-names";
 import {
   isForEachKindAllowedInPregame,
+  LOOP_KINDS,
   suggestableTriggerExecutionKinds,
 } from "src/language-service/completion/suggest/trigger-kinds";
 import type {
@@ -23,7 +24,9 @@ export const completeForEach = (
   }
   const inPregame = isInsidePregameTrigger(ctx.snapshot, ctx.offset);
   const kinds = suggestableTriggerExecutionKinds(ctx.snapshot.version).filter(
-    (kind) => !inPregame || isForEachKindAllowedInPregame(kind)
+    (kind) =>
+      LOOP_KINDS.has(kind) &&
+      (!inPregame || isForEachKindAllowedInPregame(kind))
   );
   return [
     ...suggestKeywords(ctx, kinds, "enumMember"),

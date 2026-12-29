@@ -1,4 +1,4 @@
-import { suggestBoolean } from "src/language-service/completion/helpers";
+import { suggestConstantFlag } from "src/language-service/completion/helpers";
 import type {
   ActionCompletionContext,
   CompletionItem,
@@ -10,7 +10,7 @@ export const completeDebuggingEnableTracing = (
 ): CompletionItem[] => {
   switch (ctx.slotIndex) {
     case 0:
-      return suggestBoolean(ctx);
+      return suggestConstantFlag(ctx);
     default:
       return [];
   }

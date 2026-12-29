@@ -27,8 +27,8 @@ end
 
 describe("typed completion dedupe", () => {
   it("lists local_player only once when Player and Object slots are unioned", async () => {
-    // `set`'s right-hand side accepts Integer | Timer | Team | Player | Object.
-    const labels = await labelsAtEndOfLine("action set n set_to ");
+    // `if`'s left-hand side accepts Integer | Timer | Team | Player | Object.
+    const labels = await labelsAtEndOfLine("condition if ");
     expect(labels.filter((label) => label === "local_player")).toHaveLength(1);
     expect(labels.filter((label) => label === "current_player")).toHaveLength(
       1

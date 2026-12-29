@@ -12,10 +12,13 @@ import {
   type NamedPropertyLike,
 } from "src/language-service/completion/elements/property";
 import {
+  suggestEntryKeywords,
+  tokensSince,
+} from "src/language-service/completion/elements/words";
+import {
   ParameterType,
   suggestConstants,
   suggestEnum,
-  suggestKeywords,
   suggestTyped,
   withBlockEndSnippet,
 } from "src/language-service/completion/helpers";
@@ -23,6 +26,10 @@ import type {
   CompletionItem,
   ElementCompletionContext,
 } from "src/language-service/completion/types";
+import {
+  supportedNames,
+  TEAM_VERSIONS,
+} from "src/language-service/completion/version-support";
 
 const BLOCK_KEYS = ["model", "designator_switch_type", "team", "end"] as const;
 const TEAM_KEYS = [
@@ -38,13 +45,23 @@ const sameLineAfter = (
   property: NamedPropertyLike
 ): boolean => isSameLineAs(ctx.snapshot, ctx.offset, property.location);
 
+const without = (
+  items: CompletionItem[],
+  labels: readonly string[]
+): CompletionItem[] => items.filter((entry) => !labels.includes(entry.label));
+
 const completeBlockValue = (
   ctx: ElementCompletionContext,
   key: string
 ): CompletionItem[] => {
   switch (key) {
     case "model":
-      return suggestEnum(ctx, teamOptionsModelOverrideType);
+      // `none` is the default and `set_by_team` follows from the teams' own
+      // `model`; the compiler accepts neither.
+      return without(suggestEnum(ctx, teamOptionsModelOverrideType), [
+        "none",
+        "set_by_team",
+      ]);
     case "designator_switch_type":
       return suggestEnum(ctx, designatorSwitchType);
     default:
@@ -60,7 +77,10 @@ const completeTeamValue = (
     case "name":
       return suggestTyped(ctx, ParameterType.String);
     case "designator":
-      return suggestEnum(ctx, multiplayerTeamDesignator);
+      return without(suggestEnum(ctx, multiplayerTeamDesignator), [
+        "none",
+        "neutral",
+      ]);
     case "model":
       return suggestEnum(ctx, playerModelChoice);
     case "color":
@@ -76,14 +96,16 @@ export const completeTeams = (
 ): CompletionItem[] => {
   const element = ctx.element as TeamsElementNode;
 
-  for (const team of element.teams) {
-    if (
-      ctx.offset < team.location.start.localOffset ||
-      ctx.offset > team.location.end.localOffset
-    ) {
-      continue;
-    }
-
+  const team = element.teams
+    .filter((candidate) => candidate.location.start.localOffset < ctx.offset)
+    .at(-1);
+  // Goes by the words: a missing value takes the team's `end` as its own.
+  if (
+    team !== undefined &&
+    !tokensSince(ctx, team.location.start.localOffset).some(
+      (token) => token.value === "end"
+    )
+  ) {
     const focus = focusNamedPropertyAllowingEmptyValue(
       team.properties,
       ctx.offset,
@@ -99,7 +121,11 @@ export const completeTeams = (
     ) {
       return [];
     }
-    return suggestKeywords(ctx, TEAM_KEYS, "property");
+    return suggestEntryKeywords(
+      ctx,
+      supportedNames(TEAM_KEYS, TEAM_VERSIONS, ctx.snapshot.version),
+      "property"
+    );
   }
 
   const focus = focusNamedPropertyAllowingEmptyValue(
@@ -117,7 +143,7 @@ export const completeTeams = (
   ) {
     return [];
   }
-  return suggestKeywords(ctx, BLOCK_KEYS, "property").map((entry) =>
+  return suggestEntryKeywords(ctx, BLOCK_KEYS, "property").map((entry) =>
     entry.label === "team" ? withBlockEndSnippet(entry) : entry
   );
 };

@@ -3,10 +3,10 @@ import {
   focusKeyValueProperty,
   isSameLineAs,
 } from "src/language-service/completion/elements/property";
+import { suggestEntryKeywords } from "src/language-service/completion/elements/words";
 import {
   suggestConstantFlag,
   suggestConstants,
-  suggestKeywords,
 } from "src/language-service/completion/helpers";
 import type {
   CompletionItem,
@@ -39,5 +39,5 @@ export const completeMapPermissions = (
   if (focus?.kind === "value") {
     return completeValue(ctx, focus.key);
   }
-  return suggestKeywords(ctx, KEYS, "property");
+  return suggestEntryKeywords(ctx, KEYS, "property");
 };

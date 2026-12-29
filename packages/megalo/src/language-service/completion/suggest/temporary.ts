@@ -1,4 +1,5 @@
 import { TEMPORARY_STORAGE_NAMES } from "src/frontend/abstract-syntax-tree/elements/trigger/temporary";
+import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
 import {
   ParameterType,
   suggestKeywords,
@@ -48,6 +49,18 @@ const completeStorage = (ctx: TemporaryCompletionContext): CompletionItem[] => {
   );
 };
 
+const uniqueLabels = (
+  items: CompletionItem[],
+  exclude: string
+): CompletionItem[] => {
+  const seen = new Set([exclude]);
+  return items.filter((entry) => {
+    const isNew = !seen.has(entry.label);
+    seen.add(entry.label);
+    return isNew;
+  });
+};
+
 export const completeTemporary = (
   ctx: TemporaryCompletionContext
 ): CompletionItem[] => {
@@ -56,8 +69,14 @@ export const completeTemporary = (
       return completeStorage(ctx);
     case 1:
       return [];
-    case 2:
-      return completeInitial(ctx);
+    case 2: {
+      const { initial, name } = ctx.statement;
+      const finished =
+        initial.kind !== SyntaxKind.INVALID &&
+        ctx.offset > initial.location.end.localOffset;
+      // The variable itself is already in scope here.
+      return finished ? [] : uniqueLabels(completeInitial(ctx), name.value);
+    }
     default:
       return [];
   }

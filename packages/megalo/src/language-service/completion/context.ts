@@ -13,6 +13,7 @@ import type { ConditionStatementNode } from "src/frontend/abstract-syntax-tree/e
 import type { TemporaryStatementNode } from "src/frontend/abstract-syntax-tree/elements/trigger/temporary";
 import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
 import type { ASTParameterNode } from "src/frontend/abstract-syntax-tree/parameters";
+import { PLAYER_TRAITS_OVERRIDE_OPTIONS } from "src/frontend/language-configuration/omni/game_options";
 import { type Token, TokenKind } from "src/frontend/tokens";
 import { enclosingBlocksAreClosed } from "src/language-service/completion/block-closed";
 import { findCompletionPrefix } from "src/language-service/completion/replace-range";
@@ -559,6 +560,62 @@ const resolveTriggerBodyKeywords = (
   return;
 };
 
+/** Words that open a nested `end`-closed block, by element. */
+const NESTED_OPENERS: Partial<Record<ElementKind, ReadonlySet<string>>> = {
+  [ElementKind.TEAMS]: new Set(["team"]),
+  [ElementKind.GAME_OPTIONS]: new Set([
+    "option",
+    "ranged_option",
+    "player_traits",
+    ...PLAYER_TRAITS_OVERRIDE_OPTIONS,
+  ]),
+};
+
+/**
+ * The element around `offset` when its AST node stops short of it: a missing
+ * value takes the block's `end` as its own, which leaves the block unclosed.
+ */
+const unfinishedElementAt = (
+  snapshot: AnalysisSnapshot,
+  offset: number
+): ASTElementNode | undefined => {
+  const element = snapshot.ast.elements
+    .filter(
+      (candidate) =>
+        isRootDocumentLocation(candidate.location) &&
+        candidate.keywordLocation.end.localOffset < offset
+    )
+    .at(-1);
+  if (
+    element === undefined ||
+    !ELEMENT_KINDS_WITH_END.has(element.elementKind)
+  ) {
+    return;
+  }
+  const openers = NESTED_OPENERS[element.elementKind];
+  let depth = 1;
+  for (const token of snapshot.tokens) {
+    if (
+      token.kind !== TokenKind.Identifier ||
+      !isRootDocumentLocation(token.location) ||
+      token.location.start.localOffset <
+        element.keywordLocation.end.localOffset ||
+      token.location.end.localOffset > offset
+    ) {
+      continue;
+    }
+    if (token.value === "end") {
+      depth -= 1;
+    } else if (openers?.has(token.value)) {
+      depth += 1;
+    }
+    if (depth === 0) {
+      return;
+    }
+  }
+  return element;
+};
+
 export const resolveCompletionContext = (
   snapshot: AnalysisSnapshot,
   position: { line: number; character: number }
@@ -677,6 +734,11 @@ export const resolveCompletionContext = (
       snapshot,
       element: best.node as ASTElementNode,
     };
+  }
+
+  const unfinished = unfinishedElementAt(snapshot, offset);
+  if (unfinished !== undefined) {
+    return { kind: "element", offset, prefix, snapshot, element: unfinished };
   }
 
   if (isTriggerHeaderLine(snapshot, offset)) {

@@ -6,12 +6,12 @@ import {
   isSameLineAs,
   type NamedPropertyLike,
 } from "src/language-service/completion/elements/property";
+import { suggestEntryKeywords } from "src/language-service/completion/elements/words";
 import {
   forReplacingToken,
   ParameterType,
   SymbolKind,
   suggestConstants,
-  suggestKeywords,
   suggestTyped,
 } from "src/language-service/completion/helpers";
 import type {
@@ -86,5 +86,5 @@ export const completeEngineData = (
   ) {
     return [];
   }
-  return suggestKeywords(ctx, KEYS, "property");
+  return suggestEntryKeywords(ctx, KEYS, "property");
 };

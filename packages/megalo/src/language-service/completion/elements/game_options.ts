@@ -5,6 +5,7 @@ import {
 } from "src/frontend/abstract-syntax-tree/elements/game_options";
 import type { PlayerTraitOptionNode } from "src/frontend/abstract-syntax-tree/elements/game_options/player_traits";
 import { SyntaxKind } from "src/frontend/abstract-syntax-tree/kinds";
+import { teamScoringMethod } from "src/frontend/intermediate-representation/game/game_engine_default";
 import {
   activeCamo,
   doubleJump,
@@ -19,6 +20,7 @@ import {
   isPlayerTraitsOverrideOption,
   PLAYER_TRAITS_OVERRIDE_OPTIONS,
 } from "src/frontend/language-configuration/omni/game_options";
+import { TokenKind } from "src/frontend/tokens";
 import {
   focusNamedPropertyAllowingEmptyValue,
   isPastCompletedPropertyValue,
@@ -26,14 +28,23 @@ import {
   type NamedPropertyLike,
 } from "src/language-service/completion/elements/property";
 import {
+  suggestEntryKeywords,
+  suggestGrenadeCount,
+  tokensSince,
+  wordsBefore,
+} from "src/language-service/completion/elements/words";
+import {
   ObjectListType,
+  ParameterType,
   SymbolKind,
+  snippetTabstop,
   suggestConstantFlag,
   suggestConstants,
   suggestEnum,
   suggestKeywords,
   suggestObjectList,
   suggestSymbolKind,
+  suggestTyped,
   withBlockEndSnippet,
   withContinueCompletion,
 } from "src/language-service/completion/helpers";
@@ -41,6 +52,11 @@ import type {
   CompletionItem,
   ElementCompletionContext,
 } from "src/language-service/completion/types";
+import {
+  OPTION_VERSIONS,
+  supportedNames,
+  TRAIT_VERSIONS,
+} from "src/language-service/completion/version-support";
 
 const BODY_KEYWORDS = [
   "lock",
@@ -97,7 +113,6 @@ const PLAYER_TRAIT_OPTION_NAMES = [
 
 const OBJECT_LIST_SENTINELS = ["none", "default", "random"] as const;
 const EQUIPMENT_USAGE_KEYWORDS = ["on", "enabled", "off", "disabled"] as const;
-const GRENADE_KEYWORDS = ["none", "default"] as const;
 
 const PLAYER_TRAIT_VALUE_BY_OPTION: Record<string, readonly string[]> = {
   damage_resistance: ["invulnerable"],
@@ -123,6 +138,8 @@ const BOOLEAN_TRAITS = new Set([
   "infinite_equipment",
 ]);
 
+const MODIFIERS = new Set(["lock", "hide"]);
+
 const OVERRIDE_NAMES = [
   ...BUILT_IN_GAME_OPTION_NAMES,
   ...PLAYER_TRAITS_OVERRIDE_OPTIONS,
@@ -132,7 +149,11 @@ const OVERRIDE_NAMES = [
 const suggestOverrideNames = (
   ctx: ElementCompletionContext
 ): CompletionItem[] =>
-  suggestKeywords(ctx, OVERRIDE_NAMES, "enumMember").map((entry) =>
+  suggestKeywords(
+    ctx,
+    supportedNames(OVERRIDE_NAMES, OPTION_VERSIONS, ctx.snapshot.version),
+    "enumMember"
+  ).map((entry) =>
     isPlayerTraitsOverrideOption(entry.label)
       ? withBlockEndSnippet(entry)
       : withContinueCompletion(entry)
@@ -154,8 +175,17 @@ const completeSimpleOverrideValue = (
       ...suggestObjectList(ctx, ObjectListType.VehicleSets),
     ];
   }
+  if (optionName === "team_scoring_mode") {
+    return suggestEnum(ctx, teamScoringMethod);
+  }
   return suggestConstantFlag(ctx);
 };
+
+/** `none` marks an unset slot; an override has to name a tier. */
+const suggestPaletteTiers = (ctx: ElementCompletionContext): CompletionItem[] =>
+  suggestEnum(ctx, loadoutPaletteType)
+    .filter((entry) => entry.label !== "none")
+    .map(withContinueCompletion);
 
 const sameLineAfter = (
   ctx: ElementCompletionContext,
@@ -179,7 +209,7 @@ const completeTraitValue = (
         ...suggestObjectList(ctx, ObjectListType.Equipment),
       ];
     case "initial_grenades":
-      return suggestKeywords(ctx, GRENADE_KEYWORDS, "enumMember");
+      return suggestGrenadeCount(ctx);
     case "sprinting":
       return suggestKeywords(ctx, ["true", "false"], "enumMember");
     case "double_jump":
@@ -211,6 +241,9 @@ const completeTraitOptions = (
   ctx: ElementCompletionContext,
   options: readonly PlayerTraitOptionNode[]
 ): CompletionItem[] => {
+  if (wordsBefore(ctx)[0] === "initial_grenades") {
+    return suggestGrenadeCount(ctx);
+  }
   const focus = focusNamedPropertyAllowingEmptyValue(
     options,
     ctx.offset,
@@ -226,7 +259,18 @@ const completeTraitOptions = (
   ) {
     return [];
   }
-  return suggestKeywords(ctx, PLAYER_TRAIT_OPTION_NAMES, "property");
+  return suggestEntryKeywords(
+    ctx,
+    [
+      ...supportedNames(
+        PLAYER_TRAIT_OPTION_NAMES,
+        TRAIT_VERSIONS,
+        ctx.snapshot.version
+      ),
+      "end",
+    ],
+    "property"
+  );
 };
 
 const offsetIn = (
@@ -235,10 +279,99 @@ const offsetIn = (
 ): boolean =>
   offset >= location.start.localOffset && offset <= location.end.localOffset;
 
+interface OpenDeclaration {
+  keyword: string;
+  /** Words after the keyword, before the one being typed. */
+  words: string[];
+}
+
+/** The `option` / `ranged_option` / `player_traits` the cursor is inside. */
+const openDeclaration = (
+  ctx: ElementCompletionContext,
+  element: GameOptionsElementNode
+): OpenDeclaration | undefined => {
+  let open: OpenDeclaration | undefined;
+  const start = element.keywordLocation.end.localOffset;
+  for (const token of tokensSince(ctx, start)) {
+    if (open === undefined) {
+      if (
+        token.kind === TokenKind.Identifier &&
+        GAME_OPTIONS_BLOCK_KEYWORDS.has(token.value)
+      ) {
+        open = { keyword: token.value, words: [] };
+      }
+      continue;
+    }
+    if (token.kind === TokenKind.Identifier && token.value === "end") {
+      open = undefined;
+      continue;
+    }
+    if (
+      open.words.length === 0 &&
+      token.kind !== TokenKind.Identifier &&
+      open.keyword !== "ranged_option"
+    ) {
+      // `option "Name" <value>` and `player_traits "Name"` change an inherited
+      // entry, and only the traits form has a body.
+      open = undefined;
+      continue;
+    }
+    open.words.push(token.value);
+  }
+  return open;
+};
+
+/** Name, label and description, then what the kind of entry holds. */
+const completeDeclaration = (
+  ctx: ElementCompletionContext,
+  element: GameOptionsElementNode,
+  { keyword, words }: OpenDeclaration
+): CompletionItem[] => {
+  const slot = words.length;
+  if (slot === 0) {
+    return [];
+  }
+  if (slot <= 2) {
+    return suggestTyped(ctx, ParameterType.String);
+  }
+  if (keyword === "player_traits") {
+    const entry = element.entries.find(
+      (candidate) =>
+        candidate.kind === GameOptionEntryKind.PLAYER_TRAITS &&
+        offsetIn(candidate.location, ctx.offset)
+    );
+    return completeTraitOptions(
+      ctx,
+      entry?.kind === GameOptionEntryKind.PLAYER_TRAITS ? entry.options : []
+    );
+  }
+  if (slot === 3) {
+    return suggestConstantFlag(ctx);
+  }
+  if (keyword === "ranged_option") {
+    return slot <= 5
+      ? suggestConstants(ctx)
+      : suggestKeywords(ctx, ["end"], "keyword");
+  }
+  // `<value> <label> <description>`, repeated.
+  if ((slot - 4) % 3 !== 0) {
+    return suggestTyped(ctx, ParameterType.String);
+  }
+  return [
+    ...suggestConstantFlag(ctx),
+    ...suggestEntryKeywords(ctx, ["end"], "keyword"),
+  ];
+};
+
 export const completeGameOptions = (
   ctx: ElementCompletionContext
 ): CompletionItem[] => {
   const element = ctx.element as GameOptionsElementNode;
+
+  const declaration = openDeclaration(ctx, element);
+  if (declaration !== undefined) {
+    return completeDeclaration(ctx, element, declaration);
+  }
 
   for (const entry of element.entries) {
     if (!offsetIn(entry.location, ctx.offset)) {
@@ -277,7 +410,7 @@ export const completeGameOptions = (
         } as const;
         // Prefer the tier slot when both missing spans overlap after the name.
         if (!("kind" in tier) && offsetIn(tier.location, ctx.offset)) {
-          return suggestEnum(ctx, loadoutPaletteType);
+          return suggestPaletteTiers(ctx);
         }
         if (
           "kind" in tier &&
@@ -285,7 +418,7 @@ export const completeGameOptions = (
           ctx.offset > entry.name.location.end.localOffset &&
           isSameLineAs(ctx.snapshot, ctx.offset, entry.name.location)
         ) {
-          return suggestEnum(ctx, loadoutPaletteType);
+          return suggestPaletteTiers(ctx);
         }
         if (!("kind" in palette) && offsetIn(palette.location, ctx.offset)) {
           return suggestSymbolKind(
@@ -314,7 +447,7 @@ export const completeGameOptions = (
               paletteOptions
             );
           }
-          return suggestEnum(ctx, loadoutPaletteType);
+          return suggestPaletteTiers(ctx);
         }
       }
 
@@ -361,9 +494,18 @@ export const completeGameOptions = (
     }
   }
 
-  return suggestKeywords(ctx, BODY_KEYWORDS, "keyword").map((entry) => {
+  // `lock` / `hide` go in front of an entry.
+  const words = wordsBefore(ctx);
+  if (!words.every((word) => MODIFIERS.has(word))) {
+    return [];
+  }
+  const keywords = BODY_KEYWORDS.filter(
+    (keyword) =>
+      words.length === 0 || (keyword !== "end" && !words.includes(keyword))
+  );
+  return suggestKeywords(ctx, keywords, "keyword").map((entry) => {
     if (GAME_OPTIONS_BLOCK_KEYWORDS.has(entry.label)) {
-      return withBlockEndSnippet(entry);
+      return withBlockEndSnippet(entry, snippetTabstop(1, "name"));
     }
     if (entry.label === "end") {
       return entry;
